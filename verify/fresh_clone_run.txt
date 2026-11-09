@@ -1,5 +1,6 @@
-# fresh clone: git clone of the local repo at 9e1c3b1; HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder
+# fresh clone: git clone of the local repo at 3c99c43; HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder
 # variant A: all optional dependencies available (--node)
+ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
 PASS  K1a shipped pytest suite (shipped tree): passed=2222 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
 PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
 PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
@@ -18,6 +19,7 @@ SUMMARY: 13/13 controls pass
 exit=0
 
 # variant B: Node blocked (no --node): the optional node checks are skipped and said so
+ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
 PASS  K1a shipped pytest suite (shipped tree): passed=2222 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
 PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
 PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
@@ -35,6 +37,7 @@ SUMMARY: 11/11 controls pass
 exit=0
 
 # variant C: ffmpeg blocked (PATH without its folder): the required precondition must FAIL loudly, nothing may pass silently
+ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
 FAIL  K1a shipped pytest suite (shipped tree): passed=2217 failed=1 errors=0 skipped=33 (skipped = tests that need real captured posts, which are not shipped)
 ontrol. Without it this pair could both be passing
         because everything now answers `dependency_missing`."""
@@ -85,7 +88,7 @@ src\mfp\mediatool.py:86: DependencyMissingError
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/unit/test_stack.py::TestMissingApparatus::test_the_control_still_distinguishes_a_program_that_DID_run
-1 failed, 2217 passed, 33 skipped, 1 warning in 142.38s (0:02:22)
+1 failed, 2217 passed, 33 skipped, 1 warning in 128.48s (0:02:08)
 
 PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
 FAIL  K2 precondition: ffmpeg on PATH: None
@@ -96,4 +99,4 @@ SKIP  K5 node checks (pass --node to run npm ci + npm run check in gui/ and elec
 
 SUMMARY: 4/6 controls pass; FAILED: ['K1a shipped pytest suite (shipped tree)', 'K2 precondition: ffmpeg on PATH']
 exit=1
-# note: in variant C the K1a failure is the shipped test test_stack.py::TestMissingApparatus (it needs ffmpeg), reported loudly, as intended; exit=1 is the expected result of that variant.
+# note: in variant C the K1a failure is the shipped test test_stack.py::TestMissingApparatus (it needs ffmpeg), reported loudly, as intended; exit=1 is the expected result of that variant. The pytest output of variant C is a tail of the run.
