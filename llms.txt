@@ -21,7 +21,7 @@ Start at AGENTS.md. Pin a release tag, not main (current: https://github.com/Wiz
 
 ## Run
 
-- [verify/run_controls.py](verify/run_controls.py): `python -X utf8 verify/run_controls.py <new-empty-dir>`; two-sided controls, every line begins PASS and prints both values
+- [verify/run_controls.py](verify/run_controls.py): `python -X utf8 verify/run_controls.py <new-empty-dir>`; controls K1b, K2c, K2d, K3b, K4 print the shipped and the defective value, the rest print one value; every passing line begins PASS
 - [verify/requirements.txt](verify/requirements.txt): the Python packages the controls and `mfp` need (ffmpeg and ffprobe must also be on PATH)
 - [docs/assets/build_assets.py](docs/assets/build_assets.py): regenerates every README image from the shipped program
 

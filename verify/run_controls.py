@@ -3,12 +3,12 @@
 Usage (from the repo root):  python -X utf8 verify/run_controls.py <new-scratch-dir> [--node]
 
 <new-scratch-dir> must not exist or must be empty; reference-impl/ is copied there, mutated and
-left for inspection. Every control is two-sided: it prints the asserted value for the shipped
-input AND for a defective one, so a control that cannot fail is visible as such.
+left for inspection. The controls K1b, K2c, K2d, K3b and K4 are two-sided (they print the asserted value for
+the shipped input AND for a defective one, K2a/K2b pair with K2d); K1a, K2 precondition, K2e and K5 print one value.
 Offline: nothing here touches the network and no AI model is called.
 Needs: Python 3.12+, ffmpeg + ffprobe on PATH, the packages in verify/requirements.txt.
 --node additionally runs `npm ci` + `npm run check` for gui/ and electron/ (needs Node, tested with v24.22.1, and a network).
-Evidence rung: 0 (example controls, each two-sided with both asserted values printed).
+Evidence rung: 0 (example controls; the two-sided ones named above print both asserted values).
 """
 from __future__ import annotations
 

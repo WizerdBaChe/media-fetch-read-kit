@@ -152,7 +152,7 @@ python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-1       # 資料�
 python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-2 --node  # 另外跑 gui 與 electron 的 npm ci + npm run check
 ```
 
-每一行以 `PASS` 開頭並印出兩側的值；最後一行是 `SUMMARY: N/N controls pass`。與 [`verify/controls_run.txt`](../verify/controls_run.txt) 對照。
+通過的行以 `PASS` 開頭；K1b、K2c、K2d、K3b、K4 印出隨附版與弄壞版兩側的值，其餘（K1a、K2 前提、K2e、K5）只印一個值；最後一行是 `SUMMARY: N/N controls pass`。與 [`verify/controls_run.txt`](../verify/controls_run.txt) 對照。
 控制項的內容與兩側的值見 BUILD-SPEC 第 7 節。
 
 ## 刻意的設計

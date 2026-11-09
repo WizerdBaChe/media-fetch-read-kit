@@ -82,8 +82,8 @@ kit `kits/post-brief/` (`kit.json`) lists its own files; its entry for a human i
 ## 5. Gate design (applies to every gate in this pack)
 
 - A gate rules only on what it can determine; anything else is declined and reported, not vetoed.
-- Every control prints the asserted value for the shipped input AND for a defective one (two-sided); a control
-  whose mutant does not move the value is a defect of the control.
+- The two-sided controls (K1b, K2c, K2d, K3b, K4) print the asserted value for the shipped input AND for a defective
+  one; a control whose mutant does not move the value is a defect of the control. The others print one value.
 - The layering test carries its own positive control (`test_the_gate_can_see_a_violation`).
 - Persisted artifacts a gate may reject are written before the gate runs.
 
@@ -96,7 +96,7 @@ kit `kits/post-brief/` (`kit.json`) lists its own files; its entry for a human i
 5. The Electron shell and the PyInstaller sidecar (`scripts/build-all.ps1`: renderer, sidecar, shell, ai-kit).
 6. The analysis side: `stack`, then `brief`, then `sheet` (D-167), then the kit and the agent contract.
 
-## 7. Acceptance (`verify/run_controls.py <new-empty-dir>`; every line prints both asserted values)
+## 7. Acceptance (`verify/run_controls.py <new-empty-dir>`; K1b, K2c, K2d, K3b, K4 print both asserted values; K1a, K2 precondition, K2e, K5 print one)
 
 | Control | What it asserts | Two-sided pair printed |
 |---|---|---|

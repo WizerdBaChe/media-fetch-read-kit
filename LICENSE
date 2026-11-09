@@ -6,6 +6,9 @@ This repository is dual-licensed by content type.
   (MIT, same terms).
 - Documentation and other content (Markdown files, design records, images, the demo video) is licensed under the
   Creative Commons Attribution 4.0 International License (CC BY 4.0); see `LICENSE-DOCS`.
+- Where both lists could apply (for example Markdown inside `reference-impl/`), the content type decides: prose
+  and records are CC BY 4.0, anything an interpreter, compiler or installer executes (including `.js`, `.cts`,
+  `.css`, `.ps1`, `.bat`, `.nsh`) is MIT.
 - Third-party material keeps its own licence; see `THIRD_PARTY_NOTICES.md`. yt-dlp and ffmpeg are not part of
   this repository and not bundled with the program; they are fetched at run time and keep their own licences.
 

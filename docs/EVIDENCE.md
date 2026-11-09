@@ -34,7 +34,7 @@
 | `media-fetch-pipeline-2.2.0-portable.exe` | 106,920,653 | `624b9d06fd10a2c544525406e93f75d915fb6193069d805bab57bf85a028cccc` |
 | `media-fetch-pipeline-2.2.0-ai-kit.zip` | 107,161,854 | `d4336a35f686b0c8698e12f46a33cef155ba07049ad84a6ed91073be9fcb40d7` |
 
-對解開的安裝內容與 ai-kit zip 的每個成員做過字串搜尋（紀錄在 [`verify/installer_string_scan.txt`](../verify/installer_string_scan.txt)；掃描器讀的是維護者的私人名單，所以不隨附）：沒有私人資料夾路徑，也沒有被排除的名稱；僅有的子字串命中是語言檔與函式庫二進位裡的巧合
+對解開的安裝內容與 ai-kit zip 的每個成員做過字串搜尋（紀錄在 [`verify/installer_string_scan.txt`](../verify/installer_string_scan.txt)；掃描器讀的是維護者的私人名單，所以不隨附）：沒有私人資料夾路徑；帳號名稱字串 4 處、被排除名稱清單的第一項 3 處命中（8 個比對樣式都先用植入的正向樣本驗證會觸發），逐一檢視前後文後都是巧合；僅有的子字串命中是語言檔與函式庫二進位裡的巧合
 （例如西班牙文單字裡剛好含有某個短字串）。安裝檔內含 Electron 與 Chromium、PyInstaller 打包的 Python 執行環境與相依套件；**不含 yt-dlp 與 ffmpeg**。
 安裝檔沒有程式碼簽章；Windows SmartScreen 可能警告。
 

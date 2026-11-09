@@ -25,7 +25,6 @@ because the build `mfp` selects can change.
 |---|---|---|
 | yt-dlp | the yt-dlp project's published release | reads a post and downloads its media; held to `minVersion` in `deps.lock.json` |
 | ffmpeg and ffprobe | a published Windows build named in `src/mfp/toolchain.py` (`_gyan_ffmpeg_payload`); a second published build (BtbN, the `win64-gpl` archive, `toolchain.py` lines 208-210) is the fallback source | merges tracks, extracts frames for `mfp sheet` and `mfp stack` |
-
 | Chrome (optional) | the user's own installation | public-page read for Instagram and Threads; never bundled, never driven with a login |
 
 Licence of what you fetch: yt-dlp is published by its project under its own licence (the project states the Unlicense; the Windows executable it publishes bundles further components under their own licences, which this repository did not review). ffmpeg is LGPL or GPL depending on the build: the fallback archive named above is a GPL build, and Windows builds from the primary source are commonly GPL builds too (not verified here), so check the licence of the build you receive. Which build `mfp` picked and where it came from is shown by `mfp tools` (D-151). These statements describe the publishers' terms as understood at the time of writing, not a licence review of any build.

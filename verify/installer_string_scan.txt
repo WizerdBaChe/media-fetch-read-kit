@@ -2,6 +2,7 @@
 # names list, so it is not shipped; this is its recorded output with the searched strings replaced by labels).
 # Scanned: the unpacked contents of the Windows installer build (win-unpacked) and every member of the ai-kit zip.
 # Case-insensitive byte search. The installers themselves (setup, portable) are compressed archives of this same tree.
+planted positives: 8 of 8 patterns fire on their own needle (user-id token, workspace path, config path, 5 excluded-name entries)
 scanned 185 files, 521 MB (unpacked installer tree + zip members)
 user-id token (home-folder / OS account name): 4 hit(s) in 4 file(s)  e.g. ['es.pak', 'ms.pak', '_imagingft.cp312-win_amd64.pyd', '<app>.exe']
 private drive path (workspace folder): 0 hit(s) in 0 file(s)
