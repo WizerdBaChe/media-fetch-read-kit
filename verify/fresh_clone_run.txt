@@ -1,0 +1,99 @@
+# fresh clone: git clone of the local repo at 9e1c3b1; HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder
+# variant A: all optional dependencies available (--node)
+PASS  K1a shipped pytest suite (shipped tree): passed=2222 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
+PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
+PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
+PASS  K2b static clip has no cuts (negative): cuts = 0 (expected 0)
+PASS  K2c caption lines attach only when words are given: with --subs: lines in manifest=True; without: lines=False, 'speech NOT covered' flagged=True
+PASS  K2d positive control is live (mutant floor=250): shipped cuts = 7 | mutant cuts = 0 (the shipped value must differ)
+PASS  K2e sheet image is written: cuts-sheet.png = 26849 bytes
+PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
+PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
+PASS  K4 no model SDK is imported by src (two-sided): src (55 .py files) hits = 0 | planted `import anthropic` hits = 1
+PASS  K5 gui: npm ci + npm run check: vitest test files passed = 33, tests passed = 491
+PASS  K5 electron: npm ci + npm run check: vitest test files passed = 3, tests passed = 35
+
+SUMMARY: 13/13 controls pass
+exit=0
+
+# variant B: Node blocked (no --node): the optional node checks are skipped and said so
+PASS  K1a shipped pytest suite (shipped tree): passed=2222 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
+PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
+PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
+PASS  K2b static clip has no cuts (negative): cuts = 0 (expected 0)
+PASS  K2c caption lines attach only when words are given: with --subs: lines in manifest=True; without: lines=False, 'speech NOT covered' flagged=True
+PASS  K2d positive control is live (mutant floor=250): shipped cuts = 7 | mutant cuts = 0 (the shipped value must differ)
+PASS  K2e sheet image is written: cuts-sheet.png = 26849 bytes
+PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
+PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
+PASS  K4 no model SDK is imported by src (two-sided): src (55 .py files) hits = 0 | planted `import anthropic` hits = 1
+SKIP  K5 node checks (pass --node to run npm ci + npm run check in gui/ and electron/)
+
+SUMMARY: 11/11 controls pass
+exit=0
+
+# variant C: ffmpeg blocked (PATH without its folder): the required precondition must FAIL loudly, nothing may pass silently
+FAIL  K1a shipped pytest suite (shipped tree): passed=2217 failed=1 errors=0 skipped=33 (skipped = tests that need real captured posts, which are not shipped)
+ontrol. Without it this pair could both be passing
+        because everything now answers `dependency_missing`."""
+        not_a_video = tmp_path / "hello.txt"
+        not_a_video.write_text("not a video", encoding="utf-8")
+        with pytest.raises(MediaToolFailed) as caught:
+>           stack_mod.probe_video(not_a_video)
+
+tests\unit\test_stack.py:776: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\mfp\stack.py:284: in probe_video
+    out = run_tool([
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cmd = ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', ...]
+
+    def run_tool(cmd: list[str]) -> str:
+        cmd = resolved_command(cmd)
+        # `stdin=DEVNULL` is the rule the whole product follows and the one
+        # `test_subprocess_stdin.py` enforces: a child that inherits our stdin
+        # can block forever when something upstream is watching that handle.
+        # Independently seen while building this feature -- a section download
+        # spawned through ffmpeg sat for eight minutes at ~0 CPU with no output
+        # file, and had to be killed.
+        started = time.monotonic()
+        try:
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL
+            )
+        except FileNotFoundError as exc:
+            # "the program is not here" is a different state from "the program
+            # ran and failed", and only the second one was modelled. Without this
+            # a machine with no yt-dlp got a raw FileNotFoundError: a traceback on
+            # the CLI, and over HTTP a 500 with no `errorCode` at all -- which
+            # breaks the contract that every failure carries one. `mfp doctor`
+            # has reported this exact condition as `dependency_missing` since M1;
+            # the paths that USE the tool just never said it.
+            logs.ran(cmd[0], args=cmd[1:], code=None, ms=0)
+>           raise missing_tool(cmd[0]) from exc
+E           mfp.errors.DependencyMissingError: ffprobe is not installed or not on PATH; run `mfp doctor` to see what is missing
+
+src\mfp\mediatool.py:86: DependencyMissingError
+============================== warnings summary ===============================
+..\..\..\..\..\..\..\..\Programs\Python\Python312\Lib\site-packages\fastapi\testclient.py:1
+  <PYTHON>\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/unit/test_stack.py::TestMissingApparatus::test_the_control_still_distinguishes_a_program_that_DID_run
+1 failed, 2217 passed, 33 skipped, 1 warning in 142.38s (0:02:22)
+
+PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
+FAIL  K2 precondition: ffmpeg on PATH: None
+PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
+PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
+PASS  K4 no model SDK is imported by src (two-sided): src (55 .py files) hits = 0 | planted `import anthropic` hits = 1
+SKIP  K5 node checks (pass --node to run npm ci + npm run check in gui/ and electron/)
+
+SUMMARY: 4/6 controls pass; FAILED: ['K1a shipped pytest suite (shipped tree)', 'K2 precondition: ffmpeg on PATH']
+exit=1
+# note: in variant C the K1a failure is the shipped test test_stack.py::TestMissingApparatus (it needs ffmpeg), reported loudly, as intended; exit=1 is the expected result of that variant.

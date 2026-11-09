@@ -1,0 +1,15 @@
+# String scan of the release payload, 2026-11-10 (maintainer's machine; the scanner reads the maintainer's private
+# names list, so it is not shipped; this is its recorded output with the searched strings replaced by labels).
+# Scanned: the unpacked contents of the Windows installer build (win-unpacked) and every member of the ai-kit zip.
+# Case-insensitive byte search. The installers themselves (setup, portable) are compressed archives of this same tree.
+scanned 185 files, 521 MB (unpacked installer tree + zip members)
+user-id token (home-folder / OS account name): 4 hit(s) in 4 file(s)  e.g. ['es.pak', 'ms.pak', '_imagingft.cp312-win_amd64.pyd', '<app>.exe']
+private drive path (workspace folder): 0 hit(s) in 0 file(s)
+private claude-config path: 0 hit(s) in 0 file(s)
+excluded-name entry #1: 3 hit(s) in 3 file(s)  e.g. ['sw.pak', 'libcrypto-3.dll', '<app>.exe']
+excluded-name entries #2 to #5: 0 hit(s) in 0 file(s)
+# Reading of the 7 nonzero hits (context bytes inspected): every one is a coincidental substring inside a Spanish or
+# Swahili locale string, a Chromium string table or compiled library code (for example the Spanish word for
+# "second" contains the account-name token). None is a path, an identifier or a name the author set.
+# Not covered: the setup/portable executables as compressed files (their payload is the scanned tree), the Windows
+# registry entries the installer writes (they carry the origin application ID, see docs/BUILD-SPEC.md section 9 item 3).

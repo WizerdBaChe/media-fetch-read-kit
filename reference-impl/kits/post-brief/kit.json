@@ -1,0 +1,23 @@
+{
+  "kit": "post-brief",
+  "version": "1.2.0",
+  "requires": {
+    "mfp": {"verbs": ["analyzed", "brief", "brief-save"], "optionalVerbs": ["sheet", "stack", "doctor", "tools", "install-path"], "flags": {"brief-save": ["--body-file"]}}
+  },
+  "optional": {
+    "python": ">=3.10",
+    "speech-subtitle": {"project": "speech-subtitle-lite", "found": "PB_ASR_EXE or PATH", "needs": "python"}
+  },
+  "entries": {
+    "human": "00_先讀我.md",
+    "agent": "START-HERE.md",
+    "report": "回報表.md"
+  },
+  "install": ["SKILL.md", "pb.py"],
+  "files": ["00_先讀我.md", "START-HERE.md", "SKILL.md", "pb.py", "回報表.md", "kit.json"],
+  "zip": {
+    "name": "media-fetch-pipeline-<programVersion>-ai-kit.zip",
+    "adds": ["media-fetch-pipeline-<programVersion>-setup.exe", "SHA256SUMS"],
+    "builder": "scripts/build_ai_kit.py"
+  }
+}

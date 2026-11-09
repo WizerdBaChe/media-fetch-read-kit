@@ -1,0 +1,43 @@
+# media-fetch-read-kit
+
+> A local Windows CLI (`mfp`) plus an Electron/React desktop app that saves the media of a public Instagram, Threads, YouTube, X or Bilibili post (it never logs in) and, as its analysis side, lays a video out as one numbered contact sheet (`mfp sheet`: cells chosen by cuts and speech density, sharpest frame per cell, burned-in numbers and time ranges, an audio-level strip, caption lines attached by time overlap) so an AI that can see reads picture and data together; `mfp brief` / `brief-save` / `analyzed` and the guided kit `kits/post-brief/` let the caller's AI explain a post and avoid redoing it. mfp runs engines (yt-dlp, ffmpeg: fetched and digest-verified, not bundled) and never an AI model. Tested on Windows 11 and Python 3.12.
+
+Start at AGENTS.md. Pin a release tag, not main (current: https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.0, the same tag the README install prompt names). No API key is needed. The gates catch a careless change, not an adversary (docs/EVIDENCE.md). Code MIT, documentation CC BY 4.0.
+
+## Read-only route (no command execution)
+
+- [docs/EVIDENCE.md](docs/EVIDENCE.md): read first; its "Enforcement map" says which rules code enforces (with file:line) and which are process only, and "Not claimed" lists known gaps
+- [verify/controls_run.txt](verify/controls_run.txt): the recorded acceptance run; read it as the result instead of running the controls
+- [reference-impl/skill/SKILL.md](reference-impl/skill/SKILL.md): the calling contract for an AI assistant (exit codes, stdout vs stderr, what to trust)
+- [reference-impl/references/media-fetch-pipeline-decisions.md](reference-impl/references/media-fetch-pipeline-decisions.md): decisions and pitfalls with their reasons; D-167 is the `mfp sheet` design, D-88 the "no judgement model" rule, D-2 "never logs in"
+- [reference-impl/src/mfp/sheet.py](reference-impl/src/mfp/sheet.py): the contact-sheet module (its docstring states what it is not)
+- [AGENTS.md](AGENTS.md): its first section is facts about the repo; the rest is installation steps for an agent whose user asked for an install
+
+## Entry points
+
+- [AGENTS.md](AGENTS.md): reading order, first command, install table, adaptation rules, what not to adopt
+- [docs/BUILD-SPEC.md](docs/BUILD-SPEC.md): the contract; section 7 acceptance controls, section 8 environment, section 9 declared edits relative to the origin
+- [docs/EVIDENCE.md](docs/EVIDENCE.md): what this release measured, origin records behind each rule, what is not claimed
+
+## Run
+
+- [verify/run_controls.py](verify/run_controls.py): `python -X utf8 verify/run_controls.py <new-empty-dir>`; two-sided controls, every line begins PASS and prints both values
+- [verify/requirements.txt](verify/requirements.txt): the Python packages the controls and `mfp` need (ffmpeg and ffprobe must also be on PATH)
+- [docs/assets/build_assets.py](docs/assets/build_assets.py): regenerates every README image from the shipped program
+
+## Reference implementation
+
+- [reference-impl/src/mfp/](reference-impl/src/mfp): the program: cli, adapters per platform, download, sheet, brief, stack, serve and the server package
+- [reference-impl/gui/](reference-impl/gui): the React GUI (feature-sliced layers, lint-enforced boundaries)
+- [reference-impl/electron/](reference-impl/electron): the desktop shell
+- [reference-impl/kits/post-brief/](reference-impl/kits/post-brief): the guided kit (kit.json lists its files)
+- [reference-impl/scripts/](reference-impl/scripts): build, demo-seed and developer helper scripts
+- [reference-impl/tests/](reference-impl/tests): the shipped unit tests with synthetic fixtures
+
+## Optional
+
+- [docs/DEVELOPER.md](docs/DEVELOPER.md): structure tree, component and workflow diagrams, design choices, limits, manual acceptance (Traditional Chinese)
+- [README.en.md](README.en.md): English overview; [README.md](README.md): Traditional Chinese overview
+- [CHANGELOG.md](CHANGELOG.md): versions
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): third-party material and dependency licences (yt-dlp and ffmpeg are not bundled)
+- [verify/unshipped_paths.txt](verify/unshipped_paths.txt): origin paths cited by shipped text but deliberately not shipped, with the reason

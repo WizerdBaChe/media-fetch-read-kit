@@ -1,0 +1,9 @@
+/* Shared style of the README images. Light paper, serif headings, monospace for tool output.
+   No icons, logos or emoji. Local fonts only. */
+:root { --ink:#1f2328; --mute:#5b6470; --paper:#fbfaf7; --rule:#d9d5cb; --card:#ffffff; --blue:#2b5d8a; }
+html, body { margin:0; background:var(--paper); }
+body { box-sizing:border-box; color:var(--ink);
+       font-family:"Noto Serif TC","Source Han Serif TC","PMingLiU",Georgia,serif; font-size:16px; line-height:1.55; }
+h1 { font-size:27px; line-height:1.3; margin:0 0 6px; font-weight:700; letter-spacing:.01em; }
+.sub { color:var(--mute); font-size:15px; margin:0 0 18px; }
+.mono { font-family:"Cascadia Mono","Consolas","Courier New",monospace; }

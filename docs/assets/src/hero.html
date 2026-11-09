@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-TW" data-page-class="showcase">
+<!-- Fixed-size README image (1200 px wide), screenshotted by build_assets.py: exempt from page-fill-gate
+     (a fixed-size canvas, not a page that reflows). Slots {{...}} are filled from the real `mfp sheet` run. -->
+<head>
+<meta charset="utf-8">
+<title>media-fetch-read-kit hero</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  body { width:1200px; padding:30px 36px 30px; }
+  .cols { display:grid; grid-template-columns:250px 1fr; gap:22px; align-items:start; }
+  .colhead { font-size:14px; color:var(--mute); margin:0 0 8px; letter-spacing:.04em; }
+  .poster { background:var(--card); border:1px solid var(--rule); border-radius:6px; padding:10px;
+            box-shadow:0 3px 12px rgba(0,0,0,.07); }
+  .poster img { width:100%; display:block; border-radius:3px; }
+  .meta { font-family:"Cascadia Mono","Consolas",monospace; font-size:12px; color:var(--mute); margin-top:8px; line-height:1.6; }
+  .cmd { font-family:"Cascadia Mono","Consolas","Courier New",monospace; font-size:12.5px; color:#22272e;
+         background:#f0eee7; border:1px solid var(--rule); border-radius:4px; padding:7px 10px; margin:0 0 10px;
+         white-space:pre-wrap; overflow-wrap:anywhere; }
+  .srt { font-family:"Cascadia Mono","Consolas",monospace; font-size:11.5px; line-height:1.55; color:#22272e; background:var(--card); border:1px solid var(--rule); border-radius:6px; padding:9px 11px; }
+  .srt i { font-style:normal; color:var(--mute); display:block; margin-top:5px; }
+  .arrow { color:var(--blue); font-size:13.5px; margin:12px 0 0; line-height:1.5; }
+  .arrow b { font-size:20px; }
+  .sheet { border:1px solid var(--rule); border-radius:6px; overflow:hidden; box-shadow:0 3px 12px rgba(0,0,0,.07); }
+  .sheet img { width:100%; display:block; }
+  .legend { color:var(--mute); font-size:13.5px; margin:8px 0 0; }
+  .legend b { color:var(--ink); }
+</style>
+</head>
+<body>
+  <h1>一支影片，拆成一張有編號、有時間、有聲音的表，給 AI 讀</h1>
+  <p class="sub">mfp sheet 依鏡頭切點與語音密度挑格，每格燒入大號碼與時間範圍，底下附音量條與字幕行；讀圖的 AI 一次看到畫面與資料。</p>
+  <div class="cols">
+    <div>
+      <p class="colhead">輸入：一支影片與它的字幕</p>
+      <div class="poster"><img src="{{POSTER}}" alt=""><div class="meta">{{META}}</div></div>
+      <p class="colhead" style="margin-top:16px">字幕檔（節錄；為這個示範另寫，不是辨識結果）</p>
+      <div class="srt">{{SRT}}</div>
+      <p class="arrow"><b>&#8594;</b> 同一支影片，一個指令</p>
+    </div>
+    <div>
+      <p class="colhead">輸出：mfp sheet 實際產出的整張表（縮小顯示）</p>
+      <div class="cmd">{{CMD}}</div>
+      <div class="sheet"><img src="{{SHEET}}" alt=""></div>
+      <p class="legend"><b>{{CELLS}} 格</b>：左上大號碼 = 格號；下緣 = 時間範圍；最底 = 音量條（鏡頭切點為刻度）；字幕行寫在同名的 .md 清單裡，依時間重疊掛到各格。</p>
+    </div>
+  </div>
+</body>
+</html>

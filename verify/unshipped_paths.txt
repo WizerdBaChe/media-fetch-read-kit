@@ -1,0 +1,45 @@
+# Origin paths that shipped text cites but this repository does not ship. One path per line, then a tab, then a reason class.
+# Paths only, no content. Produced by the maintainer's path census against the origin tree (every path cited by
+# shipped text resolves in this repository or is listed here), 2026-11-10.
+# Reason classes:
+#   origin-history     design spikes, UAT records, reviews and status ledgers of the origin; the shipped design notes and
+#                      decision record cite them as provenance only, and nothing here needs them to run or build
+#   spike-script       a one-off measurement script from a design spike (its findings are in the shipped decision record)
+#   origin-tool        a checking tool of the origin's own workspace (state-model); the decision record cites it as method
+#   build-output       a file produced by `npm run build` (electron/dist-electron/main.js), not committed
+#   shipped-short-form a path written relative to src/mfp/ in a design note; the file ships under src/mfp/ (full path in brackets)
+# Real captured third-party post fixtures (tests/fixtures/*, tests/unit/test_real_fixtures.py) are deliberately not shipped and
+# are not cited by path here; the tests that need them skip when they are absent (docs/BUILD-SPEC.md section 9).
+
+references/media-fetch-pipeline-phase-log.md	origin-history
+docs/spike-01-instagram-feasibility.md	origin-history
+docs/spike-02-acquisition-measurements.md	origin-history
+docs/spike-03-stack-m0a.md	origin-history
+docs/spike-04-stack-m0b.md	origin-history
+docs/spike-05-image-ladder.py	spike-script
+docs/spike-05-stp-stability.py	spike-script
+docs/spike-08-loop-baseline-2026-09-08.md	origin-history
+docs/spike-09-x-page-read.md	origin-history
+docs/evidence/spike-08-loop-baseline-2026-09-08/baseline-8c79f4c/stdout.json	origin-history
+docs/evidence/spike-08-loop-baseline-2026-09-08/first-attempt-empty-stdout/stdout.json	origin-history
+docs/phase1-prior-art-sweep.md	origin-history
+docs/UX_WALKTHROUGH_2026-09-11.md	origin-history
+docs/uat-brief.md	origin-history
+docs/uat-INDEX.md	origin-history
+docs/uat-stack-m3.md	origin-history
+docs/uat-2026-09-01-output-provenance.md	origin-history
+docs/uat-2026-08-31-z6-layout-and-settings.md	origin-history
+docs/uat-release-2026-09-09.md	origin-history
+docs/review-2026-08-23-architecture-health.md	origin-history
+docs/g6-delivery-2026-08-17.md	origin-history
+docs/cleanup-2026-08-27.md	origin-history
+tools/state-model/model.json	origin-tool
+tools/state-model/verify.py	origin-tool
+tools/state-model/calibrate.py	origin-tool
+tools/state-model/calibrate_owner.py	origin-tool
+dist-electron/main.js	build-output
+server/security.py	shipped-short-form [src/mfp/server/security.py]
+adapters/base.py	shipped-short-form [src/mfp/adapters/base.py]
+adapters/ytdlp.py	shipped-short-form [src/mfp/adapters/ytdlp.py]
+adapters/instagram/adapter.py	shipped-short-form [src/mfp/adapters/instagram/adapter.py]
+adapters/instagram/extract.py	shipped-short-form [src/mfp/adapters/instagram/extract.py]

@@ -1,0 +1,45 @@
+# .gitignore born classified -- started from the maintainer's classified ignore template.
+
+# python caches and build output
+# class: regenerable
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# the origin commits electron's build resources (icon, installer include): keep them in the copy
+!reference-impl/electron/build/
+
+# installed dependencies, re-fetched from the lockfiles (gui/ and electron/ inside reference-impl/)
+# class: third-party
+# kind: dependency-install
+node_modules/
+.venv/
+venv/
+
+# OS and editor droppings
+# class: regenerable
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# credentials and local environment
+# class: secret
+.env
+.env.*
+!.env.example
+
+# debug and run logs
+# class: regenerable
+# kind: log
+logs/
+*.log
+!verify/*.log
+
+# scratch output of docs/assets/build_assets.py and verify/run_controls.py (never committed)
+# class: regenerable
+_scratch/

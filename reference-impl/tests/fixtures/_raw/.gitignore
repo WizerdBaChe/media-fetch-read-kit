@@ -1,0 +1,7 @@
+# Raw captured pages: somebody else's post, verbatim, with signed CDN URLs.
+# Kept locally so a extraction failure can be investigated against what
+# actually arrived; never committed. The redacted copy one level up is the
+# committed fixture, and `mfp capture` only writes it after proving the
+# redaction changed nothing the extractor can observe (see mfp/redact.py).
+*
+!.gitignore

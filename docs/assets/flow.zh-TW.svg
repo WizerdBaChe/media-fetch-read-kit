@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1574 902" width="1574" height="902" role="img" aria-labelledby="t d" font-family="'Segoe UI','Microsoft JhengHei','Noto Sans TC',sans-serif">
+<title id="t">運作流程</title>
+<desc id="d">1. 貼文網址 → 分析；2. 分析 → 存下檔案；3. 存下檔案 → 拆幀成表；4. 拆幀成表 → 有字幕檔嗎；5. 有字幕檔嗎 → 台詞掛上格子；6. 台詞掛上格子 → 看清楚了嗎；7. 看清楚了嗎 → 寫下解說；8. 寫下解說 → 存下檔案</desc>
+<defs><marker id="m-main" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4L0 8z" fill="#0969da"/></marker><marker id="m-side" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4L0 8z" fill="#6e7781"/></marker><marker id="m-back" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="10" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4L0 8z" fill="#cf222e"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect data-group="G1" x="340" y="32" width="516" height="184" rx="10" fill="#fafbfc" stroke="#d0d7de" stroke-width="1.25"/>
+<text data-label="G1" x="356" y="58" font-size="15" font-weight="600" fill="#57606a">① 存下來（mfp probe / fetch，不登入）</text>
+<rect data-group="G2" x="340" y="280" width="1154" height="366" rx="10" fill="#fafbfc" stroke="#d0d7de" stroke-width="1.25"/>
+<text data-label="G2" x="356" y="630" font-size="15" font-weight="600" fill="#57606a">② 讓你的 AI 讀懂（mfp sheet / brief，mfp 本身不跑任何 AI 模型）</text>
+<path data-edge="e1" data-kind="main" d="M220 128L368 128" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="e2" data-kind="main" d="M516 128L680 128" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="e3" data-kind="main" d="M754 160L754 254L402 254L402 356" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="s2" data-kind="side" d="M130 160L130 388L368 388" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m-side)"/>
+<path data-edge="e4" data-kind="main" d="M516 388L666 388" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="e5" data-kind="main" d="M842 388L992 388" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="s3" data-kind="side" d="M754 432L754 526" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m-side)"/>
+<path data-edge="e6" data-kind="main" d="M1140 388L1290 388" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="b1" data-kind="back" d="M1378 344L1378 318L482 318L482 356" fill="none" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#m-back)"/>
+<path data-edge="e7" data-kind="main" d="M1378 432L1378 526" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="s4" data-kind="side" d="M844 558L1304 558" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m-side)"/>
+<path data-edge="e8" data-kind="main" d="M1452 558L1534 558L1534 128L828 128" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<path data-edge="s5" data-kind="side" d="M1378 590L1378 768" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m-side)"/>
+<rect data-node="Q" x="40" y="96" width="180" height="64" rx="32" fill="#eef1f4" stroke="#57606a" stroke-width="1.5"/>
+<text data-name="Q" x="130" y="124" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">貼文網址</text>
+<text data-role="Q" x="130" y="147" text-anchor="middle" font-size="13" fill="#57606a">或你自己的影片檔</text>
+<rect data-node="LOC" x="368" y="96" width="148" height="64" rx="8" fill="#ddeafb" stroke="#3b74c9" stroke-width="1.5"/>
+<text data-name="LOC" x="442" y="124" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">分析</text>
+<text data-role="LOC" x="442" y="147" text-anchor="middle" font-size="13" fill="#57606a">只讀不下載・列畫質</text>
+<rect data-node="DIAG" x="680" y="96" width="148" height="64" rx="8" fill="#fcecc9" stroke="#c58a16" stroke-width="1.5"/>
+<text data-name="DIAG" x="754" y="124" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">存下檔案</text>
+<text data-role="DIAG" x="754" y="147" text-anchor="middle" font-size="13" fill="#57606a">圖片・影片・字幕</text>
+<rect data-node="SRCH" x="368" y="356" width="148" height="64" rx="8" fill="#ddeafb" stroke="#3b74c9" stroke-width="1.5"/>
+<text data-name="SRCH" x="442" y="384" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">拆幀成表</text>
+<text data-role="SRCH" x="442" y="407" text-anchor="middle" font-size="13" fill="#57606a">依剪接與說話分格</text>
+<path data-node="POL" d="M754 344L842 388L754 432L666 388z" fill="#fce4ee" stroke="#bf1f5a" stroke-width="1.5"/>
+<text data-name="POL" x="754" y="394" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">有字幕檔嗎</text>
+<rect data-node="EXT" x="992" y="356" width="148" height="64" rx="8" fill="#ddeafb" stroke="#3b74c9" stroke-width="1.5"/>
+<text data-name="EXT" x="1066" y="384" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">台詞掛上格子</text>
+<text data-role="EXT" x="1066" y="407" text-anchor="middle" font-size="13" fill="#57606a">另加音量條・格號</text>
+<path data-node="CC" d="M1378 344L1466 388L1378 432L1290 388z" fill="#fce4ee" stroke="#bf1f5a" stroke-width="1.5"/>
+<text data-name="CC" x="1378" y="394" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">看清楚了嗎</text>
+<rect data-node="RES" x="1304" y="526" width="148" height="64" rx="8" fill="#fcecc9" stroke="#c58a16" stroke-width="1.5"/>
+<text data-name="RES" x="1378" y="554" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">寫下解說</text>
+<text data-role="RES" x="1378" y="577" text-anchor="middle" font-size="13" fill="#57606a">存回貼文資料夾</text>
+<rect data-node="U" x="664" y="526" width="180" height="64" rx="32" fill="#eef1f4" stroke="#57606a" stroke-width="1.5"/>
+<text data-name="U" x="754" y="554" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">只看畫面與音量</text>
+<text data-role="U" x="754" y="577" text-anchor="middle" font-size="13" fill="#57606a">沒字幕，聽不到內容</text>
+<rect data-node="OUT" x="1288" y="768" width="180" height="64" rx="32" fill="#eef1f4" stroke="#57606a" stroke-width="1.5"/>
+<text data-name="OUT" x="1378" y="796" text-anchor="middle" font-size="18" font-weight="600" fill="#1f2328">下次先查</text>
+<text data-role="OUT" x="1378" y="819" text-anchor="middle" font-size="13" fill="#57606a">mfp analyzed</text>
+<g data-chip="e1"><rect x="283" y="117" width="22" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="294" cy="128" r="11" fill="#0969da"/><text x="294" y="132.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">1</text>
+</g>
+<g data-chip="e2"><rect x="544" y="117" width="108" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="555" cy="128" r="11" fill="#0969da"/><text x="555" y="132.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">2</text>
+<text x="572" y="133" font-size="14" fill="#0969da">挑畫質下載</text>
+</g>
+<g data-chip="e3"><rect x="538" y="243" width="80" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="549" cy="254" r="11" fill="#0969da"/><text x="549" y="258.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">3</text>
+<text x="566" y="259" font-size="14" fill="#0969da">影片檔</text>
+</g>
+<g data-chip="s2"><rect x="197" y="377" width="104" height="22" rx="11" fill="#ffffff" stroke="#6e7781" stroke-width="1"/><text x="249" y="393" text-anchor="middle" font-size="14" fill="#6e7781">自己的影片檔</text></g>
+<g data-chip="e4"><rect x="580" y="377" width="22" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="591" cy="388" r="11" fill="#0969da"/><text x="591" y="392.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+</g>
+<g data-chip="e5"><rect x="891" y="377" width="52" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="902" cy="388" r="11" fill="#0969da"/><text x="902" y="392.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">5</text>
+<text x="919" y="393" font-size="14" fill="#0969da">有</text>
+</g>
+<g data-chip="s3"><rect x="730" y="468" width="48" height="22" rx="11" fill="#ffffff" stroke="#6e7781" stroke-width="1"/><text x="754" y="484" text-anchor="middle" font-size="14" fill="#6e7781">沒有</text></g>
+<g data-chip="e6"><rect x="1204" y="377" width="22" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="1215" cy="388" r="11" fill="#0969da"/><text x="1215" y="392.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">6</text>
+</g>
+<g data-chip="b1"><rect x="843" y="307" width="174" height="22" rx="11" fill="#ffffff" stroke="#cf222e" stroke-width="1"/><text x="930" y="323" text-anchor="middle" font-size="14" fill="#cf222e">不夠清楚：縮小範圍重拆</text></g>
+<g data-chip="e7"><rect x="1331" y="468" width="94" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="1342" cy="479" r="11" fill="#0969da"/><text x="1342" y="483.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">7</text>
+<text x="1359" y="484" font-size="14" fill="#0969da">看清楚了</text>
+</g>
+<g data-chip="s4"><rect x="1036" y="547" width="76" height="22" rx="11" fill="#ffffff" stroke="#6e7781" stroke-width="1"/><text x="1074" y="563" text-anchor="middle" font-size="14" fill="#6e7781">直接讀圖</text></g>
+<g data-chip="e8"><rect x="1106" y="117" width="150" height="22" rx="11" fill="#ffffff" stroke="#0969da" stroke-width="1"/>
+<circle cx="1117" cy="128" r="11" fill="#0969da"/><text x="1117" y="132.5" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">8</text>
+<text x="1134" y="133" font-size="14" fill="#0969da">存回同一個資料夾</text>
+</g>
+<g data-chip="s5"><rect x="1340" y="668" width="76" height="22" rx="11" fill="#ffffff" stroke="#6e7781" stroke-width="1"/><text x="1378" y="684" text-anchor="middle" font-size="14" fill="#6e7781">下次先查</text></g>
+<path data-legend="main" d="M340 872L376 872" fill="none" stroke="#0969da" stroke-width="2.25" marker-end="url(#m-main)"/>
+<text x="386" y="877" font-size="14" fill="#57606a">主路徑：照編號讀</text>
+<path data-legend="side" d="M538 872L574 872" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#m-side)"/>
+<text x="584" y="877" font-size="14" fill="#57606a">旁支</text>
+<path data-legend="back" d="M652 872L688 872" fill="none" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#m-back)"/>
+<text x="698" y="877" font-size="14" fill="#57606a">退回重做</text>
+</svg>
