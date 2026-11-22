@@ -539,6 +539,52 @@ class TestAnUnavailablePostIsNotAStructureChange:
         assert raised.error_code == "no_media_in_post"
 
 
+#: P-98: the route a real Threads post (audience-restricted, logged out)
+#: carried on 2026-11-18, reduced to the fields the classifier reads. The
+#: raw capture is somebody's post and stays out of git.
+THREADS_ERROR_ROOT = (
+    "<html><script>{\"route\": {\"rootView\": {\"resource\": "
+    "{\"__dr\": \"BarcelonaGeoBlockedErrorRoot.react\"}, \"props\": "
+    "{\"geoBlockRuleType\": null, \"mediaPk\": \"1\"}}}}</script></html>"
+)
+
+
+class TestAThreadsErrorRootIsNotAStructureChange:
+    """P-98, fifth instance of the `else`-branch shape (D-155/P-94): a
+    Threads post its author shows only to some audiences exited 5 because
+    only Instagram's error route was recognised. Rung 0 (scenario tests);
+    the real-page check lives in the commit record. Asserted on error_code,
+    which the pre-fix tree returns as `upstream_structure_change`."""
+
+    def _raised(self, wired, page: str):
+        from mfp.errors import MfpError
+
+        adapter = build(wired, page)
+        with pytest.raises(MfpError) as excinfo:
+            adapter.probe(TH, make_context(wired))
+        return excinfo.value
+
+    def test_the_threads_error_root_is_post_unavailable_exit_3(self, wired) -> None:
+        raised = self._raised(wired, THREADS_ERROR_ROOT)
+        assert raised.error_code == "post_unavailable"
+        assert raised.exit_code == 3
+        assert raised.context["page_id"] == "BarcelonaGeoBlockedErrorRoot.react"
+
+    def test_it_names_no_cause_it_did_not_determine(self, wired) -> None:
+        detail = str(self._raised(wired, THREADS_ERROR_ROOT)).lower()
+        assert "not determined" in detail
+        for guessed in ("geo", "region", "deleted", "removed", "private"):
+            assert guessed not in detail.replace("barcelonageoblockederrorroot", "")
+
+    def test_a_post_page_root_is_still_a_structure_change(self, wired) -> None:
+        """Negative control: a post page's resource name, nothing located."""
+        page = THREADS_ERROR_ROOT.replace(
+            "BarcelonaGeoBlockedErrorRoot", "BarcelonaPermalinkMobilePostColumnPage"
+        )
+        raised = self._raised(wired, page)
+        assert raised.error_code == "upstream_structure_change"
+
+
 class TestFetchDoesNotSpendProbeBudget:
     """The standing test for the §4.5-vs-§5.6 ruling (2026-08-17).
 

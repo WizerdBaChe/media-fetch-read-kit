@@ -143,8 +143,8 @@ one Instagram post had to read the entire acquisition contract first.
 | 引用長圖 | `stack` | The user wants a quote image made from a video's subtitles |
 | 貼文解說 | `brief`, `brief-save`, `sheet` | The user wants to know what is in a post's pictures, or what its video shows |
 
-**It does not turn speech into text** (transcript tools removed 2026-09-16).
-Asked what a video SAYS, say it saves the file and does not transcribe it.
+**It does not turn speech into text** (transcript tools removed 2026-09-16). Asked what a video SAYS: platform captions first (`--write-subs`; `auto-captions` are a machine guess).
+With none, only if `ltm agent which` answers, offer the optional local-transcript-kit (`ltm intake <items[].path> --from-url <posts[].url>`); never install it unasked, else say mfp saves, not transcribes.
 
 ```bash
 mfp agent-guide --extension brief

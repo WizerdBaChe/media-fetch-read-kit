@@ -5626,3 +5626,27 @@ established, and no code claims it is.
   曾懷疑是「緊接在 yt-dlp 自己那次 view/detail 之後」才被拒，但間隔 10 秒仍拒、後來單獨跑也拒，所以判斷是 IP 層級的
   風控對測試量的反應，不是時序問題，沒有據此改流程。**未驗證：** 經 mfp 的端到端下載（風控期間做不到）；
   正常使用頻率下的成功率。上游 PR 用的是同一組請求，風控對它一樣有效（yt-dlp 對 -352 也是說「稍後再試」）。
+
+- **P-98 Threads 自己的「此內容並未開放所有人查看」頁，被讀成「頁面結構改變」。**（2026-11-18）
+  P-94 補了 Instagram 的錯誤頁，當時記下「Threads 有沒有對應的錯誤頁，沒有樣本可量」；這是那個樣本。
+
+  **量到的是什麼。** 一則有圖、有動圖的 Threads 貼文，`mfp brief` exit 5。一次 `mfp capture`：421,140 bytes、
+  沒有登入牆、canonical 是 `https://www.threads.com/@/post/<code>`（作者名是空的）、沒有 `thread_items`、
+  沒有任何 `candidates`。初始 route 的 `rootView.resource.__dr == "BarcelonaGeoBlockedErrorRoot.react"`，
+  `props = {title: 「此內容並未開放所有人查看」, description: 「特定受眾無法查看此內容。」, geoBlockRuleType: null,
+  mediaPk: …}`。同一時間重新擷取既有的 `DemoShrA03`（正對照）：route 是 `BarcelonaPermalinkMobilePostColumnPage.react`，
+  `thread_items` 照常在，所以不是 Threads 全面改版。已登入的瀏覽器看得到同一則貼文。
+
+  **修法。** `platform_error_page` 多認一種：route 的 resource 名稱符合 `^Barcelona\w*ErrorRoot\.react$`
+  → `post_unavailable`（exit 3），跟 P-94 同一條路，只在定位不到貼文時才問。判準讀 resource 名稱，不讀畫面句子（P-77）。
+  訊息不講原因：resource 名稱寫 GeoBlocked，畫面句子卻講「特定受眾」，`geoBlockRuleType` 是 null，所以只說
+  「平台不顯示給未登入的讀者、原因未判定」，並附上原始的 rule type。錯誤訊息裡原本寫死的 "Instagram answered"
+  改成 "the platform answered"。
+
+  **對照。** 對修正前的 `src/` 跑：2 條紅（核心那條 `'upstream_structure_change' == 'post_unavailable'`）；
+  負對照（同一個 route 換成貼文頁的 resource 名稱）修正前後都維持 exit 5。新判準對手上全部 12 份真實頁面
+  （`_raw/` 8 份＋committed 8 份重疊、加上這次 2 份擷取）只對受限頁與既有 IG 錯誤頁回非 None。
+  原始受限頁是別人的貼文，不提交；測試用的是只保留判準欄位的合成 route。
+
+  **沒有判定的事：** 受限的是地區、帳號類型還是作者設的受眾；登入後能不能看（D-2：本工具永不登入，所以這類貼文
+  mfp 永遠讀不到，exit 3 就是正確答案）。

@@ -1408,6 +1408,20 @@ class PlatformErrorPage:
     #: might someday say why.
     failure_reason: Any = None
     restricted_age: Any = None
+    #: Threads' `geoBlockRuleType` (null on the measured capture). Copied raw
+    #: for the same reason as `failure_reason`.
+    rule_type: Any = None
+
+
+#: Threads' own "this cannot be shown" roots, matched on the route's resource
+#: name, never on the rendered sentence (P-77). Measured 2026-11-18 (P-98) on
+#: a real post that exited 5: `rootView.resource.__dr ==
+#: "BarcelonaGeoBlockedErrorRoot.react"`, rendering 「此內容並未開放所有人查看
+#: ／特定受眾無法查看此內容」. A post page's resource on the same date was
+#: `BarcelonaPermalinkMobilePostColumnPage.react`. The resource NAME says
+#: "GeoBlocked" while the page's own sentence speaks of an audience: which
+#: restriction applies is not determined, so the name is carried, not read.
+_THREADS_ERROR_ROOT_RE = re.compile(r"^Barcelona\w*ErrorRoot\.react$")
 
 
 def platform_error_page(html: str) -> PlatformErrorPage | None:
@@ -1424,19 +1438,27 @@ def platform_error_page(html: str) -> PlatformErrorPage | None:
     A statement the page makes about itself, read from a parsed field --
     the same standard `canonical_post_code` holds identity to.
     """
+    def text(value: Any) -> str | None:
+        return value if isinstance(value, str) else None
+
     for payload in iter_script_payloads(html):
         for node in walk_objects(payload):
-            config = node.get("polarisRouteConfig")
-            if not isinstance(config, dict) or config.get("pageID") != _HTTP_ERROR_PAGE_ID:
-                continue
             root_view = node.get("rootView")
             root_view = root_view if isinstance(root_view, dict) else {}
             resource = root_view.get("resource")
             props = root_view.get("props")
             props = props if isinstance(props, dict) else {}
+            resource_name = text(resource.get("__dr")) if isinstance(resource, dict) else None
 
-            def text(value: Any) -> str | None:
-                return value if isinstance(value, str) else None
+            config = node.get("polarisRouteConfig")
+            if not isinstance(config, dict) or config.get("pageID") != _HTTP_ERROR_PAGE_ID:
+                if resource_name and _THREADS_ERROR_ROOT_RE.match(resource_name):
+                    return PlatformErrorPage(
+                        page_id=resource_name,
+                        resource=resource_name,
+                        rule_type=props.get("geoBlockRuleType"),
+                    )
+                continue
 
             return PlatformErrorPage(
                 page_id=_HTTP_ERROR_PAGE_ID,
@@ -1560,11 +1582,12 @@ def extract_post_or_raise(html: str, *, shortcode: str) -> ExtractedPost:
         error_page = platform_error_page(html)
         if error_page is not None:
             raise PostUnavailable(
-                f"Instagram answered {shortcode} with its own error page "
+                f"the platform answered {shortcode} with its own error page "
                 f"({error_page.page_id}) instead of the post: it will not show "
                 "this post to a logged-out reader. WHY is not determined -- the "
                 "page's own failure_reason is "
-                f"{error_page.failure_reason!r}. Nothing to download, and "
+                f"{error_page.failure_reason!r} and rule type "
+                f"{error_page.rule_type!r}. Nothing to download, and "
                 "retrying the same URL will not change it.",
                 shortcode=shortcode,
                 html_length=len(html),
@@ -1573,6 +1596,7 @@ def extract_post_or_raise(html: str, *, shortcode: str) -> ExtractedPost:
                 page_type=error_page.page_type,
                 failure_reason=error_page.failure_reason,
                 restricted_age=error_page.restricted_age,
+                rule_type=error_page.rule_type,
             )
         raise UpstreamStructureChange(
             f"page for {shortcode} loaded but the post could not be located on "
