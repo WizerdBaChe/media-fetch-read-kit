@@ -1,10 +1,13 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `efb5b16c691c74d75d902bfc8591108e32670a2c`,
-program version 2.2.0, built 2026-10-29 (the release build record's commit equals this HEAD).
-This pack: tag `v2.2.0`. Earlier versions (2.0.1 to 2.1.0) were published in the older repository
-`WizerdBaChe/media-fetch-pipeline`; this repository starts a new history at 2.2.0.
+Origin: the author's private repository, branch `main`, commit `d277202`, program version 2.2.0 plus four
+commits after it (Threads restricted-page fix P-98, skill speech route, line-ending pin, a state-model page fix).
+The Release installers are still the 2.2.0 build of commit `efb5b16c691c74d75d902bfc8591108e32670a2c`
+(2026-10-29); they lack the Threads fix.
+This pack: tag `v2.2.1`. Minor and major follow the program; a patch may be a packaging revision. Earlier
+versions (2.0.1 to 2.1.0) were published in the older repository `WizerdBaChe/media-fetch-pipeline`; this
+repository starts a new history at 2.2.0.
 
 ## 0. What it is, in one paragraph
 

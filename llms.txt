@@ -2,7 +2,7 @@
 
 > A local Windows CLI (`mfp`) plus an Electron/React desktop app that saves the media of a public Instagram, Threads, YouTube, X or Bilibili post (it never logs in) and, as its analysis side, lays a video out as one numbered contact sheet (`mfp sheet`: cells chosen by cuts and speech density, sharpest frame per cell, burned-in numbers and time ranges, an audio-level strip, caption lines attached by time overlap) so an AI that can see reads picture and data together; `mfp brief` / `brief-save` / `analyzed` and the guided kit `kits/post-brief/` let the caller's AI explain a post and avoid redoing it. mfp runs engines (yt-dlp, ffmpeg: fetched and digest-verified, not bundled) and never an AI model. Tested on Windows 11 and Python 3.12.
 
-Start at AGENTS.md. Pin a release tag, not main (current: https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.0, the same tag the README install prompt names). No API key is needed. The gates catch a careless change, not an adversary (docs/EVIDENCE.md). Code MIT, documentation CC BY 4.0.
+Start at AGENTS.md. Pin a release tag, not main (current: https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.1, the same tag the README install prompt names; v2.2.1 is a packaging revision: the source is program 2.2.0 plus four commits, the Release installers are the unchanged 2.2.0 build without its Threads fix). No API key is needed. The gates catch a careless change, not an adversary (docs/EVIDENCE.md). Code MIT, documentation CC BY 4.0.
 
 ## Read-only route (no command execution)
 
@@ -33,6 +33,10 @@ Start at AGENTS.md. Pin a release tag, not main (current: https://github.com/Wiz
 - [reference-impl/kits/post-brief/](reference-impl/kits/post-brief): the guided kit (kit.json lists its files)
 - [reference-impl/scripts/](reference-impl/scripts): build, demo-seed and developer helper scripts
 - [reference-impl/tests/](reference-impl/tests): the shipped unit tests with synthetic fixtures
+
+## Integration
+
+- [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit): an optional, separately installed local speech-to-text tool; when a video has no captions, and only if `ltm agent which` answers (never install it unasked), `mfp fetch --json` then `ltm intake <items[].path> --from-url <posts[].url>` (mfp itself does no speech recognition; neither tool reads the other's folders)
 
 ## Optional
 

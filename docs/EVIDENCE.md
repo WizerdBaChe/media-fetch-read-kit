@@ -3,13 +3,13 @@
 這份文件回答三件事：這一版實際量到了什麼、每條規則的出處在哪、哪些規則是程式強制的而哪些只是流程規則。
 數字全部來自 [`verify/controls_run.txt`](../verify/controls_run.txt) 的實際執行紀錄；路徑除特別標明外都在 `reference-impl/` 之下。
 
-## 實測（v2.2.0）
+## 實測（v2.2.1）
 
 環境：Windows 11、Python 3.12.7、pytest 9.1.1、Node v24.22.1（vitest）、ffmpeg 與 ffprobe 在 PATH 上。
 
 | 項目 | 結果 | 出處 |
 |---|---|---|
-| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2222 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
+| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2225 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
 | 略過的 29 項是什麼 | 需要真實擷取的第三方貼文頁面或格式清單的測試；公開版不附這些頁面，宣告修改讓它們在缺檔時略過（BUILD-SPEC 第 9 節） | `docs/BUILD-SPEC.md` §9 |
 | 分層測試的兩側 | 隨附版 `failed=0 passed=21`；弄壞版（核心模組 import `mfp.sheet`）`failed=1 passed=20` | K1b |
 | `mfp sheet` 找已知剪接 | 8 色影片每段 2 秒：找到 `[2, 4, 6, 8, 10, 12, 14]`，8 格 | K2a |
@@ -25,8 +25,9 @@
 ### 發行安裝檔
 
 下列三個檔案由原始碼的來源 repo 在 2026-10-29 建置，建置紀錄（`BUILD.json`）的 commit 是
-`efb5b16c691c74d75d902bfc8591108e32670a2c`，與本 repo `reference-impl/` 所複製的 commit 相同，且建置時工作樹無未提交的變更。
-本 repo 的 `reference-impl/` 與該 commit 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、49 個有宣告修改）；安裝檔是用未修改的原始碼建置的。
+`efb5b16c691c74d75d902bfc8591108e32670a2c`（程式 2.2.0），建置時工作樹無未提交的變更。v2.2.1 的 `reference-impl/` 複製自之後的
+commit `d277202`：多了 4 個 commit（Threads 受限頁修正 P-98、技能檔的語音導引、換行設定、一個狀態頁修正），**安裝檔沒有重建，所以不含 Threads 修正**。
+本 repo 的 `reference-impl/` 與 `d277202` 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、49 個有宣告修改，2026-11-22 重量）；安裝檔是用未修改的原始碼建置的。
 
 | 檔案 | 大小（位元組） | sha256 |
 |---|---|---|

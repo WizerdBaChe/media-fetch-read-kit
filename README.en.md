@@ -82,6 +82,8 @@ For public Instagram / Threads / YouTube / X / Bilibili posts: one command saves
 
 **Not for**: profile pages, feeds, Stories, anything private or behind a login (`mfp` refuses, by design); having it "understand" a video itself (it runs no AI model); OCR or speech recognition (none).
 
+**Need the words of a video that has no captions?** Look for the uploader's captions first (`--write-subs`); if there are none, the separate [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit) (optional, not required) transcribes on your machine and marks the sentences not to trust: `mfp fetch --json` saves the video, then `ltm intake <file> --from-url <url>`. **Boundary**: the two tools install and run separately and never read each other's folders; you or your agent do the hand-over. mfp still does no speech recognition.
+
 ## Usage
 
 ### Hand it to your agent
@@ -89,7 +91,7 @@ For public Instagram / Threads / YouTube / X / Bilibili posts: one command saves
 Paste this into Claude Code (or another agent that can read files and run Python):
 
 ```text
-Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.0 (pin v2.2.0, not main) and follow it:
+Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.1 (pin v2.2.1, not main) and follow it:
 1. Run verify/run_controls.py first and compare the result with verify/controls_run.txt, then tell me;
 2. Tell me how you plan to install (run from source, or use the installers attached to the Release) and wait for my confirmation;
 3. After I confirm, set mfp up and run `mfp agent-register` so you learn to use it yourself.
@@ -151,7 +153,12 @@ flowchart LR
 
 </details>
 
-## What is in this release (v2.2.0)
+## What is in this release (v2.2.1)
+
+- **A packaging revision**: the program source moves to four commits after 2.2.0. Threads' "not available to everyone" page now reads as a post that cannot be read (exit 3; it was misreported as a page-structure change), and the skill file answers "what does this video say" with captions first, then the optional [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit). **The Release installers are still the 2.2.0 build, without the Threads fix.**
+- The optional transcript route and its boundary (the "Not for" passage above).
+
+Since v2.2.0:
 
 - **`mfp sheet`** (D-167): video -> one numbered sheet. Cells follow cuts and speech density, show the sharpest frame of the span, carry a big burned-in number and time, an audio strip with cut ticks, and caption lines attached by time overlap; the manifest is paged by cell range so a long film's words can be read piece by piece. It reads local files only and does no OCR or speech recognition.
 - **The post-brief guided kit** (`kits/post-brief/`): "prepare material -> read pictures -> store the write-up -> check first next time" as a set of files for an AI assistant, shipped in the ai-kit zip.
@@ -169,6 +176,7 @@ flowchart LR
 | An entry for an agent that only reads | the Read-only route in [`llms.txt`](llms.txt) |
 | Why `mfp sheet` is designed this way | D-167 in [`reference-impl/references/media-fetch-pipeline-decisions.md`](reference-impl/references/media-fetch-pipeline-decisions.md) |
 | The calling contract for an AI assistant | [`reference-impl/skill/SKILL.md`](reference-impl/skill/SKILL.md), [`reference-impl/kits/post-brief/`](reference-impl/kits/post-brief) |
+| A transcript when a video has no captions (an optional separate tool) | [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit), AGENTS.md "Starting from a post URL" |
 | Third-party licences | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 
 ## Limits

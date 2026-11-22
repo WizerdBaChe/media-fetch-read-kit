@@ -2,7 +2,10 @@
 
 ## What this repository is (facts, for any reader)
 
-- **Contents:** the public release of `mfp` (media-fetch-pipeline) 2.2.0: a Windows CLI that saves the media
+- **Contents:** release v2.2.1 of `mfp` (media-fetch-pipeline): program version 2.2.0 plus four later origin
+  commits (a Threads fix, the speech route in the skill file; `CHANGELOG.md`). The Release installers and
+  ai-kit zip are still the 2.2.0 build (commit `efb5b16`) and lack the Threads fix; running from source has it.
+  The program: a Windows CLI that saves the media
   of a public Instagram, Threads, YouTube, X or Bilibili post and never logs in, an Electron + React desktop
   app over the same core, and an analysis side for AI callers. `mfp sheet` lays a video out as one numbered
   contact sheet (cells chosen by cut and speech density, the sharpest of three frames per cell, a big
@@ -105,3 +108,10 @@ anything else. Never edit a control to make it pass.
 - The kit names one optional private speech-to-subtitle tool (`speech-subtitle-lite`, found through
   `PB_ASR_EXE` or PATH); it is not shipped, and `mfp` does not need it. Without it, a video's words are
   simply not covered.
+- A public optional companion for speech: local-transcript-kit (`ltm`,
+  https://github.com/WizerdBaChe/local-transcript-kit). Route when a user asks what a video says: uploader
+  captions first (`mfp probe <url> --write-subs --json`, sidecar kind `captions`); `auto-captions` are the
+  platform's machine guess, so ask; with none, and only if `ltm agent which` answers, `mfp fetch <url> --json`
+  then `ltm intake <items[].path> --from-url <posts[].url>`. Never install it unasked. Neither tool reads the
+  other's folders; the agent carries the path and the URL. The recipe as a program and its test live in that
+  repository (`verify/recipe_mfp_to_ltm.py`).

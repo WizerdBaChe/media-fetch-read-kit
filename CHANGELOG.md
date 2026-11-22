@@ -1,8 +1,30 @@
 # Changelog
 
-All notable changes to this repository. Versions follow the program (`mfp`) version.
+All notable changes to this repository. Major and minor versions follow the program (`mfp`) version; a patch
+may be a packaging revision of this repository over the same program version (user ruling 2026-11-22).
 Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the older repository
 `WizerdBaChe/media-fetch-pipeline`; this repository starts its own history at 2.2.0.
+
+## [2.2.1] - 2026-11-22
+
+Packaging revision. `reference-impl/` is cut from origin commit `d2772024c1671bbeaa685852af6d6dcf41845a80`
+(program version still 2.2.0, four commits after the 2.2.0 build). The Release installers are re-attached
+unchanged from 2.2.0 (same files and SHA-256, built from `efb5b16`); they do not contain the fix below.
+
+### Fixed (in the program source)
+
+- Threads' own restricted page ("not available to everyone") is `post_unavailable` (exit 3) instead of
+  `upstream_structure_change` (exit 5); the message no longer says "Instagram answered" (decision record P-98).
+
+### Changed
+
+- `skill/SKILL.md`: asked what a video says, the assistant looks for platform captions first and, only when
+  `ltm agent which` answers, offers the optional local-transcript-kit; it never installs it unasked.
+- README, README.en, AGENTS.md, llms.txt: the optional route to local-transcript-kit and its boundary (separate
+  installs, neither reads the other's folders, mfp still does no speech recognition).
+- The fourth origin commit touches a maintainer page (`tools/state-model/`) that this repository does not ship.
+- The origin pinned line endings per consuming program; `reference-impl/` follows it byte for byte (278 files
+  differ only in line endings).
 
 ## [2.2.0] - 2026-11-10
 

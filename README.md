@@ -82,6 +82,8 @@
 
 **不適合**：帳號頁、動態消息、限時動態、任何要登入或私人的內容（`mfp` 會直接拒絕，不是 bug）；要它自己「看懂」影片（它不跑任何 AI 模型）；OCR 或語音辨識（沒有）。
 
+**要影片講的字，又沒有字幕？** 先用 `--write-subs` 找上傳者字幕；真的沒有，可以另外裝 [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit)（選用，不是必要的）在本機轉成逐字稿，並標出哪幾句不可信：`mfp fetch --json` 存下影片，再 `ltm intake <檔案> --from-url <網址>`。**界線**：兩個工具各自安裝、各自運作，彼此不讀對方的資料夾，串接由你或你的 agent 做；mfp 仍然不做語音辨識。
+
 ## 用法
 
 ### 交給你的 agent 安裝
@@ -89,7 +91,7 @@
 把下面這段貼給 Claude Code（或其他能讀檔、跑 Python 的 agent）：
 
 ```text
-請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.0 的 AGENTS.md（固定用 v2.2.0 這個版本，不要用 main），照它的步驟：
+請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.1 的 AGENTS.md（固定用 v2.2.1 這個版本，不要用 main），照它的步驟：
 1. 先跑 verify/run_controls.py，把結果和 verify/controls_run.txt 對照後告訴我；
 2. 告訴我你打算怎麼裝（原始碼跑，或用 Release 附的安裝檔），等我確認；
 3. 確認後設定好 mfp，並用 `mfp agent-register` 讓你自己學會用它。
@@ -151,7 +153,12 @@ flowchart LR
 
 </details>
 
-## 這版有什麼（v2.2.0）
+## 這版有什麼（v2.2.1）
+
+- **打包修訂**：程式原始碼更新到 2.2.0 之後的 4 個 commit——Threads「此內容並未開放所有人查看」頁改判為貼文無法讀取（exit 3，原本誤報為頁面結構改變）；技能檔被問到影片講什麼時，先找字幕、再提選用的 [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit)。**Release 的安裝檔仍是 2.2.0 版，不含 Threads 修正。**
+- 新增「沒字幕時轉逐字稿」的選用導引與界線說明（上面「用途」一節）。
+
+v2.2.0 起的內容：
 
 - **`mfp sheet`**（D-167）：影片 -> 一張編號表。格子依鏡頭切點與說話密度分配、取段內最清楚的一幀、燒入大號碼與時間、附音量條與切點刻度、字幕行依時間重疊掛上；清單依格範圍分頁，長片可逐段讀字。只讀本機檔案，不做 OCR 或語音辨識。
 - **post-brief 引導套件**（`kits/post-brief/`）：把「備料 -> 讀圖 -> 存解說 -> 下次先查」做成給 AI 助理的一組檔案，隨 ai-kit zip 一起發。
@@ -169,6 +176,7 @@ flowchart LR
 | 只讀不執行的 agent 入口 | [`llms.txt`](llms.txt) 的 Read-only route |
 | `mfp sheet` 為什麼這樣設計 | [`reference-impl/references/media-fetch-pipeline-decisions.md`](reference-impl/references/media-fetch-pipeline-decisions.md) 的 D-167 |
 | 給 AI 助理的呼叫契約 | [`reference-impl/skill/SKILL.md`](reference-impl/skill/SKILL.md)、[`reference-impl/kits/post-brief/`](reference-impl/kits/post-brief) |
+| 沒有字幕時把影片轉成逐字稿（選用的另一個工具） | [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit) 的 AGENTS.md「Starting from a post URL」 |
 | 第三方程式的授權 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 
 ## 限制
