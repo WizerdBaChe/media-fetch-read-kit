@@ -27,7 +27,12 @@ neither the 2.2.1 Threads fix nor anything below; running from source has all of
 
 ### Fixed (in the program source)
 
-- Documentation of exit 3 and the `post_unavailable` error class now says Threads as well as Instagram (P-98).
+- The exit-3 row of `skill/SKILL.md` and the `PostUnavailable` docstring in `src/mfp/errors.py` no longer say
+  that only Instagram answers with its own "cannot be shown" page; both name Threads too (P-98), and the
+  post-brief kit's failure table gained the `post_unavailable` row.
+- Not changed at this origin commit: the Threads error-route pattern (`^Barcelona\w*ErrorRoot\.react$`) is still
+  wider than its one measured case (`BarcelonaGeoBlockedErrorRoot`); the origin's own comment states the
+  restriction kind is "carried, not read". Listed as an open origin item, not edited here.
 
 ### Changed
 

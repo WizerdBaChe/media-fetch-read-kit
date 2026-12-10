@@ -1,8 +1,8 @@
-# fresh clone: git clone of the local repo at a6eb1a3; HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder
+# fresh clone: git clone of the local repo at 7a2ff4f; HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder
 # variant A: all optional dependencies available (--node)
 ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
-PASS  K1a shipped pytest suite (shipped tree): passed=2225 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
-PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
+PASS  K1a shipped pytest suite (shipped tree): passed=2270 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1b layering test is two-sided: shipped: failed=0 passed=22 | mutant (core imports mfp.sheet): failed=1 passed=21
 PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
 PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
 PASS  K2b static clip has no cuts (negative): cuts = 0 (expected 0)
@@ -11,7 +11,7 @@ PASS  K2d positive control is live (mutant floor=250): shipped cuts = 7 | mutant
 PASS  K2e sheet image is written: cuts-sheet.png = 26849 bytes
 PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
 PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
-PASS  K4 no model SDK is imported by src (two-sided): src (55 .py files) hits = 0 | planted `import anthropic` hits = 1
+PASS  K4 no model SDK is imported by src (two-sided): src (56 .py files) hits = 0 | planted `import anthropic` hits = 1
 PASS  K5 gui: npm ci + npm run check: vitest test files passed = 33, tests passed = 491
 PASS  K5 electron: npm ci + npm run check: vitest test files passed = 3, tests passed = 35
 
@@ -20,8 +20,8 @@ SUMMARY: 13/13 controls pass
 
 # variant B: Node blocked (no --node): the optional node checks are skipped and said so
 ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
-PASS  K1a shipped pytest suite (shipped tree): passed=2225 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
-PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
+PASS  K1a shipped pytest suite (shipped tree): passed=2270 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1b layering test is two-sided: shipped: failed=0 passed=22 | mutant (core imports mfp.sheet): failed=1 passed=21
 PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
 PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
 PASS  K2b static clip has no cuts (negative): cuts = 0 (expected 0)
@@ -30,15 +30,20 @@ PASS  K2d positive control is live (mutant floor=250): shipped cuts = 7 | mutant
 PASS  K2e sheet image is written: cuts-sheet.png = 26849 bytes
 PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
 PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
-PASS  K4 no model SDK is imported by src (two-sided): src (55 .py files) hits = 0 | planted `import anthropic` hits = 1
+PASS  K4 no model SDK is imported by src (two-sided): src (56 .py files) hits = 0 | planted `import anthropic` hits = 1
 SKIP  K5 node checks (pass --node to run npm ci + npm run check in gui/ and electron/)
 
 SUMMARY: 11/11 controls pass
 # exit=0
 
-# variant C: ffmpeg blocked (PATH without its folder): the required precondition must FAIL loudly, nothing may pass silently
-FAIL  K1a shipped pytest suite (shipped tree): passed=2220 failed=1 errors=0 skipped=33 (skipped = tests that need real captured posts, which are not shipped)
-e positive control. Without it this pair could both be passing
+# variant C: ffmpeg and ffprobe hidden from PATH by _control/_lib/block_imports.py (--hide-exe ffmpeg,ffprobe): the required precondition must FAIL loudly, nothing may pass silently
+# block_imports --probe, both lines:
+#   block_imports: python modules blocked -; executables hidden ['ffmpeg', 'ffprobe']
+#   probe json: IMPORTED (want IMPORTED) -> ok
+block_imports: python modules blocked -; executables hidden ['ffmpeg', 'ffprobe']
+ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
+FAIL  K1a shipped pytest suite (shipped tree): passed=2265 failed=1 errors=0 skipped=33 (skipped = tests that need real captured posts, which are not shipped)
+ontrol. Without it this pair could both be passing
         because everything now answers `dependency_missing`."""
         not_a_video = tmp_path / "hello.txt"
         not_a_video.write_text("not a video", encoding="utf-8")
@@ -80,23 +85,25 @@ E           mfp.errors.DependencyMissingError: ffprobe is not installed or not o
 
 src\mfp\mediatool.py:86: DependencyMissingError
 ============================== warnings summary ===============================
-..\..\..\..\Programs\Python\Python312\Lib\site-packages\fastapi\testclient.py:1
-  <PYTHON>\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+..\..\..\..\..\..\..\..\Programs\Python\Python312\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\<user>\AppData\Local\Programs\Python\Python312\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 FAILED tests/unit/test_stack.py::TestMissingApparatus::test_the_control_still_distinguishes_a_program_that_DID_run
-1 failed, 2220 passed, 33 skipped, 1 warning in 126.29s (0:02:06)
+1 failed, 2265 passed, 33 skipped, 1 warning in 353.47s (0:05:53)
 
-PASS  K1b layering test is two-sided: shipped: failed=0 passed=21 | mutant (core imports mfp.sheet): failed=1 passed=20
+PASS  K1b layering test is two-sided: shipped: failed=0 passed=22 | mutant (core imports mfp.sheet): failed=1 passed=21
 FAIL  K2 precondition: ffmpeg on PATH: None
 PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
 PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
-PASS  K4 no model SDK is imported by src (two-sided): src (55 .py files) hits = 0 | planted `import anthropic` hits = 1
+PASS  K4 no model SDK is imported by src (two-sided): src (56 .py files) hits = 0 | planted `import anthropic` hits = 1
 SKIP  K5 node checks (pass --node to run npm ci + npm run check in gui/ and electron/)
 
 SUMMARY: 4/6 controls pass; FAILED: ['K1a shipped pytest suite (shipped tree)', 'K2 precondition: ffmpeg on PATH']
+block_imports: child exit 1
 # exit=1
 
-# note: in variant C the K1a failure is the shipped test test_stack.py::TestMissingApparatus (it needs ffmpeg), reported loudly, as intended; exit=1 is the expected result of that variant. The pytest output of variant C is a tail of the run.
+# note: in variant C the K1a failure is the shipped test test_stack.py::TestMissingApparatus (it needs ffmpeg), reported loudly, as intended; exit=1 is the expected result of that variant. Only the head of the pytest output of variant C is kept above where the run printed more.
+# note: the local user-profile folder name in one warning path of variant C is replaced by <user>; nothing else is edited.
