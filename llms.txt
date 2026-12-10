@@ -2,7 +2,7 @@
 
 > A local Windows CLI (`mfp`) plus an Electron/React desktop app that saves the media of a public Instagram, Threads, YouTube, X or Bilibili post (it never logs in) and, as its analysis side, lays a video out as one numbered contact sheet (`mfp sheet`: cells chosen by cuts and speech density, sharpest frame per cell, burned-in numbers and time ranges, an audio-level strip, caption lines attached by time overlap) so an AI that can see reads picture and data together; `mfp brief` / `brief-save` / `analyzed` and the guided kit `kits/post-brief/` let the caller's AI explain a post and avoid redoing it. mfp runs engines (yt-dlp, ffmpeg: fetched and digest-verified, not bundled) and never an AI model. Tested on Windows 11 and Python 3.12.
 
-Start at AGENTS.md. Pin a release tag, not main (current: https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.1, the same tag the README install prompt names; v2.2.1 is a packaging revision: the source is program 2.2.0 plus four commits, the Release installers are the unchanged 2.2.0 build without its Threads fix). No API key is needed. The gates catch a careless change, not an adversary (docs/EVIDENCE.md). Code MIT, documentation CC BY 4.0.
+Start at AGENTS.md. Pin a release tag, not main (current: https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.0, the same tag the README install prompt names; the source is program 2.2.0 plus eleven commits (Threads fix, `mfp analyzed --cases`), the Release installers are the unchanged 2.2.0 build without either). No API key is needed. The gates catch a careless change, not an adversary (docs/EVIDENCE.md). Code MIT, documentation CC BY 4.0.
 
 ## Read-only route (no command execution)
 

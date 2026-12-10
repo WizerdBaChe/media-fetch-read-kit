@@ -91,7 +91,7 @@
 把下面這段貼給 Claude Code（或其他能讀檔、跑 Python 的 agent）：
 
 ```text
-請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.1 的 AGENTS.md（固定用 v2.2.1 這個版本，不要用 main），照它的步驟：
+請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.0 的 AGENTS.md（固定用 v2.3.0 這個版本，不要用 main），照它的步驟：
 1. 先跑 verify/run_controls.py，把結果和 verify/controls_run.txt 對照後告訴我；
 2. 告訴我你打算怎麼裝（原始碼跑，或用 Release 附的安裝檔），等我確認；
 3. 確認後設定好 mfp，並用 `mfp agent-register` 讓你自己學會用它。
@@ -153,7 +153,13 @@ flowchart LR
 
 </details>
 
-## 這版有什麼（v2.2.1）
+## 這版有什麼（v2.3.0）
+
+- **`mfp analyzed --cases`**（D-169）：「有沒有分析過」除了查 mfp 自己的紀錄，也能查你本機的案例庫（`<資料夾>/*/case.json`，資料夾寫在設定的 `caseLibraries`，或每次用 `--case-root` 指定）。貼文網址與每個 `--link` 會先正規化再比對（同一篇貼文的不同寫法、GitHub／Hugging Face 倉庫底下的子頁都算同一個）；命中只回報位置（案例庫、案例編號、檔案、欄位）。沒設定任何案例庫時會直接拒絕（exit 2），不會回「查無」。`--json` 不加新選項時維持原樣；加了就變成 `{runs, cases, libraries}` 物件。post-brief 引導套件與 AI 助理的說明同步更新。
+- **Release 的安裝檔不變**：仍是 2.2.0 版，不含 Threads 修正（v2.2.1）也不含 `--cases`；從原始碼執行才有。
+- 設定檔注意：舊版程式不認得 `caseLibraries`，會把整份設定重設為預設；請先裝上認得它的版本，再寫這個欄位。
+
+v2.2.1（打包修訂）：
 
 - **打包修訂**：程式原始碼更新到 2.2.0 之後的 4 個 commit——Threads「此內容並未開放所有人查看」頁改判為貼文無法讀取（exit 3，原本誤報為頁面結構改變）；技能檔被問到影片講什麼時，先找字幕、再提選用的 [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit)。**Release 的安裝檔仍是 2.2.0 版，不含 Threads 修正。**
 - 新增「沒字幕時轉逐字稿」的選用導引與界線說明（上面「用途」一節）。

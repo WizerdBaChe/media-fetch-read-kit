@@ -3,31 +3,31 @@
 這份文件回答三件事：這一版實際量到了什麼、每條規則的出處在哪、哪些規則是程式強制的而哪些只是流程規則。
 數字全部來自 [`verify/controls_run.txt`](../verify/controls_run.txt) 的實際執行紀錄；路徑除特別標明外都在 `reference-impl/` 之下。
 
-## 實測（v2.2.1）
+## 實測（v2.3.0）
 
 環境：Windows 11、Python 3.12.7、pytest 9.1.1、Node v24.22.1（vitest）、ffmpeg 與 ffprobe 在 PATH 上。
 
 | 項目 | 結果 | 出處 |
 |---|---|---|
-| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2225 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
+| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2270 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
 | 略過的 29 項是什麼 | 需要真實擷取的第三方貼文頁面或格式清單的測試；公開版不附這些頁面，宣告修改讓它們在缺檔時略過（BUILD-SPEC 第 9 節） | `docs/BUILD-SPEC.md` §9 |
-| 分層測試的兩側 | 隨附版 `failed=0 passed=21`；弄壞版（核心模組 import `mfp.sheet`）`failed=1 passed=20` | K1b |
+| 分層測試的兩側 | 隨附版 `failed=0 passed=22`；弄壞版（核心模組 import `mfp.sheet`）`failed=1 passed=21` | K1b |
 | `mfp sheet` 找已知剪接 | 8 色影片每段 2 秒：找到 `[2, 4, 6, 8, 10, 12, 14]`，8 格 | K2a |
 | `mfp sheet` 靜態影片 | 12 秒靜態：0 個剪接 | K2b |
 | 字幕行只在給了字幕時掛上 | 有 `--subs`：清單含字幕行；沒有：不含，且標明 `speech NOT covered` | K2c |
 | 正向對照有效 | 隨附版 7 個剪接；弄壞版（`CUT_SCORE_FLOOR = 250`）0 個 | K2d |
 | 套件檔案集 | `kit.json` 宣告 6 個、實際 6 個；多放一個檔案後實際 7 個 | K3a、K3b |
-| 沒有 AI 模型 SDK | `src/`（55 個 .py）命中 0；植入 `import anthropic` 命中 1 | K4 |
-| GUI 測試（`npm run check`） | 33 個測試檔、491 項通過 | K5（`--node`） |
+| 沒有 AI 模型 SDK | `src/`（56 個 .py）命中 0；植入 `import anthropic` 命中 1 | K4 |
+| GUI 測試（`npm run check`） | 33 個測試檔、491 項通過 | K5（`--node`；`verify/fresh_clone_run.txt` 變體 A） |
 | Electron 殼測試（`npm run check`） | 3 個測試檔、35 項通過 | K5（`--node`） |
 | 驗收總結 | 13 項全部通過（含 `--node`）；不加 `--node` 為 11 項 | `verify/controls_run.txt` 最後一行 |
 
 ### 發行安裝檔
 
 下列三個檔案由原始碼的來源 repo 在 2026-10-29 建置，建置紀錄（`BUILD.json`）的 commit 是
-`efb5b16c691c74d75d902bfc8591108e32670a2c`（程式 2.2.0），建置時工作樹無未提交的變更。v2.2.1 的 `reference-impl/` 複製自之後的
-commit `d277202`：多了 4 個 commit（Threads 受限頁修正 P-98、技能檔的語音導引、換行設定、一個狀態頁修正），**安裝檔沒有重建，所以不含 Threads 修正**。
-本 repo 的 `reference-impl/` 與 `d277202` 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、49 個有宣告修改，2026-11-22 重量）；安裝檔是用未修改的原始碼建置的。
+`efb5b16c691c74d75d902bfc8591108e32670a2c`（程式 2.2.0），建置時工作樹無未提交的變更。v2.3.0 的 `reference-impl/` 複製自之後的
+commit `42a30cc`：多了 11 個 commit（Threads 受限頁修正 P-98、技能檔的語音導引、換行設定、一個狀態頁修正，以及 `mfp analyzed --cases` D-169 與其文件），**安裝檔沒有重建，所以不含 Threads 修正，也不含 `--cases`**。
+本 repo 的 `reference-impl/` 與 `42a30cc` 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、51 個有宣告修改，換行正規化後比對，2026-12-10 重量）；安裝檔是用未修改的原始碼建置的。
 
 | 檔案 | 大小（位元組） | sha256 |
 |---|---|---|
@@ -53,6 +53,7 @@ commit `d277202`：多了 4 個 commit（Threads 受限頁修正 P-98、技能�
 | D-162 | 移除逐字稿家族（為範圍，不是越界） | 2026-09-16 |
 | D-167 | `mfp sheet`：一張編號縮圖表，格子依剪接與說話密度、取段內最清楚一幀 | 2026-10-29 |
 | D-168 | yt-dlp 讀不到頁面狀態時，Bilibili 改讀官方 API | 2026-10-29；上游修正的 PR 當時尚未合併 |
+| D-169 | `mfp analyzed --cases`：用正規化網址查本機案例庫，只回報位置；沒設定案例庫就拒絕，不回「查無」 | 2026-12-07；`caselib` 歸核心模組，由分層測試強制分類 |
 | O-3 | 本機 API 只綁回送位址、拒絕跨站請求 | 設計決定 |
 | P-62 | 分析側輸出一律 create-only | 決策紀錄的陷阱條目 |
 
@@ -66,7 +67,7 @@ commit `d277202`：多了 4 個 commit（Threads 受限頁修正 P-98、技能�
 | stdout 給機器、stderr 給人（SKILL.md、CLAUDE.md） | 程式強制（測試）：`--json` 時 stdout 只有 JSON，人類輸出不碰 stdout | `tests/unit/test_cli_probe_fetch.py:64`、`:75`、`:137`；`tests/unit/test_cli.py:19`、`:28` |
 | 永不登入（D-2） | 部分：測試證明 `Cookie` 標頭不會被帶出；「整個程式沒有登入流程」靠搜尋原始碼得出，不是閘門 | `tests/unit/test_ytdlp.py:840`；`src/mfp/models.py:70` 只是註解 |
 | 只綁回送位址（O-3） | 程式強制：非回送位址直接拒絕啟動 | `src/mfp/serve.py:684-685`（拒絕）；`tests/unit/test_server_security.py:50`、`:61`、`:78`（跨站、DNS 重綁、跨站取用中繼資料） |
-| 核心不依賴擴充（D-146） | 程式強制（測試）：每個核心模組不得 import 擴充；每個模組都要被分類；閘門有自己的正向對照 | `tests/unit/test_layering.py:91`、`:107`、`:130`；`verify/run_controls.py` K1b |
+| 核心不依賴擴充（D-146） | 程式強制（測試）：每個核心模組不得 import 擴充；每個模組都要被分類；閘門有自己的正向對照 | `tests/unit/test_layering.py:97`、`:113`、`:136`；`verify/run_controls.py` K1b |
 | 抓回的執行檔要比對發行方公布的指紋，不符就刪除（toolchain） | 程式強制：不符時刪除暫存檔並丟出錯誤；整份 ai-kit 的位元組變動也被測試抓到 | `src/mfp/toolchain.py:658`；`tests/unit/test_build_ai_kit.py:94` |
 | mfp 不跑判斷模型（D-88） | 部分：`src/` 沒有 import 任何模型 SDK 由驗收腳本檢查（含植入的正向對照）；「不問這代表什麼」的設計準則是流程規則 | `verify/run_controls.py:184`（K4）；`src/mfp/brief.py:3`（宣告） |
 | 分析側輸出 create-only（P-62） | 部分：貼文文字檔存在就不覆寫（程式）；其他分析檔的覆寫由 `brief-save` 以附加方式處理，不是通用閘門 | `src/mfp/brief.py:543`（說明）、`:554`（`path.exists()` 檢查） |

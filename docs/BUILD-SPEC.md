@@ -1,11 +1,12 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `d277202`, program version 2.2.0 plus four
-commits after it (Threads restricted-page fix P-98, skill speech route, line-ending pin, a state-model page fix).
+Origin: the author's private repository, branch `main`, commit `42a30cc`, program version 2.2.0 plus eleven
+commits after it (Threads restricted-page fix P-98, skill speech route, line-ending pin, a state-model page fix,
+then `mfp analyzed --cases` D-169 with its documentation).
 The Release installers are still the 2.2.0 build of commit `efb5b16c691c74d75d902bfc8591108e32670a2c`
-(2026-10-29); they lack the Threads fix.
-This pack: tag `v2.2.1`. Minor and major follow the program; a patch may be a packaging revision. Earlier
+(2026-10-29); they lack the Threads fix and `--cases`.
+This pack: tag `v2.3.0`. Minor and major follow the program; a patch may be a packaging revision. Earlier
 versions (2.0.1 to 2.1.0) were published in the older repository `WizerdBaChe/media-fetch-pipeline`; this
 repository starts a new history at 2.2.0.
 
@@ -134,11 +135,12 @@ tests read `git ls-files`), and never touch the repository. Pass criteria: every
 
 ## 9. Declared edits relative to the origin (everything else is byte-identical)
 
-Of the 309 files under `reference-impl/`, 260 are byte-identical to the origin at the commit above and 49 differ.
+Of the 311 files under `reference-impl/`, 260 are byte-identical to the origin at the commit above and 51 differ
+(compared with line endings normalised; the 2 added files of this cut are the new case-library module and its tests).
 The differences are produced by `_control/media-fetch-read-kit/refresh.py` (kept outside this repository) and are
 only these kinds; the original strings are not reproduced here.
 
-1. **Third-party identity neutralised (333 replacements over 71 distinct strings, spread over the test files,
+1. **Third-party identity neutralised (353 replacements over 77 distinct strings, spread over the test files,
    design records, `references/`, a few GUI and source files):** real account handles, post short-codes, post ids and display names that the origin's tests and
    notes used as examples are replaced by neutral tokens of the same shape (for example `demo_account`,
    `ABCDEFGHIJK`-style codes, snowflake-shaped ids chosen so the tests that derive times from ids still pass). The set also covers a
@@ -163,7 +165,9 @@ only these kinds; the original strings are not reproduced here.
    longer name the author's machine-specific strings; the check keeps the same structure.
 7. **`electron/package-lock.json` (1 edit):** a third-party maintainer's contact line inside an upstream licence
    text is removed.
-8. **Files not copied:** captured real-post fixtures (`tests/fixtures/ytdlp/*`, `tests/unit/test_real_fixtures.py`),
+8. **`tests/unit/test_caselib.py` (1 edit, plus the identity set above):** one example string in a "not a web
+   URL" test that named a private work folder is replaced by a neutral folder path; the test's assertion is unchanged.
+9. **Files not copied:** captured real-post fixtures (`tests/fixtures/ytdlp/*`, `tests/unit/test_real_fixtures.py`),
    `node_modules`, build output, `release/` binaries, virtual environments, session records. `verify/unshipped_paths.txt`
    lists every unshipped path the shipped text cites.
 

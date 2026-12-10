@@ -12,6 +12,7 @@
 # are not cited by path here; the tests that need them skip when they are absent (docs/BUILD-SPEC.md section 9).
 
 references/media-fetch-pipeline-phase-log.md	origin-history
+docs/evidence/	origin-history
 docs/spike-01-instagram-feasibility.md	origin-history
 docs/spike-02-acquisition-measurements.md	origin-history
 docs/spike-03-stack-m0a.md	origin-history

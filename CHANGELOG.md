@@ -1,9 +1,45 @@
 # Changelog
 
 All notable changes to this repository. Major and minor versions follow the program (`mfp`) version; a patch
-may be a packaging revision of this repository over the same program version (user ruling 2026-11-22).
+may be a packaging revision of this repository over the same program version (user ruling 2026-11-22). A new
+program capability is a minor even while the origin's version string has not moved (2.3.0, 2026-12-10).
 Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the older repository
 `WizerdBaChe/media-fetch-pipeline`; this repository starts its own history at 2.2.0.
+
+## [2.3.0] - 2026-12-10
+
+New capability in the program source, so a minor version: the program's own version string in the origin is
+still 2.2.0 (the origin does not bump it between builds), this repository's minor follows the capability.
+`reference-impl/` is cut from origin commit `42a30cc4d2a9c37f4ee57b0ef05f9436e1890c39` (seven commits after
+the 2.2.1 cut, `d277202`). The Release installers are not rebuilt: they are still the 2.2.0 build of `efb5b16` and contain
+neither the 2.2.1 Threads fix nor anything below; running from source has all of it.
+
+### Added (in the program source)
+
+- `mfp analyzed --cases` (D-169): besides mfp's own runs, look a post up in local case libraries
+  (`<library>/*/case.json`). The source URL and each `--link` URL are compared on a normalised key (scheme,
+  `www.`, trailing slash, tracking parameters are unified; a known platform's post is keyed by its id; a
+  GitHub, GitLab or Hugging Face repository is keyed as the repository, so `.git` and `/tree/...` pages match);
+  a hit is routing only (library, case id, file, field). New module `src/mfp/caselib.py` and its tests.
+- Config field `caseLibraries` (list of folders; empty by default) and `--case-root` to override per call.
+  With none configured, `--cases` refuses with exit 2 instead of reporting a miss it never looked for.
+- `--json` is unchanged without the new options; with them it is an object `{runs, cases, libraries}`.
+
+### Fixed (in the program source)
+
+- Documentation of exit 3 and the `post_unavailable` error class now says Threads as well as Instagram (P-98).
+
+### Changed
+
+- `kits/post-brief/SKILL.md`, `skill/extensions/brief.md`: document `--cases` / `--link`, the new `--json` shape
+  and a `post_unavailable` row in the failure table; the close-up step gives `--cells` as one integer, not a
+  range (the copied command failed before).
+- `references/media-fetch-pipeline-decisions.md`: decision D-169 and a hazard note: a config field must only be
+  written after a build that knows it is installed, because an older build forbids unknown keys and resets
+  the whole config file to defaults.
+- `docs/BUILD-SPEC.md` section 9: one new declared edit and six more neutralised identity strings (77 distinct, was 71)
+  for the case-library tests (a repo owner handle, post ids).
+- `verify/unshipped_paths.txt`: lists the origin's `docs/evidence/` folder (cited by the decision record).
 
 ## [2.2.1] - 2026-11-22
 

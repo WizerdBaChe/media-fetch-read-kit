@@ -91,7 +91,7 @@ For public Instagram / Threads / YouTube / X / Bilibili posts: one command saves
 Paste this into Claude Code (or another agent that can read files and run Python):
 
 ```text
-Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.2.1 (pin v2.2.1, not main) and follow it:
+Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.0 (pin v2.3.0, not main) and follow it:
 1. Run verify/run_controls.py first and compare the result with verify/controls_run.txt, then tell me;
 2. Tell me how you plan to install (run from source, or use the installers attached to the Release) and wait for my confirmation;
 3. After I confirm, set mfp up and run `mfp agent-register` so you learn to use it yourself.
@@ -153,7 +153,13 @@ flowchart LR
 
 </details>
 
-## What is in this release (v2.2.1)
+## What is in this release (v2.3.0)
+
+- **`mfp analyzed --cases`** (D-169): "has this been analysed before" now also looks in your local case libraries (`<folder>/*/case.json`; folders come from the `caseLibraries` setting, or `--case-root` per call), not only in mfp's own runs. The post URL and each `--link` are normalised before comparing (one post written two ways matches; so does any page inside a GitHub or Hugging Face repository); a hit reports routing only (library, case id, file, field). With no library configured it refuses (exit 2) instead of answering "not found". `--json` is unchanged without the new options; with them it is a `{runs, cases, libraries}` object. The post-brief kit and the assistant's skill text are updated to match.
+- **The Release installers are unchanged**: still the 2.2.0 build, without the Threads fix (v2.2.1) and without `--cases`; running from source has both.
+- Config caution: an older build does not know `caseLibraries` and resets the whole config file to defaults; install a build that knows it before writing the field.
+
+v2.2.1 (packaging revision):
 
 - **A packaging revision**: the program source moves to four commits after 2.2.0. Threads' "not available to everyone" page now reads as a post that cannot be read (exit 3; it was misreported as a page-structure change), and the skill file answers "what does this video say" with captions first, then the optional [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit). **The Release installers are still the 2.2.0 build, without the Threads fix.**
 - The optional transcript route and its boundary (the "Not for" passage above).
