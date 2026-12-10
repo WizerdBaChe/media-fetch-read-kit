@@ -114,6 +114,8 @@ You get `sheet.png` (the sheet) and a same-named `sheet.md` (each cell's time, f
 
 Download `media-fetch-pipeline-2.2.0-setup.exe` (installer) or `-portable.exe` from [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest). To let an AI assistant use it too, download `-ai-kit.zip` (the guided kit, the installer and SHA256SUMS). Hashes and how the installers map to the source are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
+**The Release files (installer, portable build, `-ai-kit.zip`) are all the 2.2.0 build: no `--cases` and no v2.2.1 Threads fix; both exist only when you run from source.** Mind the config file too: the installed program is exactly the older build that does not know `caseLibraries` and resets the whole config to defaults. If you run from source, write `caseLibraries`, and then open the installed desktop app (or an installed `mfp.exe` on PATH), the whole config is reset.
+
 ### Everyday commands
 
 ```powershell
@@ -155,9 +157,9 @@ flowchart LR
 
 ## What is in this release (v2.3.0)
 
-- **`mfp analyzed --cases`** (D-169): "has this been analysed before" now also looks in your local case libraries (`<folder>/*/case.json`; folders come from the `caseLibraries` setting, or `--case-root` per call), not only in mfp's own runs. The post URL and each `--link` are normalised before comparing (one post written two ways matches; so does any page inside a GitHub or Hugging Face repository); a hit reports routing only (library, case id, file, field). With no library configured it refuses (exit 2) instead of answering "not found". `--json` is unchanged without the new options; with them it is a `{runs, cases, libraries}` object. The post-brief kit and the assistant's skill text are updated to match.
+- **`mfp analyzed --cases`** (D-169; **source run only: the Release installers do not have it**): "has this been analysed before" now also looks in your local case libraries (`<folder>/*/case.json`; folders come from the `caseLibraries` setting, or `--case-root` per call), not only in mfp's own runs. The post URL and each `--link` are normalised before comparing (one post written two ways matches; so does any page inside a GitHub or Hugging Face repository). **Deliberately not unified**: a Threads `/share/<code>` link versus the post URL it redirects to, short links such as `b23.tv` or `bit.ly` (telling them apart needs a network request, and this module makes none), and path case outside GitHub repositories; these miss a hit and never report a false one. A hit reports routing only (library, case id, file, field). With no library configured it refuses (exit 2) instead of answering "not found". `--json` is unchanged without the new options; with them it is a `{runs, cases, libraries}` object. The post-brief kit and the assistant's skill text are updated to match.
 - **The Release installers are unchanged**: still the 2.2.0 build, without the Threads fix (v2.2.1) and without `--cases`; running from source has both.
-- Config caution: an older build does not know `caseLibraries` and resets the whole config file to defaults; install a build that knows it before writing the field.
+- Config caution: an older build does not know `caseLibraries` and resets the whole config file to defaults; **the Release installer is exactly such an older build**. If you run from source and write `caseLibraries`, then open the installed desktop app (or an installed `mfp.exe` on PATH), the whole config is reset; make sure every program that reads the same config knows the field before you write it.
 
 v2.2.1 (packaging revision):
 

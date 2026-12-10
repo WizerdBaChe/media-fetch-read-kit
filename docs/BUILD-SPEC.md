@@ -23,7 +23,7 @@ and never a judgement model.
 
 | Component | Path (under `reference-impl/`) | Calls | Called by |
 |---|---|---|---|
-| Core (probe, download, naming, policy, budget, index, runs) | `src/mfp/{pipeline,download,naming,policy,budget,index,runs,inputs,config,models,errors,logs,redact,winpath,toolchain}.py` | adapters, yt-dlp, ffmpeg | CLI, server |
+| Core (probe, download, naming, policy, budget, index, runs) | `src/mfp/{pipeline,download,naming,policy,budget,index,caselib,runs,inputs,config,models,errors,logs,redact,winpath,toolchain}.py` | adapters, yt-dlp, ffmpeg | CLI, server |
 | Platform adapters | `src/mfp/adapters/` | page endpoints through `httpx`, headless Chrome for Instagram/Threads | core |
 | Extensions (analysis side) | `src/mfp/{sheet,stack,brief,captions,cues,agent,doctor,capture,sidecar}.py` | core, ffmpeg (sheet, stack) | CLI, server |
 | CLI | `src/mfp/cli.py` (14 verbs) | everything | the user, an agent |
@@ -79,7 +79,11 @@ of the same stem (`--json` adds a machine-readable result with `cells`, `cuts`, 
 ## 4. Analysis files contract (source: `src/mfp/brief.py`, `skill/extensions/brief.md`)
 
 `mfp brief <url>` fetches pictures and prints where the explanation file belongs; `mfp brief-save` appends a body
-(`--body-file`) to the post's analysis file; `mfp analyzed` answers whether and where, never what was said. The
+(`--body-file`) to the post's analysis file; `mfp analyzed` answers whether and where, never what was said;
+`mfp analyzed --cases` (D-169, `src/mfp/caselib.py`, source run only: the Release installers are the 2.2.0 build
+without it) also looks the URL up, normalised, in the case libraries named by the config field `caseLibraries`
+or `--case-root`, and refuses with exit 2 when none is configured. Config caution: a build older than that field
+resets the whole config file (the model forbids unknown keys). The
 kit `kits/post-brief/` (`kit.json`) lists its own files; its entry for a human is `00_先讀我.md`, for an agent
 `START-HERE.md`; `pb.py` is the only executable and calls the `mfp` executable.
 
@@ -167,7 +171,13 @@ only these kinds; the original strings are not reproduced here.
    text is removed.
 8. **`tests/unit/test_caselib.py` (1 edit, plus the identity set above):** one example string in a "not a web
    URL" test that named a private work folder is replaced by a neutral folder path; the test's assertion is unchanged.
-9. **Files not copied:** captured real-post fixtures (`tests/fixtures/ytdlp/*`, `tests/unit/test_real_fixtures.py`),
+   In the same tests a third-party repository's owner handle (and two post ids) are neutralised through the
+   identity set of item 1; the repository NAME itself is kept on purpose (the "keep names of public projects"
+   class), so the examples still read as a repository.
+9. **`references/media-fetch-pipeline-decisions.md` (4 edits):** the author's local install folder in two
+   places becomes a placeholder, and one sentence now says the build it calls "installed" is the author's own
+   rebuild, not the Release asset (wording only).
+10. **Files not copied:** captured real-post fixtures (`tests/fixtures/ytdlp/*`, `tests/unit/test_real_fixtures.py`),
    `node_modules`, build output, `release/` binaries, virtual environments, session records. `verify/unshipped_paths.txt`
    lists every unshipped path the shipped text cites.
 

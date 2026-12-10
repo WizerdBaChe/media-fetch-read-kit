@@ -39,7 +39,7 @@ media-fetch-read-kit/
     ├── kits/post-brief/             給 AI 助理的引導套件（kit.json 列出它的檔案）
     ├── skill/                       agent 呼叫契約（SKILL.md、extensions/）
     ├── scripts/                     建置、示範資料、開發輔助
-    ├── tests/unit/                  62 個測試檔；合成資料，無真實貼文頁面
+    ├── tests/unit/                  63 個測試檔；合成資料，無真實貼文頁面
     ├── docs/ · references/          設計紀錄、決策紀錄（D-nn / P-nn，最新在最後）
     └── pyproject.toml · deps.lock.json
 ```
@@ -130,6 +130,7 @@ README 的流程圖由 [`assets/flow.build.mjs`](assets/flow.build.mjs) 產生�
 | 影片拆成編號表 | `src/mfp/sheet.py`（常數與各自的理由在檔案開頭；設計見 D-167） |
 | 字幕與逐行規則 | `src/mfp/cues.py`、`captions.py` |
 | 解說的備料、存檔、先查 | `src/mfp/brief.py`、`agent.py`；套件 `kits/post-brief/` |
+| `analyzed --cases`：查本機案例庫（網址正規化、只回報位置） | `src/mfp/caselib.py`（設計見 D-169）；進入點 `src/mfp/cli.py` 的 `analyzed`；設定欄位 `caseLibraries` 在 `src/mfp/config.py` |
 | 本機 API 與它的防護 | `src/mfp/serve.py`、`src/mfp/server/security.py`、`src/mfp/server/routes_*.py` |
 | 佇列狀態機 | `src/mfp/queue.py`（`LEGAL_TRANSITIONS` 與 `ACTIONS`；窮舉測試 `tests/unit/test_queue.py`） |
 | GUI 的新功能 | `gui/src/features/<名稱>/`；ESLint 的 boundaries 規則擋同層互相 import |
@@ -176,6 +177,8 @@ python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-2 --node  # 另外
 - GUI 畫面是瀏覽器渲染，不是 Electron 視窗截圖。
 - 只在 Windows 11 + Python 3.12 實測；沒有 macOS 或 Linux 的結果。
 - 套件 `kits/post-brief/` 提到一個不隨附的選用語音轉字幕工具（`speech-subtitle-lite`）；沒有它時，影片的口說內容就是沒涵蓋。
+- Release 的安裝檔是 2.2.0 版建置：沒有 `analyzed --cases`，也沒有 v2.2.1 的 Threads 修正（只有從原始碼執行才有）。設定模型禁止未知欄位（`models.py` 的 `extra="forbid"`），不認得的欄位會讓程式重設整份設定；所以從原始碼執行的人寫了 `caseLibraries` 後，只要已安裝的桌面程式或 PATH 上的已安裝 `mfp.exe` 讀到同一份設定，整份設定就被重設。
+- `--cases` 的網址比對是刻意保守的：不統一 Threads 的 `/share/<code>` 與它轉址的貼文網址、短連結（`b23.tv`、`bit.ly`）、GitHub 倉庫以外路徑的大小寫（見 `caselib.py` 的 `url_key` 說明）；漏掉命中，不誤報。
 - Release 的安裝檔應用程式 ID 與本 repo 的 `electron/package.json` 不同（宣告修改）；自己建置會與安裝檔並存。
 
 ## 人工驗收

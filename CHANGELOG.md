@@ -42,8 +42,14 @@ neither the 2.2.1 Threads fix nor anything below; running from source has all of
 - `references/media-fetch-pipeline-decisions.md`: decision D-169 and a hazard note: a config field must only be
   written after a build that knows it is installed, because an older build forbids unknown keys and resets
   the whole config file to defaults.
-- `docs/BUILD-SPEC.md` section 9: one new declared edit and six more neutralised identity strings (77 distinct, was 71)
-  for the case-library tests (a repo owner handle, post ids).
+- `docs/BUILD-SPEC.md` section 9: five new declared edits (one in the case-library tests, four in the decision record: the author's install
+  folder becomes a placeholder and the "installed build" is said to be the author's own rebuild, not the Release
+  asset) and eight new identity entries, of which six occur in the tree (the run printed 77 distinct strings,
+  was 71; 353 replacements, was 333): a repo owner handle in two spellings, post ids.
+- `README`, `README.en`, `AGENTS.md`, `docs/DEVELOPER.md`: the Release files are said to be the 2.2.0 build
+  (no `--cases`, no v2.2.1 fix) and that the installed program resets a config holding `caseLibraries`; the
+  "deliberately not unified" cases of the URL matching are stated; `docs/EVIDENCE.md` gains the evidence-rung row
+  for the matching (examples plus enumerated tables, no property test).
 - `verify/unshipped_paths.txt`: lists the origin's `docs/evidence/` folder (cited by the decision record).
 
 ## [2.2.1] - 2026-11-22

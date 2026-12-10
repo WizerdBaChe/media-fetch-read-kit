@@ -114,6 +114,8 @@ python -X utf8 -m mfp sheet docs/assets/demo/fanout-demo.mp4 --subs docs/assets/
 
 到 [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest) 下載 `media-fetch-pipeline-2.2.0-setup.exe`（安裝版）或 `-portable.exe`（免安裝）。要讓 AI 助理也會用，下載 `-ai-kit.zip`（引導套件加安裝檔加 SHA256SUMS）。安裝檔與原始碼的對應與雜湊見 [`docs/EVIDENCE.md`](docs/EVIDENCE.md)。
 
+**Release 的檔案（安裝版、免安裝版、`-ai-kit.zip`）都是 2.2.0 版建置：不含 `--cases`，也不含 v2.2.1 的 Threads 修正，這兩項只有從原始碼執行才有。** 另外請注意設定檔：已安裝的程式正是不認得 `caseLibraries` 的舊版，會把整份設定重設為預設值；若你從原始碼執行並寫了 `caseLibraries`，之後又打開已安裝的桌面程式（或 PATH 上的已安裝 `mfp.exe`），整份設定會被重設。
+
 ### 常用指令
 
 ```powershell
@@ -155,9 +157,9 @@ flowchart LR
 
 ## 這版有什麼（v2.3.0）
 
-- **`mfp analyzed --cases`**（D-169）：「有沒有分析過」除了查 mfp 自己的紀錄，也能查你本機的案例庫（`<資料夾>/*/case.json`，資料夾寫在設定的 `caseLibraries`，或每次用 `--case-root` 指定）。貼文網址與每個 `--link` 會先正規化再比對（同一篇貼文的不同寫法、GitHub／Hugging Face 倉庫底下的子頁都算同一個）；命中只回報位置（案例庫、案例編號、檔案、欄位）。沒設定任何案例庫時會直接拒絕（exit 2），不會回「查無」。`--json` 不加新選項時維持原樣；加了就變成 `{runs, cases, libraries}` 物件。post-brief 引導套件與 AI 助理的說明同步更新。
+- **`mfp analyzed --cases`**（D-169；**只有從原始碼執行才有，Release 安裝檔沒有**）：「有沒有分析過」除了查 mfp 自己的紀錄，也能查你本機的案例庫（`<資料夾>/*/case.json`，資料夾寫在設定的 `caseLibraries`，或每次用 `--case-root` 指定）。貼文網址與每個 `--link` 會先正規化再比對（同一篇貼文的不同寫法、GitHub／Hugging Face 倉庫底下的子頁都算同一個；**刻意不統一**：Threads 的 `/share/<code>` 短連結與它轉址到的貼文網址、`b23.tv`／`bit.ly` 這類短連結（要判斷需要連網，這個模組不連網），以及 GitHub 倉庫以外路徑的大小寫——這些會漏掉命中，不會誤報）；命中只回報位置（案例庫、案例編號、檔案、欄位）。沒設定任何案例庫時會直接拒絕（exit 2），不會回「查無」。`--json` 不加新選項時維持原樣；加了就變成 `{runs, cases, libraries}` 物件。post-brief 引導套件與 AI 助理的說明同步更新。
 - **Release 的安裝檔不變**：仍是 2.2.0 版，不含 Threads 修正（v2.2.1）也不含 `--cases`；從原始碼執行才有。
-- 設定檔注意：舊版程式不認得 `caseLibraries`，會把整份設定重設為預設；請先裝上認得它的版本，再寫這個欄位。
+- 設定檔注意：舊版程式不認得 `caseLibraries`，會把整份設定重設為預設；**Release 的安裝檔正是這樣的舊版**。從原始碼執行的人寫了 `caseLibraries` 之後，只要打開已安裝的桌面程式（或 PATH 上的已安裝 `mfp.exe`），整份設定就會被重設；請先確保每個會讀同一份設定的程式都認得這個欄位，再寫它。
 
 v2.2.1（打包修訂）：
 

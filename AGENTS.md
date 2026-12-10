@@ -81,9 +81,15 @@ anything else. Never edit a control to make it pass.
 | Get yt-dlp and ffmpeg | `mfp tools --install yt-dlp`, `mfp tools --install ffmpeg` (downloads, verifies the publisher digest) | yes: it downloads executables |
 | Put `mfp` on PATH | `mfp install-path --dry-run`, then `mfp install-path` | yes: per-user PATH change |
 | Teach your own agent | `mfp agent-register --dry-run`, then `mfp agent-register --target <claude\|codex\|droid\|agents-md>` | yes: writes into your configuration |
-| Use the desktop app | download `media-fetch-pipeline-2.2.0-setup.exe` or `-portable.exe` from the Release | yes: it is an executable |
-| Give an AI assistant the guided kit | download `media-fetch-pipeline-2.2.0-ai-kit.zip` from the Release; its files are `reference-impl/kits/post-brief/kit.json` "files" plus the installer and `SHA256SUMS` | yes |
+| Use the desktop app | download `media-fetch-pipeline-2.2.0-setup.exe` or `-portable.exe` from the Release. They are the 2.2.0 build: no `--cases`, no v2.2.1 Threads fix (source run only) | yes: it is an executable |
+| Give an AI assistant the guided kit | download `media-fetch-pipeline-2.2.0-ai-kit.zip` from the Release; its files are `reference-impl/kits/post-brief/kit.json` "files" plus the installer and `SHA256SUMS`. Same 2.2.0 build: its `mfp` has no `--cases`, and the kit text in this tree (source) documents `--cases` | yes |
 | Build the desktop app yourself | `reference-impl/scripts/README.md` ("Building the desktop app"); needs Node 20+, PyInstaller | yes: long, writes `release/` |
+
+Config hazard before `mfp install-path` or `mfp agent-register`: the config model forbids unknown keys, so a
+build older than `caseLibraries` (the Release installer is one) that reads a config containing it resets the
+whole file to defaults. Do not write `caseLibraries` while an installed `mfp.exe` on PATH, the installed desktop
+app, or an agent registered to the installed `mfp` can still read the same config; check which `mfp` they run
+(`where mfp`) first.
 
 ## Adaptation rules
 
