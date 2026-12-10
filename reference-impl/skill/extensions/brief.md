@@ -218,3 +218,18 @@ returns `tier` (`raw` or `asset`) and `promotedTo`. `promotedTo` is an
 does not know what an asset store is (`INV-P11`).
 
 Nothing writes `promotedTo` yet.
+
+A post, or a repo, model card or doc it names, may already be a **case** in a
+local case library (`<library>/<case>/case.json`) that `mfp` never wrote.
+`--cases` asks that too (D-169):
+
+```bash
+mfp analyzed "<post url>" --cases --link "<repo url>" --json
+```
+
+The libraries are `caseLibraries` in the config, or `--case-root <dir>`
+(repeatable); with neither it exits 2. With `--cases`, `--link` or
+`--case-root`, stdout is an object `{"runs", "cases", "libraries"}` instead of
+the list: a case hit is a pointer (library, `caseId`, `path`, the `field` that
+named the URL), never the case's content, and `libraries[]` says whether each
+root exists and how many case files were read.

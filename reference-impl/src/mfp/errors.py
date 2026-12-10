@@ -206,6 +206,10 @@ class PostUnavailable(MfpError):
     (`polarisRouteConfig.pageID == "httpErrorPage"`, `PolarisErrorRoot`),
     rendering 「Post無法顯示」. Nothing about our parser was wrong.
 
+    Threads joined on 2026-11-18 (P-98): its route resource
+    `Barcelona*ErrorRoot.react` (measured: `BarcelonaGeoBlockedErrorRoot`,
+    「此內容並未開放所有人查看」) is the same answer from the other platform.
+
     What the program does NOT determine, and so never says: WHY the post is
     not shown. The page's own `failure_reason` field was null on the measured
     capture, and its sentence ("the link may be broken, or the profile

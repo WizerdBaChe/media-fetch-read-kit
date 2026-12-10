@@ -514,7 +514,26 @@ def build_parser() -> argparse.ArgumentParser:
     )
     analyzed_parser.add_argument("--out", default=None, help="Output root override")
     analyzed_parser.add_argument(
-        "--json", action="store_true", help="Emit machine-readable JSON on stdout"
+        "--json", action="store_true",
+        help="Emit machine-readable JSON on stdout: a list of runs, or with "
+             '--cases an object {"runs", "cases", "libraries"}',
+    )
+    analyzed_parser.add_argument(
+        "--cases", action="store_true",
+        help="Also look the source up in the local case libraries "
+             "(<library>/*/case.json; config caseLibraries). Matches on a "
+             "normalised URL: http/https, www., trailing slash, tracking "
+             "query, github .git and /tree/... do not matter",
+    )
+    analyzed_parser.add_argument(
+        "--link", action="append", default=[], metavar="URL",
+        help="Another URL to look up in the case libraries, such as a repo, "
+             "model card or doc the post names. Repeatable; implies --cases",
+    )
+    analyzed_parser.add_argument(
+        "--case-root", action="append", default=[], metavar="DIR",
+        help="A case library to read instead of config caseLibraries. "
+             "Repeatable; implies --cases",
     )
     # There is deliberately no --summary, --preview or --head. Ruling R2: this
     # answers「有沒有分析過」and the content is reached by following the
@@ -1624,28 +1643,16 @@ def _run_analyzed(args: argparse.Namespace) -> int:
     that wants to branch reads the list length.
     """
     from mfp import index as index_module
-    from mfp.inputs import identify
 
     config = load_config()
     out_root = args.out or config.output_root
     say = lambda message: print(message, file=sys.stderr)  # noqa: E731
 
+    if args.cases or args.link or args.case_root:
+        return _run_analyzed_with_cases(args, config, out_root, say)
+
     if args.source:
-        # A URL keys as itself; a post also answers to its canonical post key,
-        # so `brief` runs are found however the link was spelled.
-        rows = index_module.lookup(out_root, args.source, say=say)
-        if not rows:
-            split = urlsplit(args.source)
-            identified = identify(
-                split.hostname or "", split.path, dict(parse_qsl(split.query))
-            )
-            if identified is not None:
-                rows = index_module.lookup(
-                    out_root,
-                    args.source,
-                    key=runs.canonical_post_key(identified[0], identified[1]),
-                    say=say,
-                )
+        rows = _analysed_runs_for(out_root, args.source, say)
     else:
         rows = index_module.entries(out_root, say=say)
 
@@ -1663,6 +1670,94 @@ def _run_analyzed(args: argparse.Namespace) -> int:
         print(f"{row.verb}{tier}\t{row.pointer}")
         if row.promoted_to:
             print(f"\t-> {row.promoted_to}", file=sys.stderr)
+    return 0
+
+
+def _analysed_runs_for(out_root: str, source: str, say) -> list:
+    """mfp's own runs for one source.
+
+    A URL keys as itself; a post also answers to its canonical post key, so
+    `brief` runs are found however the link was spelled.
+    """
+    from mfp import index as index_module
+    from mfp.inputs import identify
+
+    rows = index_module.lookup(out_root, source, say=say)
+    if not rows:
+        split = urlsplit(source)
+        identified = identify(
+            split.hostname or "", split.path, dict(parse_qsl(split.query))
+        )
+        if identified is not None:
+            rows = index_module.lookup(
+                out_root,
+                source,
+                key=runs.canonical_post_key(identified[0], identified[1]),
+                say=say,
+            )
+    return rows
+
+
+def _run_analyzed_with_cases(args: argparse.Namespace, config, out_root: str, say) -> int:
+    """`analyzed --cases`: mfp's runs for the source, plus every case-library
+    case that names the source or a `--link` (D-169).
+
+    Still routing only (R2): a hit is library, case id, file and field, never
+    what the case says. Exit 0 whether or not anything matched. Refuses
+    (exit 2) when it would otherwise answer about libraries it never read:
+    none configured, or no URL to look up.
+    """
+    from mfp import caselib
+
+    roots = list(args.case_root) or list(config.case_libraries)
+    if not roots:
+        raise UsageError(
+            "no case library is configured. Add folders to `caseLibraries` in "
+            "the config file, or pass `--case-root <dir>` (repeatable)"
+        )
+    queries = ([args.source] if args.source else []) + list(args.link)
+    ignored = [q for q in queries if caselib.url_key(q) is None]
+    if len(ignored) == len(queries):
+        raise UsageError(
+            "nothing to look up in the case libraries: give a URL as the "
+            "source or with `--link <url>`"
+        )
+    for query in ignored:
+        say(f"not a web URL, not looked up in the case libraries: {query}")
+
+    rows = _analysed_runs_for(out_root, args.source, say) if args.source else []
+    hits, reports = caselib.scan(roots, queries)
+
+    if args.json:
+        print(json.dumps(
+            {
+                "runs": [row.as_row() for row in rows],
+                "cases": [hit.as_row() for hit in hits],
+                "libraries": [report.as_row() for report in reports],
+            },
+            ensure_ascii=False,
+            indent=2,
+        ))
+        return 0
+
+    for report in reports:
+        if not report.exists:
+            say(f"case library not found: {report.root}")
+        for path in report.unreadable:
+            say(f"case file could not be read: {path}")
+
+    for row in rows:
+        tier = "" if row.tier == runs.TIER_RAW else f"  [{row.tier}]"
+        print(f"{row.verb}{tier}\t{row.pointer}")
+    if args.source and not rows:
+        say(f"no analysis run found for {args.source}")
+
+    for hit in hits:
+        print(f"case {hit.case_id}\t{hit.path}\t{hit.field}")
+    read = sum(report.case_files for report in reports)
+    if not hits:
+        say(f"no case found: {len(queries) - len(ignored)} URL(s) against "
+            f"{read} case file(s) in {len(reports)} librar(ies)")
     return 0
 
 

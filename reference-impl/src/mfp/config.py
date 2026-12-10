@@ -244,7 +244,13 @@ class AppConfig(CamelModel):
     #: 2026-08-23). The two are separate buttons in Settings for the same
     #: reason.
     log_retention_days: int = Field(default=3, ge=0, le=365)
-    chrome: ChromeConfig = Field(default_factory=ChromeConfig)
+    #: Folders `mfp analyzed --cases` reads `<folder>/*/case.json` from
+    #: (D-169). Empty by default (user ruling 2026-12-07): a path on this
+    #: machine is not a default anyone else can use, and with nothing
+    #: configured `--cases` refuses rather than reporting "no case found"
+    #: about libraries it never looked in. `--case-root` overrides per call.
+    case_libraries: list[str] = Field(default_factory=list)
+    chrome:ChromeConfig = Field(default_factory=ChromeConfig)
     budget: BudgetConfig = Field(default_factory=BudgetConfig)
     binaries: BinariesConfig = Field(default_factory=BinariesConfig)
     serve: ServeConfig = Field(default_factory=ServeConfig)

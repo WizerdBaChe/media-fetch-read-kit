@@ -122,7 +122,7 @@ transitions) and left nothing the next session could compare against.
    If it ends with `[text stopped at cell N ...]`, run the command it prints.
 3. **Close-up — where it matters.** For a transition, a fast montage or a
    frame whose text you cannot read, re-run on that stretch only:
-   `--from A --to B --cells 4..6` (bigger cells), adding `--min-gap 0.4` when
+   `--from A --to B --cells 4` (bigger cells; one integer, 4 to 6 work well), adding `--min-gap 0.4` when
    half-second shots must each get a cell.
 4. **Words on screen that are not spoken** (captions over music, titles), or
    `heard` is false: find the band on a sheet cell, then
@@ -223,6 +223,26 @@ It never says what the analysis FOUND, and no flag makes it — a first pass is
 rough working material, and a rough sentence quoted out of its folder reads
 like a finding. Follow the pointer to know what was said.
 
+The post may also have been taken in as a **case** in a case library
+(`<library>/<case>/case.json`) that `mfp` never wrote — and so may a repo,
+model card or doc the post names. When the user keeps case libraries, ask
+both at once:
+
+```bash
+mfp analyzed "<post url>" --cases --link "<repo url>" --link "<doc url>" --json
+```
+
+With `--cases` (or `--link` / `--case-root`, which imply it) stdout is an
+**object**, not a list: `runs` (the same rows as above), `cases` (library,
+`caseId`, `path`, the `field` that named the URL) and `libraries` (each root,
+whether it exists, how many case files were read). A hit is a pointer like a
+run; open the case before analysing again. An empty `cases` means nothing only
+if every library has `exists: true`. The libraries come from `caseLibraries`
+in mfp's config, or `--case-root <dir>` per call; with neither, the command
+refuses (exit 2) rather than report a miss it never looked for. URLs match
+after normalising scheme, `www.`, trailing `/`, tracking query (`?igsh=`,
+`utm_*`) and, for GitHub/Hugging Face, `.git` and pages inside the repo.
+
 ## A second pass is not this skill's job
 
 Everything above produces **cleaned raw data**: a first pass, written while
@@ -239,11 +259,13 @@ treats the destination as an opaque string. Nothing here writes it.
 | `mfp is not on PATH` (exit 3) from `pb.py kit` | Same as above. |
 | `python` is not found | Use the `mfp`-only path; only video speech needs Python. |
 | `videoNote` is set | The post has video(s) the kit did not watch. Read them with `mfp sheet` (section above) before explaining; if that cannot run, tell the user the visuals are not part of your explanation. |
+| `analyzed --cases`: `no case library is configured` (exit 2) | Add the case-library folders to `caseLibraries` in mfp's config, or pass `--case-root <dir>`. If `--cases` is an unrecognised argument, `mfp` is older than this option: look in the case libraries by hand. |
 | `mfp sheet` is an invalid choice | `mfp` is older than this kit. Install the current release; until then say the visuals were not examined. |
 | `heard: true` | The speech was transcribed (`transcript.srt`). The pictures are seen only through `mfp sheet`. A transcript already in the run folder is reused; `--refresh` re-decodes. |
 | `heard: false` + `transcriptNote` | The speech tool is missing (`speech-subtitle is not installed` — set `PB_ASR_EXE` to its exe) or failed (`exited 4` = GPU busy or out of memory; retry later — it never falls back to CPU). The kit itself is fine; say the speech was not heard. |
 | `skipped[]` holds `video_not_fetched` | There was a video and `--with-video` was not passed. Re-run with it. |
 | exit 4 or 7 | The platform is blocking, or the local budget is spent. **Stop**; never retry in a loop. Report `budget.nextAllowedAt`. |
+| `pb.py kit` exits 1 and stderr names `[post_unavailable]` | The platform (Instagram, or Threads) answered with its own "this post cannot be shown" page, so there is nothing to explain. Tell the user the post is not visible logged out. Do **not** say it was deleted: removed, private, region-limited and audience-limited look the same from here, and the kit never logs in. Do not retry and do not try variations of the URL. |
 | `reused: true` | The post was already on disk. No platform request was made; asking again was free. |
 | `degraded: true` | The media is fine and some metadata is not — `degradedReason` says which. |
 | `schemaVersion` is 1 and `read.transcripts` exists | An old `pb.py`. Version 2 replaced it with `read.videos` when transcription left `mfp`; version 3 added `heard` / `transcript` from the separate speech tool. |

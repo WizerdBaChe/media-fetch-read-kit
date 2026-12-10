@@ -5650,3 +5650,47 @@ established, and no code claims it is.
 
   **沒有判定的事：** 受限的是地區、帳號類型還是作者設的受眾；登入後能不能看（D-2：本工具永不登入，所以這類貼文
   mfp 永遠讀不到，exit 3 就是正確答案）。
+
+- **D-169 `mfp analyzed --cases`：重做之前也查本機案例庫（`<庫>/*/case.json`），貼文網址和貼文提到的 repo／模型／文件網址都查。**
+  來源：`<WORKSPACE>/one-off-surveys\link-batch_20261207\提案單_連結分析規範_20261207.md` §1 缺口 4、§2「先查舊紀錄」；
+  使用者 2026-12-07 裁定「mfp先做」。實例：link-batch 的 C8 把 sprite-stacking repo 又分析了一次，它早就是
+  look-mode-lab 的案例 K02（`source_url` 是 GitHub 網址），而 `analyzed` 只認貼文網址、只看 mfp 自己的 run。
+
+  **使用者裁定（2026-12-07，四題都選建議）。** 案例庫清單放設定檔 `caseLibraries`，另有可重複的 `--case-root` 臨時覆寫；
+  預設空白（本機路徑不當程式預設，公開版乾淨）；`--json` 只有開了選項才改成物件 `{"runs","cases","libraries"}`，
+  沒開時維持原本的 list（post-brief kit 的 `pb.py` 直接當 list 讀）；比對範圍是 case.json 任何字串欄位裡的網址，回報命中的欄位路徑。
+
+  **怎麼做。** `src/mfp/caselib.py`：`url_key` 把網址化成比對用的 key，`scan` 逐庫讀一層 `*/case.json`。
+  命中只回指標（庫、case id、檔案、欄位、命中的網址），不回標題、notes、tags（R2／`INV-P6` 同樣適用）。
+  沒設定任何庫、或沒有任何網址可查時拒絕（exit 2），不回報一個沒查過的「沒有」；庫不存在或 case.json 壞掉
+  會列在 `libraries[]`（`exists`、`caseFiles`、`unreadable`），因為「沒有命中」和「問不到」是兩個答案。
+  分層（`tests/unit/test_layering.py`）把 `caselib` 歸 CORE，理由同 `index`：它是 `analyzed` 答案的另一半、只回指標、
+  不問判斷模型、只 import `inputs`，也不是有選單入口的工具（模型決定）。說明寫在 `skill/extensions/brief.md`，
+  不寫進核心 `skill/SKILL.md`（它有 250 行上限，`test_the_core_contract_stays_short_enough_to_always_read`）。
+
+  **正規化的範圍（模型決定，依任務要求列出）。** 視為同一個網址：http/https；主機大小寫、開頭的 `www.`／`m.`、port；
+  結尾 `/`；錨點 `#…`；第一個空白之後的文字；`inputs` 同一份追蹤參數表（`igsh`、`si`、`utm_*`…），其餘參數不計順序保留；
+  mfp 認得的平台貼文經 `inputs.identify` 化成 `post:<平台>:<id>`（`/reel/` 與 `/p/`、`youtu.be` 與 `watch?v=`、
+  `twitter.com` 與 `x.com`）；GitHub／GitLab／Hugging Face 化成 repo 本身（去 `.git`、`/tree/…`、`/blob/…`），
+  GitHub 的 owner/repo 不分大小寫。**刻意不統一：** SPA 的路由片段（`#/portal/signup`，實測 web-design-case-library
+  C01 與 C04 是同站兩個不同頁，丟掉片段會誤合併）；Threads `/share/` 與它轉址後的網址、短網址（要連網才知道，本模組不連網）；
+  GitHub repo 以外的路徑大小寫。
+
+  **驗證到哪裡。** `tests/unit/test_caselib.py` 44 個（證據層級 0／1：例子＋列舉的變體表；專案 venv 沒裝 Hypothesis，
+  所以沒有層級 2）。known-true：K02 欄位的凍結副本，`.git` 結尾的 repo 網址命中 `[('K02', '.source_url')]`；
+  known-false：無關網址 0 命中且確認兩個 case 都讀了。positive control：把 `scan` 的比對拿掉（mutant），known-true 的
+  斷言值從 `[('K02', '.source_url')]` 變成 `[]`，44 個中 7 個紅；常駐的對照 `test_the_variant_table_needs_the_normaliser`
+  同一次執行比較「有／沒有正規化」的命中數 `(1, 0)`。真實四個庫（motion-video-lab 76、look-mode-lab 18、
+  science-explainer-lab 14、web-design-case-library 15，共 123 個 case）自我一致：每個 case 拿自己的 `source_url` 查，
+  117 個以網址開頭的全部命中自己（第一版漏了 look-mode-lab K10，它的 `source_url` 後面黏著說明文字，加了「第一個空白之後不算」
+  才命中；第一版也把 web-design-case-library C01／C04 誤合併，加了 SPA 路由片段規則才分開）；另找到 3 組真的跨庫重複（look-mode-lab K11＝motion-video-lab C70、
+  motion-video-lab C41＝science-explainer-lab C11、C50＝C12）。
+  **未驗證：** GUI 沒有這個選項，也不顯示 `caseLibraries`。
+
+  **部署（2026-12-07，同日）。** `build-all.ps1` 在 main `f633270` 4/4 OK；使用者自己用 setup `/S /D=` 裝進
+  `D:\test\mfp-desktop`，已安裝的 `mfp.exe` 雜湊等於 `release\sidecar\mfp.exe`。舊安裝備份在
+  `D:\test\mfp-desktop.bak-20261207-before-2.2.0-f633270`。使用者的 config 已加 `caseLibraries`（四個庫），
+  已安裝版只下 `--cases` 時：K02 命中、無關網址 0／123、四庫皆讀到、讀完 config 雜湊不變。
+  **順序陷阱（P-91 的同一形狀）：** 舊版 `AppConfig` 是 `extra="forbid"`，遇到不認得的欄位會把整份設定重設成出廠值。
+  所以新增設定欄位時，要先裝好認得它的版本，再寫進使用者的 config；順序反過來，只要有東西跑到舊版的 `mfp`
+  （PATH 上的那個、`pb.py kit`），就會把新欄位連同其他設定一起洗掉。

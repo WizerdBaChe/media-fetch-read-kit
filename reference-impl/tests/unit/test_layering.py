@@ -50,6 +50,12 @@ CORE = {
     # when the transcript family leaves as `local-transcript-maker`, which
     # is the test this list's own docstring states.
     "captions",
+    # `caselib` (D-169, 2026-12-07) is core for the reason `index` is: it is
+    # the other half of `analyzed`'s answer to「有沒有分析過」, routing only,
+    # and it asks no judgement model anything. It reads a case library as
+    # opaque JSON plus the `*/case.json` layout and imports only `inputs`;
+    # it is not a tool with a menu entry, so it cannot be an extension.
+    "caselib",
 }
 
 #: Complete tools that happen to live in this repo. Each is reachable from a
