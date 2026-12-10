@@ -133,7 +133,16 @@ if ffmpeg:
             cmd += ["--subs", str(subs)]
         p = subprocess.run(cmd, cwd=work, env=dict(ENV, PYTHONPATH=str(src)), text=True, encoding="utf-8",
                            errors="replace", capture_output=True, stdin=subprocess.DEVNULL)
-        data = json.loads(p.stdout.strip().splitlines()[-1])
+        lines = p.stdout.strip().splitlines()
+        if not lines:
+            # No JSON at all: mfp failed before it could answer (an Ubuntu cold run on 2026-12-11 hit an
+            # import error here). Name that cause instead of crashing, and hand back an empty result that
+            # every K2 check below fails on, so K3-K5 still run.
+            tail = (p.stderr.strip().splitlines() or ["(no stderr)"])[-1]
+            check(f"K2 mfp sheet answered on stdout ({video.name})", False,
+                  f"exit {p.returncode}, no JSON on stdout; last stderr line: {tail}")
+            return {"cutTimes": [], "cells": [], "cuts": None, "manifest": None}, ""
+        data = json.loads(lines[-1])
         manifest = Path(data["manifest"]).read_text(encoding="utf-8") if data.get("manifest") else ""
         return data, manifest
 
@@ -161,7 +170,7 @@ if ffmpeg:
     sp.write_text(sp.read_text(encoding="utf-8").replace("CUT_SCORE_FLOOR = 12.0", "CUT_SCORE_FLOOR = 250.0"),
                   encoding="utf-8")
     dm, _ = sheet(cuts_v, srt, src=msrc)
-    check("K2d positive control is live (mutant floor=250)", dm["cuts"] != 7,
+    check("K2d positive control is live (mutant floor=250)", d1["cuts"] == 7 and dm["cuts"] != 7,
           f"shipped cuts = {d1['cuts']} | mutant cuts = {dm['cuts']} (the shipped value must differ)")
     img = Path(str(cuts_v.with_suffix("")) + "-sheet.png")
     check("K2e sheet image is written", img.is_file() and img.stat().st_size > 5000,
