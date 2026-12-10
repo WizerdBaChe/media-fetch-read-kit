@@ -5360,7 +5360,7 @@ established, and no code claims it is.
   綠——因為 `pk` 單獨就排對了——所以另加一條沒有 `pk` 的合成案例，它在只拿掉那一條
   時紅。
 
-  **沒有解決、也不在本輪範圍：** PATH 上的 `mfp`（`D:\test\mfp-desktop\resources\
+  **沒有解決、也不在本輪範圍：** PATH 上的 `mfp`（`<install-dir>\resources\
   sidecar\mfp.exe`，2026-09-04 的打包版，還帶著逐字稿動詞）早於 P-88，對同一則貼文
   回的是 `upstream_structure_change` exit 5。`pb.py` 沒設 `MFP_EXE` 時跑的就是它，
   所以這個修正要重新打包並安裝後，使用者端的 `pb.py kit` 才會看到。
@@ -5687,9 +5687,9 @@ established, and no code claims it is.
   motion-video-lab C41＝science-explainer-lab C11、C50＝C12）。
   **未驗證：** GUI 沒有這個選項，也不顯示 `caseLibraries`。
 
-  **部署（2026-12-07，同日）。** `build-all.ps1` 在 main `f633270` 4/4 OK；使用者自己用 setup `/S /D=` 裝進
-  `D:\test\mfp-desktop`，已安裝的 `mfp.exe` 雜湊等於 `release\sidecar\mfp.exe`。舊安裝備份在
-  `D:\test\mfp-desktop.bak-20261207-before-2.2.0-f633270`。使用者的 config 已加 `caseLibraries`（四個庫），
+  **部署（2026-12-07，同日）。** `build-all.ps1` 在 main `f633270` 4/4 OK（這是作者自己重建的安裝檔，不是 Release 附的 2.2.0 檔案）；使用者自己用 setup `/S /D=` 裝進
+  `<install-dir>`，已安裝的 `mfp.exe` 雜湊等於 `release\sidecar\mfp.exe`。舊安裝備份在
+  `<install-dir>.bak-20261207-before-2.2.0-f633270`。使用者的 config 已加 `caseLibraries`（四個庫），
   已安裝版只下 `--cases` 時：K02 命中、無關網址 0／123、四庫皆讀到、讀完 config 雜湊不變。
   **順序陷阱（P-91 的同一形狀）：** 舊版 `AppConfig` 是 `extra="forbid"`，遇到不認得的欄位會把整份設定重設成出廠值。
   所以新增設定欄位時，要先裝好認得它的版本，再寫進使用者的 config；順序反過來，只要有東西跑到舊版的 `mfp`
