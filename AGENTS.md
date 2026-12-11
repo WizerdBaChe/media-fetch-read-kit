@@ -2,10 +2,11 @@
 
 ## What this repository is (facts, for any reader)
 
-- **Contents:** release v2.3.0 of `mfp` (media-fetch-pipeline): program version 2.2.0 plus eleven later origin
-  commits (a Threads fix, the speech route in the skill file, `mfp analyzed --cases`; `CHANGELOG.md`). The Release
-  installers and ai-kit zip are still the 2.2.0 build (commit `efb5b16`) and lack the Threads fix and `--cases`;
-  running from source has both.
+- **Contents:** release v2.3.1 of `mfp` (media-fetch-pipeline): program version 2.2.0 plus thirteen later origin
+  commits (a Threads fix, the speech route in the skill file, `mfp analyzed --cases`, and in v2.3.1 the
+  non-Windows `winreg` import fix and a named `proxy_env_invalid` for an unparsable `NO_PROXY`; `CHANGELOG.md`).
+  The Release installers and ai-kit zip are still the 2.2.0 build (commit `efb5b16`) and lack all of these;
+  running from source has them.
   The program: a Windows CLI that saves the media
   of a public Instagram, Threads, YouTube, X or Bilibili post and never logs in, an Electron + React desktop
   app over the same core, and an analysis side for AI callers. `mfp sheet` lays a video out as one numbered

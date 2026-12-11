@@ -16,8 +16,16 @@ import re
 import shutil
 import subprocess
 import sys
-import winreg
 from pathlib import Path
+
+try:
+    import winreg
+except ImportError:
+    # Not Windows. The registry is one of three places Chrome is looked up;
+    # without it the lookup falls through to the configured path and the
+    # install paths. A top-level import here used to kill every `mfp` verb on
+    # Linux at import time, `sheet` included (cli.py imports run_doctor).
+    winreg = None
 from typing import Callable
 
 from pydantic import Field, ValidationError
@@ -389,7 +397,7 @@ def check_js_runtime(runner: Runner) -> DoctorCheck:
 _CHROME_APP_PATHS_REGISTRY_KEYS = (
     (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe"),
     (winreg.HKEY_CURRENT_USER, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe"),
-)
+) if winreg is not None else ()
 
 _CHROME_COMMON_INSTALL_PATHS = (
     r"%ProgramFiles%\Google\Chrome\Application\chrome.exe",
@@ -449,6 +457,8 @@ def get_chrome_version(executable: Path) -> str | None:
 
         return max(version_dirs, key=_key)
 
+    if winreg is None:
+        return None
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Google\Chrome\BLBeacon") as key:
             value, _ = winreg.QueryValueEx(key, "version")

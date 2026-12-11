@@ -279,9 +279,9 @@ def fetch_payload(
 
     client: httpx.Client | None = None
     if get_json is None:
-        from mfp.download import DEFAULT_USER_AGENT
+        from mfp.download import DEFAULT_USER_AGENT, new_http_client
 
-        client = httpx.Client(
+        client = new_http_client(
             headers={"User-Agent": user_agent or DEFAULT_USER_AGENT, "Referer": REFERER},
             follow_redirects=True,
             timeout=httpx.Timeout(connect=10.0, read=20.0, write=10.0, pool=10.0),

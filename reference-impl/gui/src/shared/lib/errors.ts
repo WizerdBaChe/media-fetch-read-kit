@@ -155,6 +155,14 @@ export const ERROR_PRESENTATION: Record<string, ErrorPresentation> = {
     recovery: "doctor",
     hint: "Chrome 136+ 不允許在預設設定檔上開啟偵錯埠",
   },
+  // "none", not "retry" or "doctor": the fix is an environment variable
+  // outside this program (encode/httpx#2659), retrying unchanged fails
+  // identically, and doctor does not look at NO_PROXY.
+  proxy_env_invalid: {
+    label: "NO_PROXY 設定無法解析",
+    recovery: "none",
+    hint: "環境變數 NO_PROXY 裡有 [::1] 這類加方括號的 IPv6 項目；拿掉那一項後重開程式",
+  },
   cdp_timeout: {
     label: "讀取頁面逾時",
     recovery: "retry",

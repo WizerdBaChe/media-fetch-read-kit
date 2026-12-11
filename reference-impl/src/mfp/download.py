@@ -62,6 +62,7 @@ from mfp.errors import (
     LinkExpired,
     MediaTransferFailedError,
     PlatformTransferBlocked,
+    ProxyEnvInvalid,
     RateLimitedError,
 )
 from mfp.models import (
@@ -368,6 +369,48 @@ class _ProgressPump:
 # --- HTTP -------------------------------------------------------------------
 
 
+def _unparsable_no_proxy_entries() -> list[str]:
+    """NO_PROXY entries httpx would turn into a mount key it cannot parse.
+
+    Mirrors httpx's own key spelling (`all://*<host>` for a bare host, the
+    entry itself when it carries a scheme) and asks `httpx.URL` about each,
+    so the answer is httpx's, not a guess at its grammar.
+    """
+    raw = os.environ.get("NO_PROXY") or os.environ.get("no_proxy") or ""
+    bad: list[str] = []
+    for entry in (e.strip() for e in raw.split(",")):
+        if not entry or entry == "*":
+            continue
+        key = entry if "://" in entry else f"all://*{entry}"
+        try:
+            httpx.URL(key)
+        except httpx.InvalidURL:
+            bad.append(entry)
+    return bad
+
+
+def new_http_client(**kwargs: object) -> httpx.Client:
+    """`httpx.Client(**kwargs)`, with an unparsable NO_PROXY named as the cause.
+
+    Every httpx client in mfp is built here. httpx refuses to build any
+    client under a NO_PROXY entry such as `[::1]` (encode/httpx#2659); the
+    entry is measured before the cause is claimed, so an `InvalidURL` from
+    anything else is re-raised unchanged.
+    """
+    try:
+        return httpx.Client(**kwargs)  # type: ignore[arg-type]
+    except httpx.InvalidURL as exc:
+        bad = _unparsable_no_proxy_entries()
+        if not bad:
+            raise
+        raise ProxyEnvInvalid(
+            "無法建立網路連線：環境變數 NO_PROXY 裡有 httpx 讀不懂的項目 "
+            f"{', '.join(bad)}（{exc}；常見是 [::1] 這類加方括號的 IPv6 位址）。"
+            "把那一項從 NO_PROXY 拿掉，或只對這個程式取消 NO_PROXY 後再試。",
+            entries=bad,
+        ) from exc
+
+
 def build_client(*, user_agent: str = DEFAULT_USER_AGENT) -> httpx.Client:
     """The default transfer client.
 
@@ -375,7 +418,7 @@ def build_client(*, user_agent: str = DEFAULT_USER_AGENT) -> httpx.Client:
     nodes. Timeouts are split: a slow *connect* is a dead edge and should
     fail fast, while a slow *read* on a large file is ordinary.
     """
-    return httpx.Client(
+    return new_http_client(
         headers={"User-Agent": user_agent},
         follow_redirects=True,
         timeout=httpx.Timeout(connect=10.0, read=60.0, write=30.0, pool=10.0),

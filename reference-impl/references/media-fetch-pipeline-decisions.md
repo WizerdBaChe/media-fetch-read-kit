@@ -5694,3 +5694,16 @@ established, and no code claims it is.
   **順序陷阱（P-91 的同一形狀）：** 舊版 `AppConfig` 是 `extra="forbid"`，遇到不認得的欄位會把整份設定重設成出廠值。
   所以新增設定欄位時，要先裝好認得它的版本，再寫進使用者的 config；順序反過來，只要有東西跑到舊版的 `mfp`
   （PATH 上的那個、`pb.py kit`），就會把新欄位連同其他設定一起洗掉。
+
+- **P-99 NO_PROXY 裡的 `[::1]` 讓 httpx 建不出任何 client；mfp 的三個 client 都改由 `download.new_http_client` 建，原因量到才報 `proxy_env_invalid`（exit 6）。**
+  來源：PatentsGrabber 在 Ubuntu 24.04 外部冷跑的 B-1（2026-12-11），同一個上游問題 encode/httpx#2659。本機 httpx 0.28.1 重現：
+  `NO_PROXY='localhost,[::1]'` 下 `download.build_client()` 丟 `InvalidURL: Invalid port: ':1]'`，訊息沒提到 NO_PROXY 也沒提到是哪一項。
+  `mfp doctor`、`mfp sheet --help`、YouTube `fetch --dry-run` 不建 httpx client，所以沒崩；會崩的是 Instagram adapter、
+  `download.transfer_all`、`toolchain._Fetcher`（自動安裝工具）和 Bilibili API 後備。
+  **判定方式：** `InvalidURL` 之後才逐項用 httpx 自己的鍵寫法（`all://*<host>`，帶 scheme 的照原樣）問 `httpx.URL`，有項目讀不懂
+  才說是 NO_PROXY，並把那幾項放進 `context["entries"]`；沒有就原樣丟出（D-155：不報程式沒判定的原因）。
+  exit 6、HTTP 500，跟 `chrome_default_profile` 同類：機器的設定要先改，原樣重試一樣失敗。GUI 的 recovery 是 `none` 加提示，
+  不是 `doctor`：doctor 不看 NO_PROXY，送使用者去那裡只會看到一片綠。
+  **驗證：** `tests/unit/test_proxy_env.py` 8 個，舊碼 5 紅 3 綠（兩個綠的是 httpx 前提對照和合法 NO_PROXY 對照）、新碼 8 綠；
+  全套 2386 passed、9 skipped（多出的 4 個 skip 是 worktree 裡沒有被 gitignore 的 `_raw` 擷取）；`gui npm run check` 491 passed。
+  **沒做：** 沒在 Linux 上跑真的 fetch；上游修好（PR #3741）後這段仍無害，那時 `test_httpx_itself_still_refuses_the_entry` 會紅，提醒回來看。

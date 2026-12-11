@@ -91,7 +91,7 @@
 把下面這段貼給 Claude Code（或其他能讀檔、跑 Python 的 agent）：
 
 ```text
-請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.0 的 AGENTS.md（固定用 v2.3.0 這個版本，不要用 main），照它的步驟：
+請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.1 的 AGENTS.md（固定用 v2.3.1 這個版本，不要用 main），照它的步驟：
 1. 先跑 verify/run_controls.py，把結果和 verify/controls_run.txt 對照後告訴我；
 2. 告訴我你打算怎麼裝（原始碼跑，或用 Release 附的安裝檔），等我確認；
 3. 確認後設定好 mfp，並用 `mfp agent-register` 讓你自己學會用它。
@@ -155,7 +155,14 @@ flowchart LR
 
 </details>
 
-## 這版有什麼（v2.3.0）
+## 這版有什麼（v2.3.1）
+
+- **修正：在 Linux／macOS 上從原始碼跑會直接崩潰**（外部在 Ubuntu 24.04 冷跑時找到）：`doctor.py` 在最上層 `import winreg`，所以非 Windows 系統上每個 `mfp` 指令一載入就失敗，隨附測試也一個都收不到；現在沒有登錄檔時改走設定的路徑與安裝位置。
+- **修正：環境變數 `NO_PROXY` 裡有 `[::1]` 這類加方括號的 IPv6 位址時**（容器與雲端 VM 常見），底層 httpx 建不出連線，原本只丟出看不懂的 `Invalid port: ':1]'`；現在會說出是 `NO_PROXY` 的哪一項（錯誤碼 `proxy_env_invalid`，exit 6），拿掉那一項即可。
+- `verify/run_controls.py` 遇到完全沒有輸出的 `mfp` 時，會指名失敗原因，不再中途當掉。
+- Release 的安裝檔仍是 2.2.0 版（見下）；這兩個修正只有從原始碼執行才有。
+
+v2.3.0：
 
 - **`mfp analyzed --cases`**（D-169；**只有從原始碼執行才有，Release 安裝檔沒有**）：「有沒有分析過」除了查 mfp 自己的紀錄，也能查你本機的案例庫（`<資料夾>/*/case.json`，資料夾寫在設定的 `caseLibraries`，或每次用 `--case-root` 指定）。貼文網址與每個 `--link` 會先正規化再比對（同一篇貼文的不同寫法、GitHub／Hugging Face 倉庫底下的子頁都算同一個；**刻意不統一**：Threads 的 `/share/<code>` 短連結與它轉址到的貼文網址、`b23.tv`／`bit.ly` 這類短連結（要判斷需要連網，這個模組不連網），以及 GitHub 倉庫以外路徑的大小寫——這些會漏掉命中，不會誤報）；命中只回報位置（案例庫、案例編號、檔案、欄位）。沒設定任何案例庫時會直接拒絕（exit 2），不會回「查無」。`--json` 不加新選項時維持原樣；加了就變成 `{runs, cases, libraries}` 物件。post-brief 引導套件與 AI 助理的說明同步更新。
 - **Release 的安裝檔不變**：仍是 2.2.0 版，不含 Threads 修正（v2.2.1）也不含 `--cases`；從原始碼執行才有。

@@ -91,7 +91,7 @@ For public Instagram / Threads / YouTube / X / Bilibili posts: one command saves
 Paste this into Claude Code (or another agent that can read files and run Python):
 
 ```text
-Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.0 (pin v2.3.0, not main) and follow it:
+Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.1 (pin v2.3.1, not main) and follow it:
 1. Run verify/run_controls.py first and compare the result with verify/controls_run.txt, then tell me;
 2. Tell me how you plan to install (run from source, or use the installers attached to the Release) and wait for my confirmation;
 3. After I confirm, set mfp up and run `mfp agent-register` so you learn to use it yourself.
@@ -155,7 +155,14 @@ flowchart LR
 
 </details>
 
-## What is in this release (v2.3.0)
+## What is in this release (v2.3.1)
+
+- **Fix: running from source on Linux or macOS crashed at once** (found by an outside cold run on Ubuntu 24.04): `doctor.py` imported `winreg` at top level, so on any non-Windows system every `mfp` verb failed as it loaded and the shipped tests collected nothing; without the registry the Chrome lookup now falls through to the configured path and the install locations.
+- **Fix: an `NO_PROXY` entry such as a bracketed IPv6 `[::1]`** (common in containers and cloud VMs) stopped httpx from building any connection, with only `Invalid port: ':1]'` to go on; mfp now names the offending `NO_PROXY` entry (error code `proxy_env_invalid`, exit 6). Remove that entry.
+- `verify/run_controls.py` names an `mfp` that prints nothing instead of crashing mid-run.
+- The Release installers are still the 2.2.0 build (below); both fixes are in the source run only.
+
+v2.3.0:
 
 - **`mfp analyzed --cases`** (D-169; **source run only: the Release installers do not have it**): "has this been analysed before" now also looks in your local case libraries (`<folder>/*/case.json`; folders come from the `caseLibraries` setting, or `--case-root` per call), not only in mfp's own runs. The post URL and each `--link` are normalised before comparing (one post written two ways matches; so does any page inside a GitHub or Hugging Face repository). **Deliberately not unified**: a Threads `/share/<code>` link versus the post URL it redirects to, short links such as `b23.tv` or `bit.ly` (telling them apart needs a network request, and this module makes none), and path case outside GitHub repositories; these miss a hit and never report a false one. A hit reports routing only (library, case id, file, field). With no library configured it refuses (exit 2) instead of answering "not found". `--json` is unchanged without the new options; with them it is a `{runs, cases, libraries}` object. The post-brief kit and the assistant's skill text are updated to match.
 - **The Release installers are unchanged**: still the 2.2.0 build, without the Threads fix (v2.2.1) and without `--cases`; running from source has both.

@@ -503,7 +503,9 @@ class _Fetcher:
                     f"下載被擋下來了：{request.url.host} 不在允許的來源清單裡。"
                 )
 
-        self._client = client or httpx.Client(
+        from mfp.download import new_http_client
+
+        self._client = client or new_http_client(
             follow_redirects=True,
             max_redirects=_MAX_REDIRECTS,
             timeout=httpx.Timeout(connect=15.0, read=60.0, write=30.0, pool=15.0),

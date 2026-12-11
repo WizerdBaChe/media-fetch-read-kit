@@ -101,6 +101,25 @@ class ChromeDefaultProfileError(MfpError):
     exit_code = 6
 
 
+class ProxyEnvInvalid(MfpError):
+    """NO_PROXY holds an entry httpx cannot parse, so no HTTP client can be built.
+
+    httpx refuses to construct ANY client when an entry such as a bracketed
+    IPv6 `[::1]` sits in NO_PROXY (upstream encode/httpx#2659, reproduced on
+    httpx 0.28.1 on 2026-12-11; common in containers and cloud VMs). Without
+    this class the fetch died on a bare `InvalidURL: Invalid port: ':1]'`
+    that names neither the variable nor the entry.
+
+    Exit 6 beside `chrome_default_profile`: the machine's own configuration
+    has to change before anything here can work, and retrying unchanged fails
+    identically. Raised only when the offending entry was measured
+    (`download.new_http_client`); any other `InvalidURL` stays raw.
+    """
+
+    error_code = "proxy_env_invalid"
+    exit_code = 6
+
+
 class CdpTimeoutError(MfpError):
     """A CDP step exceeded its timeout. Strategy-level only: the Instagram
     adapter catches this and falls through to the next strategy (PSM
@@ -414,6 +433,7 @@ TAXONOMY: dict[str, type[MfpError]] = {
         UnsupportedUrlError,
         DependencyMissingError,
         ChromeDefaultProfileError,
+        ProxyEnvInvalid,
         CdpTimeoutError,
         LoginWallError,
         RateLimitedError,

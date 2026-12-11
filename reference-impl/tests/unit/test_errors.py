@@ -17,6 +17,9 @@ TAXONOMY_TABLE = [
     pytest.param(errors.UnsupportedUrlError, "unsupported_url", 3, id="unsupported_url"),
     pytest.param(errors.DependencyMissingError, "dependency_missing", 6, id="dependency_missing"),
     pytest.param(errors.ChromeDefaultProfileError, "chrome_default_profile", 6, id="chrome_default_profile"),
+    # Exit 6 beside chrome_default_profile: the machine's configuration must
+    # change first (an unparsable NO_PROXY entry, encode/httpx#2659).
+    pytest.param(errors.ProxyEnvInvalid, "proxy_env_invalid", 6, id="proxy_env_invalid"),
     pytest.param(errors.CdpTimeoutError, "cdp_timeout", None, id="cdp_timeout"),
     pytest.param(errors.LoginWallError, "login_wall", 4, id="login_wall"),
     pytest.param(errors.RateLimitedError, "rate_limited", 4, id="rate_limited"),

@@ -6,6 +6,31 @@ program capability is a minor even while the origin's version string has not mov
 Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the older repository
 `WizerdBaChe/media-fetch-pipeline`; this repository starts its own history at 2.2.0.
 
+## [2.3.1] - 2026-12-11
+
+Fixes only, so a patch. Both program fixes come from an outside cold run on Ubuntu 24.04 (2026-12-11).
+`reference-impl/` is cut from origin commit `44ff309e0fa9104500031afa8e81adf6dce74493` (two commits after the
+2.3.0 cut, `42a30cc`). The Release installers are not rebuilt: still the 2.2.0 build of `efb5b16`.
+
+### Fixed (in the program source)
+
+- `src/mfp/doctor.py` imported `winreg` at module level and `cli.py` imports the doctor unconditionally, so on
+  Linux or macOS every `mfp` verb failed at import time and the shipped test suite collected 0 tests. The
+  registry is now optional: without it the Chrome lookup falls through to the configured path and the install
+  paths. Checked with `winreg` made unimportable (`verify/no_winreg_run.txt`): the v2.3.0 tree fails on
+  `import mfp.doctor` (child exit 1), this release passes 11/11 controls.
+- An `NO_PROXY` entry httpx cannot parse, such as a bracketed IPv6 `[::1]` (common in containers and cloud VMs;
+  upstream encode/httpx#2659), made every httpx client fail to build with a bare
+  `InvalidURL: Invalid port: ':1]'`. All three clients are now built by `download.new_http_client`, which
+  reports the offending entries as the new error code `proxy_env_invalid` (exit 6), only after measuring them
+  (decision log P-99). The GUI shows it with a hint, not a retry button.
+
+### Fixed (in this repository)
+
+- `verify/run_controls.py`: an `mfp` that prints nothing (as on Linux before the fix above) is now a named FAIL
+  with its exit code and last stderr line instead of an `IndexError` that ended the run before its SUMMARY;
+  K2d also requires the shipped run to find 7 cuts.
+
 ## [2.3.0] - 2026-12-10
 
 New capability in the program source, so a minor version: the program's own version string in the origin is

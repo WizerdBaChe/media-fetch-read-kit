@@ -118,6 +118,9 @@ ERROR_STATUS: dict[str, int] = {
     # things to be told.
     "tool_install_failed": 502,
     "chrome_default_profile": 500,
+    # 500 for the same reason: the server's own environment is misconfigured
+    # (an NO_PROXY entry httpx cannot parse), and retrying unchanged fails.
+    "proxy_env_invalid": 500,
     "upstream_structure_change": 502,
     # 504, deliberately not 502: 502 is "the upstream answered and the answer
     # was broken", which is what a structure change is. This one is "the
