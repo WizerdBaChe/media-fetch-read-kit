@@ -1,9 +1,9 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `44ff309`, program version 2.2.0 plus thirteen
+Origin: the author's private repository, branch `main`, commit `5d189c8`, program version 2.2.0 plus fifteen
 commits after it (Threads restricted-page fix P-98, skill speech route, line-ending pin, a state-model page fix,
-`mfp analyzed --cases` D-169 with its documentation, then the non-Windows `winreg` import fix and the named
+`mfp analyzed --cases` D-169 with its documentation, then the non-Windows `winreg` import fix and the named (twice corrected)
 `proxy_env_invalid` for an unparsable NO_PROXY, P-99).
 The Release installers are still the 2.2.0 build of commit `efb5b16c691c74d75d902bfc8591108e32670a2c`
 (2026-10-29); they lack the Threads fix, `--cases` and both v2.3.1 fixes.
@@ -140,12 +140,13 @@ tests read `git ls-files`), and never touch the repository. Pass criteria: every
 
 ## 9. Declared edits relative to the origin (everything else is byte-identical)
 
-Of the 311 files under `reference-impl/`, 260 are byte-identical to the origin at the commit above and 51 differ
-(compared with line endings normalised; the 2 added files of this cut are the new case-library module and its tests).
+Of the 312 files under `reference-impl/`, 260 are byte-identical to the origin at the commit above and 52 differ
+(compared with line endings normalised; the files added since v2.2.1 are the case-library module and its tests, and in
+v2.3.1 `tests/unit/test_proxy_env.py`, which differs only by one Bilibili id from item 1).
 The differences are produced by `_control/media-fetch-read-kit/refresh.py` (kept outside this repository) and are
 only these kinds; the original strings are not reproduced here.
 
-1. **Third-party identity neutralised (353 replacements over 77 distinct strings, spread over the test files,
+1. **Third-party identity neutralised (354 replacements over 78 distinct strings, spread over the test files,
    design records, `references/`, a few GUI and source files):** real account handles, post short-codes, post ids and display names that the origin's tests and
    notes used as examples are replaced by neutral tokens of the same shape (for example `demo_account`,
    `ABCDEFGHIJK`-style codes, snowflake-shaped ids chosen so the tests that derive times from ids still pass). The set also covers a

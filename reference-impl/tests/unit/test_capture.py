@@ -371,6 +371,23 @@ class TestCdpFraming:
         connection.close()  # must not raise
 
 
+class _FakeClient:
+    """Stands in for the client `download.new_http_client` builds; `http_get`
+    goes through that seam since 2026-12-11 (P-99), not `httpx.get`."""
+
+    def __init__(self, get) -> None:
+        self._get = get
+
+    def __enter__(self) -> "_FakeClient":
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        return None
+
+    def get(self, url):
+        return self._get(url)
+
+
 class TestHttpGet:
     def test_returns_the_body(self, monkeypatch) -> None:
         import mfp.adapters.instagram.cdp as cdp
@@ -381,18 +398,26 @@ class TestHttpGet:
             def raise_for_status(self) -> None:
                 return None
 
-        monkeypatch.setattr(cdp.httpx, "get", lambda url, timeout: Response())
+        seen: dict = {}
+
+        def build(**kwargs):
+            seen.update(kwargs)
+            return _FakeClient(lambda url: Response())
+
+        monkeypatch.setattr("mfp.download.new_http_client", build)
         assert "ws://x" in cdp.http_get("http://127.0.0.1:9222/json/version")
+        # a wedged Chrome must not hang the capture: the short timeout is part of the contract
+        assert seen == {"timeout": cdp.HTTP_TIMEOUT_S}
 
     def test_an_unreachable_chrome_becomes_cdp_timeout(self, monkeypatch) -> None:
         """Not a bare httpx error: the caller's whole error taxonomy is
         errorCode-based, and `cdp_timeout` is the row that means this."""
         import mfp.adapters.instagram.cdp as cdp
 
-        def boom(url, timeout):
+        def boom(url):
             raise cdp.httpx.ConnectError("refused")
 
-        monkeypatch.setattr(cdp.httpx, "get", boom)
+        monkeypatch.setattr("mfp.download.new_http_client", lambda **_k: _FakeClient(boom))
         with pytest.raises(CdpTimeoutError, match="could not reach Chrome"):
             cdp.http_get("http://127.0.0.1:9222/json/version")
 

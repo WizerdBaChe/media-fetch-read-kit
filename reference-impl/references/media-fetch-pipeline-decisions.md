@@ -5707,3 +5707,18 @@ established, and no code claims it is.
   **驗證：** `tests/unit/test_proxy_env.py` 8 個，舊碼 5 紅 3 綠（兩個綠的是 httpx 前提對照和合法 NO_PROXY 對照）、新碼 8 綠；
   全套 2386 passed、9 skipped（多出的 4 個 skip 是 worktree 裡沒有被 gitignore 的 `_raw` 擷取）；`gui npm run check` 491 passed。
   **沒做：** 沒在 Linux 上跑真的 fetch；上游修好（PR #3741）後這段仍無害，那時 `test_httpx_itself_still_refuses_the_entry` 會紅，提醒回來看。
+
+- **P-99 更正（2026-12-11，同日）：判斷 NO_PROXY 是不是原因，改問 httpx 自己，不再抄它的鍵寫法；`cdp.http_get` 也改走 `new_http_client`。**
+  發版前的獨立審查找到兩個洞，都已重現：(1) 第一版自己拼 `all://*<項目>` 再問 `httpx.URL`，但 httpx 對 IPv4、IPv6、localhost
+  各有分支，裸的 `::1` 在 httpx 是合法的 `all://[::1]`，第一版卻拼成 `all://*::1` 判為讀不懂；於是 `NO_PROXY='localhost,::1'`
+  加上一個壞掉的 `HTTP_PROXY='http://proxy:abc'` 時，錯誤訊息怪到無害的 `::1`，真正的原因被藏起來——正是 D-155 不准的事。
+  現在用 `httpx._utils.get_environment_proxies()` 產生跟 `Client` 一模一樣的鍵（含 urllib 小寫優先），只看值為 `None`（來自 NO_PROXY）
+  的鍵，用 `URLPattern`（`Client` 裡真正丟錯的那個）判斷；這兩個是 httpx 的私有名稱，哪天搬家就回空清單、原樣丟出 `InvalidURL`。
+  (2) `adapters/instagram/cdp.py` 的 `http_get` 用 `httpx.get`，自己建一個用完即丟的 client，既沒經過 `new_http_client`，
+  `InvalidURL` 也不是 `HTTPError`，所以 P-99 第一版說「每個 client 都在這裡建」不成立。
+  另：審查舉的 `fd00::/8` 不是誤判——httpx 自己的鍵 `all://[fd00::/8]` 一樣讀不懂，所以指名它是對的，放在「必須指名」那一側。
+  **驗證：** `test_proxy_env.py` 15 個；拿 `44ff309` 跑同一份測試 4 紅 11 綠（`::1` 誤判、兩個「旁邊有壞 proxy 仍要指名」、cdp），新碼 15 綠。
+  **第二輪審查補正（同日）：** (a) 旁邊同時有壞掉的 `HTTP_PROXY` 時，訊息原本把 proxy 的錯誤字串當成 NO_PROXY 的說明；現在
+  `_unparsable_proxy_env()` 另外列出讀不懂的代理變數名（`ProxyEnvInvalid.context['proxies']`），只在它真的壞時才提，NO_PROXY 那段不再夾 `{exc}`。
+  (b) 指名的項目照使用者打的寫法顯示（打 `[::1]` 就顯示 `[::1]`）。(c) `test_capture` 的 cdp 測試釘住 `timeout=HTTP_TIMEOUT_S`。
+  **驗證：** `test_proxy_env.py` 17 個全綠；全套 2394 passed, 9 skipped。

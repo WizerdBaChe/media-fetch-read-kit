@@ -1,0 +1,36 @@
+run: winreg made unimportable with _control/_lib/block_imports.py (a meta-path blocker on PYTHONPATH; kept outside this repository), Windows 11, python 3.12.7, 2026-12-11
+purpose: simulate the import layer of a non-Windows host, where `winreg` does not exist; the v2.3.0 tree must fail and this release must pass
+not covered: a child started with `python -I` ignores PYTHONPATH, so the block does not reach it (probe below); run_controls.py starts no -I children. This is not a Linux run.
+
+== probe (block_imports.py --block winreg --probe)
+probe winreg: BLOCKED (want BLOCKED) -> ok
+probe winreg (-I child): IMPORTED (want BLOCKED) -> not covered in this mode
+probe json: IMPORTED (want IMPORTED) -> ok
+probe json (-I child): IMPORTED (want IMPORTED) -> ok
+
+== negative and positive: import mfp.doctor with winreg blocked (cwd reference-impl, PYTHONPATH=src)
+== v2.3.0 (tag v2.3.0, detached worktree)
+ModuleNotFoundError: No module named 'winreg' (blocked by block_imports.py)
+block_imports: child exit 1
+== v2.3.1 (reference-impl from origin commit 5d189c8)
+import ok
+block_imports: child exit 0
+
+== controls with winreg blocked (block_imports.py --block winreg -- python -X utf8 verify/run_controls.py <new scratch dir>), v2.3.1 working tree before its commit
+block_imports: python modules blocked ['winreg']; executables hidden -; mode PYTHONPATH (-I children NOT covered)
+ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
+PASS  K1a shipped pytest suite (shipped tree): passed=2289 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1b layering test is two-sided: shipped: failed=0 passed=22 | mutant (core imports mfp.sheet): failed=1 passed=21
+PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
+PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
+PASS  K2b static clip has no cuts (negative): cuts = 0 (expected 0)
+PASS  K2c caption lines attach only when words are given: with --subs: lines in manifest=True; without: lines=False, 'speech NOT covered' flagged=True
+PASS  K2d positive control is live (mutant floor=250): shipped cuts = 7 | mutant cuts = 0 (the shipped value must differ)
+PASS  K2e sheet image is written: cuts-sheet.png = 26849 bytes
+PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
+PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
+PASS  K4 no model SDK is imported by src (two-sided): src (56 .py files) hits = 0 | planted `import anthropic` hits = 1
+SKIP  K5 node checks (pass --node to run npm ci + npm run check in gui/ and electron/)
+
+SUMMARY: 11/11 controls pass
+block_imports: child exit 0

@@ -9,7 +9,7 @@
 
 | 項目 | 結果 | 出處 |
 |---|---|---|
-| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2273 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
+| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2289 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
 | 沒有 `winreg` 時（模擬非 Windows 的 import 層） | v2.3.0 的樹 `import mfp.doctor` 失敗（exit 1）；本版 11 項全部通過 | `verify/no_winreg_run.txt` |
 | 略過的 29 項是什麼 | 需要真實擷取的第三方貼文頁面或格式清單的測試；公開版不附這些頁面，宣告修改讓它們在缺檔時略過（BUILD-SPEC 第 9 節） | `docs/BUILD-SPEC.md` §9 |
 | 分層測試的兩側 | 隨附版 `failed=0 passed=22`；弄壞版（核心模組 import `mfp.sheet`）`failed=1 passed=21` | K1b |
@@ -27,8 +27,8 @@
 
 下列三個檔案由原始碼的來源 repo 在 2026-10-29 建置，建置紀錄（`BUILD.json`）的 commit 是
 `efb5b16c691c74d75d902bfc8591108e32670a2c`（程式 2.2.0），建置時工作樹無未提交的變更。v2.3.1 的 `reference-impl/` 複製自之後的
-commit `44ff309`：多了 13 個 commit（Threads 受限頁修正 P-98、技能檔的語音導引、換行設定、一個狀態頁修正、`mfp analyzed --cases` D-169 與其文件，以及 v2.3.1 的非 Windows `winreg` 修正與 NO_PROXY 具名錯誤 P-99），**安裝檔沒有重建，所以這些都不含**。
-本 repo 的 `reference-impl/` 與 `44ff309` 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、51 個有宣告修改，換行正規化後比對，2026-12-11 量測）；安裝檔是用未修改的原始碼建置的。
+commit `5d189c8`：多了 15 個 commit（Threads 受限頁修正 P-98、技能檔的語音導引、換行設定、一個狀態頁修正、`mfp analyzed --cases` D-169 與其文件，以及 v2.3.1 的非 Windows `winreg` 修正與 NO_PROXY 具名錯誤 P-99 和它的兩次更正），**安裝檔沒有重建，所以這些都不含**。
+本 repo 的 `reference-impl/` 與 `5d189c8` 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、52 個有宣告修改，換行正規化後比對，2026-12-11 量測）；安裝檔是用未修改的原始碼建置的。
 
 | 檔案 | 大小（位元組） | sha256 |
 |---|---|---|
@@ -69,8 +69,8 @@ commit `44ff309`：多了 13 個 commit（Threads 受限頁修正 P-98、技能�
 | 永不登入（D-2） | 部分：測試證明 `Cookie` 標頭不會被帶出；「整個程式沒有登入流程」靠搜尋原始碼得出，不是閘門 | `tests/unit/test_ytdlp.py:840`；`src/mfp/models.py:70` 只是註解 |
 | 只綁回送位址（O-3） | 程式強制：非回送位址直接拒絕啟動 | `src/mfp/serve.py:684-685`（拒絕）；`tests/unit/test_server_security.py:50`、`:61`、`:78`（跨站、DNS 重綁、跨站取用中繼資料） |
 | 核心不依賴擴充（D-146） | 程式強制（測試）：每個核心模組不得 import 擴充；每個模組都要被分類；閘門有自己的正向對照 | `tests/unit/test_layering.py:97`、`:113`、`:136`；`verify/run_controls.py` K1b |
-| 抓回的執行檔要比對發行方公布的指紋，不符就刪除（toolchain） | 程式強制：不符時刪除暫存檔並丟出錯誤；整份 ai-kit 的位元組變動也被測試抓到 | `src/mfp/toolchain.py:660`；`tests/unit/test_build_ai_kit.py:94` |
-| mfp 不跑判斷模型（D-88） | 部分：`src/` 沒有 import 任何模型 SDK 由驗收腳本檢查（含植入的正向對照）；「不問這代表什麼」的設計準則是流程規則 | `verify/run_controls.py:193`（K4）；`src/mfp/brief.py:3`（宣告） |
+| 抓回的執行檔要比對發行方公布的指紋，不符就刪除（toolchain） | 程式強制：不符時刪除暫存檔並丟出錯誤；整份 ai-kit 的位元組變動也被測試抓到 | `src/mfp/toolchain.py:662`；`tests/unit/test_build_ai_kit.py:94` |
+| mfp 不跑判斷模型（D-88） | 部分：`src/` 沒有 import 任何模型 SDK 由驗收腳本檢查（含植入的正向對照）；「不問這代表什麼」的設計準則是流程規則 | `verify/run_controls.py:202`（K4）；`src/mfp/brief.py:3`（宣告） |
 | 分析側輸出 create-only（P-62） | 部分：貼文文字檔存在就不覆寫（程式）；其他分析檔的覆寫由 `brief-save` 以附加方式處理，不是通用閘門 | `src/mfp/brief.py:543`（說明）、`:554`（`path.exists()` 檢查） |
 | `mfp sheet` 找得到剪接、靜態影片不產生剪接 | 程式強制（測試）：已知剪接清單與靜態負向對照 | `tests/unit/test_sheet.py:224`、`:249`；`verify/run_controls.py` K2a、K2b、K2d |
 | 沒給字幕就明說沒聽過 | 程式強制：清單寫入 `speech NOT covered`；驗收 K2c 兩側印出 | `src/mfp/sheet.py:435`；`verify/run_controls.py` K2c |

@@ -24,7 +24,7 @@ media-fetch-read-kit/
 │   ├── controls_run.txt             驗收的實際輸出紀錄
 │   ├── fresh_clone_run.txt          全新 clone、空 HOME 的執行紀錄
 │   └── unshipped_paths.txt          出貨文字引用但刻意不出貨的路徑
-└── reference-impl/                  原始 repo 的位元組副本（311 個檔案）
+└── reference-impl/                  原始 repo 的位元組副本（312 個檔案）
     ├── src/mfp/                     Python 程式（核心、擴充、本機 API）
     │   ├── cli.py                   14 個動詞的入口
     │   ├── pipeline.py · download.py · policy.py · budget.py · naming.py · index.py · runs.py · queue.py

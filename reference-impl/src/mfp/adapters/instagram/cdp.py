@@ -32,9 +32,17 @@ HTTP_TIMEOUT_S = 10.0
 
 
 def http_get(url: str) -> str:
-    """Plain GET against Chrome's local HTTP endpoint."""
+    """Plain GET against Chrome's local HTTP endpoint.
+
+    Built by `new_http_client` like every other client: `httpx.get` builds a
+    throwaway Client that dies on the same unparsable NO_PROXY entry, and
+    `InvalidURL` is not an `HTTPError`, so it escaped the handler below.
+    """
+    from mfp.download import new_http_client
+
     try:
-        response = httpx.get(url, timeout=HTTP_TIMEOUT_S)
+        with new_http_client(timeout=HTTP_TIMEOUT_S) as client:
+            response = client.get(url)
         response.raise_for_status()
         return response.text
     except httpx.HTTPError as exc:

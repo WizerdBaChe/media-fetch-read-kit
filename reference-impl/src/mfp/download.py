@@ -370,23 +370,56 @@ class _ProgressPump:
 
 
 def _unparsable_no_proxy_entries() -> list[str]:
-    """NO_PROXY entries httpx would turn into a mount key it cannot parse.
+    """NO_PROXY entries whose httpx mount key httpx itself cannot parse.
 
-    Mirrors httpx's own key spelling (`all://*<host>` for a bare host, the
-    entry itself when it carries a scheme) and asks `httpx.URL` about each,
-    so the answer is httpx's, not a guess at its grammar.
+    Asks httpx, not a copy of its grammar: `get_environment_proxies` builds
+    the keys exactly as `Client` will (its IPv4, IPv6, localhost and
+    wildcard branches, and urllib's lowercase-wins precedence), and
+    `URLPattern` is the parser that raises inside `Client`. A key with a
+    proxy URL as its value came from HTTP(S)_PROXY / ALL_PROXY, not from
+    NO_PROXY, and is never blamed here. A re-spelled key blamed a harmless
+    bare `::1` for a broken HTTP_PROXY (pre-release review, 2026-12-11).
+
+    Both names are private to httpx; if a release moves them, this returns
+    nothing, so the raw `InvalidURL` stands rather than a guessed cause.
     """
-    raw = os.environ.get("NO_PROXY") or os.environ.get("no_proxy") or ""
-    bad: list[str] = []
-    for entry in (e.strip() for e in raw.split(",")):
-        if not entry or entry == "*":
+    return _unparsable_proxy_env()[0]
+
+
+def _unparsable_proxy_env() -> tuple[list[str], list[str]]:
+    """(NO_PROXY entries, proxy variable names) httpx cannot parse.
+
+    The second list is why there is a second list: httpx checks the proxy
+    URLs BEFORE the NO_PROXY keys, so with both broken the `InvalidURL` in
+    hand is the proxy's, and a message that explained it as the NO_PROXY
+    entry would claim a cause it did not determine (review 2026-12-11).
+    Entries are shown as the user typed them when that spelling is in the
+    variable (httpx brackets an IPv6 host: `fd00::/8` -> `[fd00::/8]`).
+    """
+    try:
+        from urllib.request import getproxies
+
+        from httpx._utils import URLPattern, get_environment_proxies
+    except ImportError:
+        return [], []
+    typed = {e.strip() for e in (getproxies().get("no") or "").split(",")}
+    bad_entries: list[str] = []
+    bad_proxies: list[str] = []
+    for key, value in get_environment_proxies().items():
+        if value is not None:
+            try:
+                httpx.Proxy(value)
+            except (httpx.InvalidURL, ValueError):
+                bad_proxies.append(key.split("://", 1)[0].upper() + "_PROXY")
             continue
-        key = entry if "://" in entry else f"all://*{entry}"
         try:
-            httpx.URL(key)
+            URLPattern(key)
         except httpx.InvalidURL:
-            bad.append(entry)
-    return bad
+            shown = key.split("://", 1)[1].lstrip("*") if key.startswith("all://") else key
+            if shown not in typed and shown.strip("[]") in typed:
+                shown = shown.strip("[]")
+            bad_entries.append(shown)
+    return bad_entries, bad_proxies
 
 
 def new_http_client(**kwargs: object) -> httpx.Client:
@@ -400,14 +433,20 @@ def new_http_client(**kwargs: object) -> httpx.Client:
     try:
         return httpx.Client(**kwargs)  # type: ignore[arg-type]
     except httpx.InvalidURL as exc:
-        bad = _unparsable_no_proxy_entries()
+        bad, bad_proxies = _unparsable_proxy_env()
         if not bad:
             raise
+        also = (
+            f"另外 {', '.join(bad_proxies)} 的代理網址也讀不懂（{exc}），一併修正。"
+            if bad_proxies
+            else ""
+        )
         raise ProxyEnvInvalid(
             "無法建立網路連線：環境變數 NO_PROXY 裡有 httpx 讀不懂的項目 "
-            f"{', '.join(bad)}（{exc}；常見是 [::1] 這類加方括號的 IPv6 位址）。"
-            "把那一項從 NO_PROXY 拿掉，或只對這個程式取消 NO_PROXY 後再試。",
+            f"{', '.join(bad)}（常見是 [::1] 這類加方括號的 IPv6 位址）。"
+            "把那一項從 NO_PROXY 拿掉，或只對這個程式取消 NO_PROXY 後再試。" + also,
             entries=bad,
+            proxies=bad_proxies,
         ) from exc
 
 

@@ -9,7 +9,7 @@ Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the olde
 ## [2.3.1] - 2026-12-11
 
 Fixes only, so a patch. Both program fixes come from an outside cold run on Ubuntu 24.04 (2026-12-11).
-`reference-impl/` is cut from origin commit `44ff309e0fa9104500031afa8e81adf6dce74493` (two commits after the
+`reference-impl/` is cut from origin commit `5d189c813d4d246b3b4b8f9a5afdf9f2ab743087` (four commits after the
 2.3.0 cut, `42a30cc`). The Release installers are not rebuilt: still the 2.2.0 build of `efb5b16`.
 
 ### Fixed (in the program source)
@@ -21,9 +21,12 @@ Fixes only, so a patch. Both program fixes come from an outside cold run on Ubun
   `import mfp.doctor` (child exit 1), this release passes 11/11 controls.
 - An `NO_PROXY` entry httpx cannot parse, such as a bracketed IPv6 `[::1]` (common in containers and cloud VMs;
   upstream encode/httpx#2659), made every httpx client fail to build with a bare
-  `InvalidURL: Invalid port: ':1]'`. All three clients are now built by `download.new_http_client`, which
-  reports the offending entries as the new error code `proxy_env_invalid` (exit 6), only after measuring them
-  (decision log P-99). The GUI shows it with a hint, not a retry button.
+  `InvalidURL: Invalid port: ':1]'`. Every httpx client (download, toolchain fetcher, Bilibili API, the
+  Instagram CDP helper) is now built by `download.new_http_client`, which reports the offending entries as the
+  new error code `proxy_env_invalid` (exit 6), only after asking httpx itself which `NO_PROXY` key fails; a
+  harmless entry such as a bare `::1` is never blamed for a broken `HTTP_PROXY`, and a broken `*_PROXY` is named
+  on its own (decision log P-99 and its correction). The GUI shows it with a hint, not a retry button.
+  `tests/unit/test_proxy_env.py` (17 tests) now ships with the reference impl.
 
 ### Fixed (in this repository)
 
