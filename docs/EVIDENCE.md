@@ -9,7 +9,7 @@
 
 | 項目 | 結果 | 出處 |
 |---|---|---|
-| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2289 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
+| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2299 通過、0 失敗、29 略過 | `verify/controls_run.txt` K1a |
 | 沒有 `winreg` 時（模擬非 Windows 的 import 層） | v2.3.0 的樹 `import mfp.doctor` 失敗（exit 1）；本版 11 項全部通過 | `verify/no_winreg_run.txt` |
 | 略過的 29 項是什麼 | 需要真實擷取的第三方貼文頁面或格式清單的測試；公開版不附這些頁面，宣告修改讓它們在缺檔時略過（BUILD-SPEC 第 9 節） | `docs/BUILD-SPEC.md` §9 |
 | 分層測試的兩側 | 隨附版 `failed=0 passed=22`；弄壞版（核心模組 import `mfp.sheet`）`failed=1 passed=21` | K1b |
@@ -27,8 +27,8 @@
 
 下列三個檔案由原始碼的來源 repo 在 2026-10-29 建置，建置紀錄（`BUILD.json`）的 commit 是
 `efb5b16c691c74d75d902bfc8591108e32670a2c`（程式 2.2.0），建置時工作樹無未提交的變更。v2.3.1 的 `reference-impl/` 複製自之後的
-commit `5d189c8`：多了 15 個 commit（Threads 受限頁修正 P-98、技能檔的語音導引、換行設定、一個狀態頁修正、`mfp analyzed --cases` D-169 與其文件，以及 v2.3.1 的非 Windows `winreg` 修正與 NO_PROXY 具名錯誤 P-99 和它的兩次更正），**安裝檔沒有重建，所以這些都不含**。
-本 repo 的 `reference-impl/` 與 `5d189c8` 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、52 個有宣告修改，換行正規化後比對，2026-12-11 量測）；安裝檔是用未修改的原始碼建置的。
+commit `aa39fb5`：多了 17 個 commit（Threads 受限頁修正 P-98、技能檔的語音導引、換行設定、一個狀態頁修正、`mfp analyzed --cases` D-169 與其文件，以及 v2.3.1 的非 Windows `winreg` 修正與 NO_PROXY 具名錯誤 P-99 和它的三次更正、一個測試改名），**安裝檔沒有重建，所以這些都不含**。
+本 repo 的 `reference-impl/` 與 `aa39fb5` 的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（260 個檔案位元組相同、52 個有宣告修改，換行正規化後比對，2026-12-11 量測）；安裝檔是用未修改的原始碼建置的。
 
 | 檔案 | 大小（位元組） | sha256 |
 |---|---|---|

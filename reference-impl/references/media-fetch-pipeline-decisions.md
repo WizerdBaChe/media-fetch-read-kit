@@ -5722,3 +5722,12 @@ established, and no code claims it is.
   `_unparsable_proxy_env()` 另外列出讀不懂的代理變數名（`ProxyEnvInvalid.context['proxies']`），只在它真的壞時才提，NO_PROXY 那段不再夾 `{exc}`。
   (b) 指名的項目照使用者打的寫法顯示（打 `[::1]` 就顯示 `[::1]`）。(c) `test_capture` 的 cdp 測試釘住 `timeout=HTTP_TIMEOUT_S`。
   **驗證：** `test_proxy_env.py` 17 個全綠；全套 2394 passed, 9 skipped。
+  **第三輪審查補正（同日）：** 上一行的「17 個」數錯，`pytest --co` 收到的是 16 個。(a) 變數名照使用者實際設的寫法指名：
+  urllib 先讀小寫，Linux 容器常設 `http_proxy`，訊息卻叫人去改 `HTTP_PROXY`——改了不存在或不作數的那個，錯照樣在
+  （`_env_name`；Windows 的環境變數不分大小寫，照慣例顯示大寫）。NO_PROXY 那段同理。(b) 探測整段包在 `except Exception`：
+  兩個 httpx 私有名稱若改了形狀而不是搬家，原本會在 `except InvalidURL` 裡丟出不相干的 traceback，現在回空清單、原樣丟出 `InvalidURL`。
+  (c) 補 `HTTPS_PROXY`、`ALL_PROXY` 壞掉時各自被指名的測試。未處理：`new_http_client(base_url=壞網址)` 在 NO_PROXY 也壞時會被
+  算成 NO_PROXY 的錯——目前沒有任何呼叫端傳 `base_url` 或 `trust_env`，記在這裡，有人加的時候要處理。
+  名稱查法走模組層的 `_environ` / `_ENV_CASE_INSENSITIVE`，測試只換這兩個，不去改共用的 `os.name`（會連帶改到 pathlib、ssl）；
+  大小寫混寫的 `Http_Proxy` urllib 也認，照它的寫法指名。
+  **驗證：** `test_proxy_env.py` 26 個；拿 `5d189c8` 跑同一份 8 紅 18 綠，新碼 26 綠（單獨跑 `-k test_the_spelling` 也綠）；全套見 commit。

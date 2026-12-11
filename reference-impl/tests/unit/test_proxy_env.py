@@ -110,6 +110,69 @@ def test_bad_entry_is_still_named_beside_a_broken_proxy(
     assert "HTTP_PROXY" in str(info.value)
 
 
+@pytest.mark.parametrize("var", ["HTTPS_PROXY", "ALL_PROXY"])
+def test_each_broken_proxy_variable_is_named(monkeypatch: pytest.MonkeyPatch, var: str) -> None:
+    monkeypatch.setenv("NO_PROXY", BAD)
+    monkeypatch.setenv(var, "http://proxy:abc")
+    with pytest.raises(errors.ProxyEnvInvalid) as info:
+        download.build_client()
+    assert info.value.context["proxies"] == [var]
+
+
+@pytest.mark.parametrize(
+    ("os_name", "proxy_shown", "no_shown"),
+    [("posix", "http_proxy", "no_proxy"), ("nt", "HTTP_PROXY", "NO_PROXY")],
+)
+def test_the_spelling_the_user_set_is_named(
+    monkeypatch: pytest.MonkeyPatch, os_name: str, proxy_shown: str, no_shown: str
+) -> None:
+    """urllib reads the lowercase name first; on a case-sensitive system the
+    message must send the user to the variable that decides, and Windows
+    (case-insensitive) keeps the conventional upper-case name (review
+    2026-12-11: lowercase `http_proxy` was reported as `HTTP_PROXY`)."""
+    monkeypatch.setenv("no_proxy", BAD)
+    monkeypatch.setenv("http_proxy", "http://proxy:abc")
+    monkeypatch.setattr(download, "_ENV_CASE_INSENSITIVE", os_name == "nt")
+    monkeypatch.setattr(download, "_environ", {"no_proxy": BAD, "http_proxy": "http://proxy:abc"})
+    with pytest.raises(errors.ProxyEnvInvalid) as info:
+        download.build_client()
+    assert info.value.context["proxies"] == [proxy_shown]
+    assert f"環境變數 {no_shown} " in str(info.value)
+
+
+@pytest.mark.parametrize(
+    ("environ", "shown"),
+    [
+        ({"HTTP_PROXY": "x"}, "HTTP_PROXY"),          # only upper-case set
+        ({"http_proxy": "x", "HTTP_PROXY": "y"}, "http_proxy"),  # urllib: lowercase wins
+        ({"http_proxy": "", "HTTP_PROXY": "y"}, "HTTP_PROXY"),   # empty lowercase is not set
+        ({"Http_Proxy": "x"}, "Http_Proxy"),          # urllib lower-cases every name
+        ({}, "HTTP_PROXY"),                           # registry or nothing: conventional name
+    ],
+)
+def test_env_name_on_a_case_sensitive_system(
+    monkeypatch: pytest.MonkeyPatch, environ: dict[str, str], shown: str
+) -> None:
+    monkeypatch.setattr(download, "_ENV_CASE_INSENSITIVE", False)
+    monkeypatch.setattr(download, "_environ", environ)
+    assert download._env_name("http_proxy") == shown
+
+
+def test_a_changed_httpx_internal_api_claims_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The probe leans on private httpx names; if their shape changes, the
+    raw InvalidURL must stand instead of an unrelated traceback."""
+    import httpx._utils as hu
+
+    def broken() -> dict[str, str | None]:
+        raise TypeError("shape changed")
+
+    monkeypatch.setattr(hu, "get_environment_proxies", broken)
+    monkeypatch.setenv("NO_PROXY", BAD)
+    with pytest.raises(httpx.InvalidURL) as info:
+        download.build_client()
+    assert not isinstance(info.value, errors.ProxyEnvInvalid)
+
+
 def test_proxy_named_only_when_broken(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("NO_PROXY", BAD)
     monkeypatch.setenv("HTTP_PROXY", "http://proxy.example:8080")

@@ -1,9 +1,9 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `5d189c8`, program version 2.2.0 plus fifteen
+Origin: the author's private repository, branch `main`, commit `aa39fb5`, program version 2.2.0 plus seventeen
 commits after it (Threads restricted-page fix P-98, skill speech route, line-ending pin, a state-model page fix,
-`mfp analyzed --cases` D-169 with its documentation, then the non-Windows `winreg` import fix and the named (twice corrected)
+`mfp analyzed --cases` D-169 with its documentation, then the non-Windows `winreg` import fix and the named (three times corrected)
 `proxy_env_invalid` for an unparsable NO_PROXY, P-99).
 The Release installers are still the 2.2.0 build of commit `efb5b16c691c74d75d902bfc8591108e32670a2c`
 (2026-10-29); they lack the Threads fix, `--cases` and both v2.3.1 fixes.

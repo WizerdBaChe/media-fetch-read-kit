@@ -400,26 +400,51 @@ def _unparsable_proxy_env() -> tuple[list[str], list[str]]:
         from urllib.request import getproxies
 
         from httpx._utils import URLPattern, get_environment_proxies
-    except ImportError:
-        return [], []
-    typed = {e.strip() for e in (getproxies().get("no") or "").split(",")}
-    bad_entries: list[str] = []
-    bad_proxies: list[str] = []
-    for key, value in get_environment_proxies().items():
-        if value is not None:
+
+        typed = {e.strip() for e in (getproxies().get("no") or "").split(",")}
+        bad_entries: list[str] = []
+        bad_proxies: list[str] = []
+        for key, value in get_environment_proxies().items():
+            if value is not None:
+                try:
+                    httpx.Proxy(value)
+                except (httpx.InvalidURL, ValueError):
+                    bad_proxies.append(_env_name(key.split("://", 1)[0] + "_proxy"))
+                continue
             try:
-                httpx.Proxy(value)
-            except (httpx.InvalidURL, ValueError):
-                bad_proxies.append(key.split("://", 1)[0].upper() + "_PROXY")
-            continue
-        try:
-            URLPattern(key)
-        except httpx.InvalidURL:
-            shown = key.split("://", 1)[1].lstrip("*") if key.startswith("all://") else key
-            if shown not in typed and shown.strip("[]") in typed:
-                shown = shown.strip("[]")
-            bad_entries.append(shown)
+                URLPattern(key)
+            except httpx.InvalidURL:
+                shown = key.split("://", 1)[1].removeprefix("*") if key.startswith("all://") else key
+                if shown not in typed and shown.strip("[]") in typed:
+                    shown = shown.strip("[]")
+                bad_entries.append(shown)
+    except Exception:  # private httpx names moved or changed shape: claim nothing
+        return [], []
     return bad_entries, bad_proxies
+
+
+def _env_name(lower: str) -> str:
+    """The spelling of a proxy variable the user actually set.
+
+    urllib reads the lowercase name first, so on a system with
+    case-sensitive variables (Linux containers usually set `http_proxy`)
+    telling the user to fix `HTTP_PROXY` sends them to a variable that does
+    not decide anything (review 2026-12-11). Windows variables are
+    case-insensitive, so the conventional upper-case name is shown there.
+    """
+    if _ENV_CASE_INSENSITIVE:
+        return lower.upper()
+    set_names = [k for k, v in _environ.items() if v and k.lower() == lower]
+    if lower in set_names:
+        return lower
+    mixed = [k for k in set_names if k != lower.upper()]
+    return mixed[0] if mixed else lower.upper()
+
+
+# Seams for the test: patching `os.name` itself would change pathlib and
+# ssl behaviour for the whole process.
+_ENV_CASE_INSENSITIVE = os.name == "nt"
+_environ = os.environ
 
 
 def new_http_client(**kwargs: object) -> httpx.Client:
@@ -441,10 +466,11 @@ def new_http_client(**kwargs: object) -> httpx.Client:
             if bad_proxies
             else ""
         )
+        no = _env_name("no_proxy")
         raise ProxyEnvInvalid(
-            "無法建立網路連線：環境變數 NO_PROXY 裡有 httpx 讀不懂的項目 "
+            f"無法建立網路連線：環境變數 {no} 裡有 httpx 讀不懂的項目 "
             f"{', '.join(bad)}（常見是 [::1] 這類加方括號的 IPv6 位址）。"
-            "把那一項從 NO_PROXY 拿掉，或只對這個程式取消 NO_PROXY 後再試。" + also,
+            f"把那一項從 {no} 拿掉，或只對這個程式取消 {no} 後再試。" + also,
             entries=bad,
             proxies=bad_proxies,
         ) from exc

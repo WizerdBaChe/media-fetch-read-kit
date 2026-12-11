@@ -2,7 +2,7 @@
 
 ## What this repository is (facts, for any reader)
 
-- **Contents:** release v2.3.1 of `mfp` (media-fetch-pipeline): program version 2.2.0 plus fifteen later origin
+- **Contents:** release v2.3.1 of `mfp` (media-fetch-pipeline): program version 2.2.0 plus seventeen later origin
   commits (a Threads fix, the speech route in the skill file, `mfp analyzed --cases`, and in v2.3.1 the
   non-Windows `winreg` import fix and a named `proxy_env_invalid` for an unparsable `NO_PROXY`; `CHANGELOG.md`).
   The Release installers and ai-kit zip are still the 2.2.0 build (commit `efb5b16`) and lack all of these;
