@@ -1,7 +1,7 @@
 # 證據（EVIDENCE）
 
 這份文件回答三件事：這一版實際量到了什麼、每條規則的出處在哪、哪些規則是程式強制的而哪些只是流程規則。
-數字全部來自 [`verify/controls_run.txt`](../verify/controls_run.txt) 的實際執行紀錄；路徑除特別標明外都在 `reference-impl/` 之下。
+數字全部來自 `verify/` 裡的實際執行紀錄（[`controls_run.txt`](../verify/controls_run.txt)、[`fresh_clone_run.txt`](../verify/fresh_clone_run.txt)、[`no_winreg_run.txt`](../verify/no_winreg_run.txt)，各列標明是哪一份）；路徑除特別標明外都在 `reference-impl/` 之下。
 
 ## 實測（v2.3.1）
 
@@ -19,9 +19,9 @@
 | 正向對照有效 | 隨附版 7 個剪接；弄壞版（`CUT_SCORE_FLOOR = 250`）0 個 | K2d |
 | 套件檔案集 | `kit.json` 宣告 6 個、實際 6 個；多放一個檔案後實際 7 個 | K3a、K3b |
 | 沒有 AI 模型 SDK | `src/`（56 個 .py）命中 0；植入 `import anthropic` 命中 1 | K4 |
-| GUI 測試（`npm run check`） | 33 個測試檔、491 項通過 | K5（`--node`；`verify/fresh_clone_run.txt` 變體 A） |
-| Electron 殼測試（`npm run check`） | 3 個測試檔、35 項通過 | K5（`--node`） |
-| 驗收總結 | 13 項全部通過（含 `--node`）；不加 `--node` 為 11 項 | `verify/controls_run.txt` 最後一行 |
+| GUI 測試（`npm run check`） | 33 個測試檔、491 項通過 | K5（`--node`；`verify/fresh_clone_run.txt` 變體 A，本版 commit 的全新 clone） |
+| Electron 殼測試（`npm run check`） | 3 個測試檔、35 項通過 | K5（`--node`；同上） |
+| 驗收總結 | 加 `--node` 13 項全部通過（`verify/fresh_clone_run.txt` 變體 A）；不加 `--node` 11 項全部通過（`verify/controls_run.txt` 最後一行；擋掉 `winreg` 時同樣 11 項，變體 B） | 兩個檔案的 `SUMMARY` 行 |
 
 ### 發行安裝檔
 
