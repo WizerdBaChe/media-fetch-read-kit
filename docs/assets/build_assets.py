@@ -181,10 +181,14 @@ def build_gui() -> None:
         if not _port_free(port):
             sys.exit(f"port {port} is in use; stop whatever listens there and rerun")
     scratch = REPO / "_scratch" / "gui"
-    if not (scratch / "node_modules").exists():
-        if scratch.exists():
-            shutil.rmtree(scratch)
-        shutil.copytree(RI / "gui", scratch, ignore=shutil.ignore_patterns("node_modules", "dist"))
+    # Only node_modules is cached. The source is copied every time: a cached copy kept photographing the first
+    # release's sentences.
+    lock = scratch / "package-lock.json"
+    installed = (scratch / "node_modules").exists() and lock.exists() \
+        and lock.read_bytes() == (RI / "gui" / "package-lock.json").read_bytes()
+    shutil.rmtree(scratch / "src", ignore_errors=True)
+    shutil.copytree(RI / "gui", scratch, ignore=shutil.ignore_patterns("node_modules", "dist"), dirs_exist_ok=True)
+    if not installed:
         subprocess.run("npm ci --no-audit --no-fund", cwd=scratch, shell=True, check=True)
     work = Path(tempfile.mkdtemp(prefix="mfrk-gui-"))
     appdata = work / "appdata"
@@ -212,6 +216,8 @@ def build_gui() -> None:
             p.wait_for_timeout(1800)
             start = p.get_by_role("button", name="開始使用")
             if start.count():
+                # the tool check has no fixed length: wait for its result, not for a number of seconds
+                p.get_by_text("Chrome 瀏覽器").wait_for(timeout=60000)
                 p.screenshot(path=str(ASSETS / "gui-first-run.png"), clip=clip)
                 start.click()
                 p.wait_for_timeout(600)
@@ -219,7 +225,9 @@ def build_gui() -> None:
             p.get_by_role("button", name="設定").click()
             p.wait_for_timeout(500)
             p.get_by_text("這台機器現在的狀況").click()
-            p.wait_for_timeout(1500)
+            p.get_by_text("Chrome 瀏覽器").first.wait_for(timeout=60000)
+            p.get_by_text("檢查中…").first.wait_for(state="hidden", timeout=60000)
+            p.wait_for_timeout(300)
             p.screenshot(path=str(ASSETS / "gui-diagnostics.png"), clip=clip)
             p.get_by_role("button", name="關閉設定").click()
             p.wait_for_timeout(400)
