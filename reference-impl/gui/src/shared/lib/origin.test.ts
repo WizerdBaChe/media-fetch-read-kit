@@ -24,7 +24,7 @@ describe("where a video that is not the post's own came from", () => {
   });
 
   it("does not let another site pass for an account on X", () => {
-    const url = "https://elsewhere.example/NASA/status/1";
+    const url = "https://elsewhere.example/somebody/status/1";
     expect(originLabel({ ...linked, url })).toBe("出自 elsewhere.example（連結）");
   });
 

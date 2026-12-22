@@ -60,14 +60,16 @@ _FIRST_TIMED_ID = 29_700_859_247
 
 NOT_CHECKED = (
     "X's own answer about this post could not be used, so whose video this is "
-    "was not checked (it can be one the post quotes) and a long text can be cut short"
+    "was not checked (it can be one the post quotes), pictures beside it are not "
+    "listed, and a long text can be cut short"
 )
 NOT_LISTED = (
     "X's own answer does not list this video, so whose video this is was not "
     "checked: it can be one the post quotes"
 )
 WORDS_MISSING = (
-    "X's own answer about this post could not be used, so the post's words are missing"
+    "X's own answer about this post could not be used, so the post's words are "
+    "missing, and so are any pictures of its own"
 )
 
 

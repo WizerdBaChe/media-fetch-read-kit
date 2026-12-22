@@ -430,7 +430,8 @@ class TestALinkedPagesVideo:
         assert manifest.items[0].origin.relation == "linked"
         source = manifest.source
         assert (source.id, source.author, source.caption) == (POST, "author", None)
-        assert manifest.degraded
+        assert "words are missing" in manifest.degraded_reason
+        assert "pictures of its own" in manifest.degraded_reason
 
 
 class TestWhenItCannotBeTold:
@@ -442,6 +443,8 @@ class TestWhenItCannotBeTold:
         assert manifest.source.id == POST
         assert manifest.degraded
         assert "whose" in manifest.degraded_reason and "not checked" in manifest.degraded_reason
+        # Pictures are listed from X's answer only, so without it they are gone too.
+        assert "pictures beside it" in manifest.degraded_reason
 
     def test_a_video_in_neither_list_is_not_claimed_for_the_post(self) -> None:
         manifest = read([row("99")], tweet(media=[photo("11")]))
