@@ -91,7 +91,7 @@ For public Instagram / Threads / YouTube / X / Bilibili posts: one command saves
 Paste this into Claude Code (or another agent that can read files and run Python):
 
 ```text
-Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.1 (pin v2.3.1, not main) and follow it:
+Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.4.0 (pin v2.4.0, not main) and follow it:
 1. Run verify/run_controls.py first and compare the result with verify/controls_run.txt, then tell me;
 2. Tell me how you plan to install (run from source, or use the installers attached to the Release) and wait for my confirmation;
 3. After I confirm, set mfp up and run `mfp agent-register` so you learn to use it yourself.
@@ -112,9 +112,9 @@ You get `sheet.png` (the sheet) and a same-named `sheet.md` (each cell's time, f
 
 ### Install the desktop app (no Python)
 
-Download `media-fetch-pipeline-2.2.0-setup.exe` (installer) or `-portable.exe` from [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest). To let an AI assistant use it too, download `-ai-kit.zip` (the guided kit, the installer and SHA256SUMS). Hashes and how the installers map to the source are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+Download `media-fetch-pipeline-2.4.0-setup.exe` (installer) or `-portable.exe` from [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest). To let an AI assistant use it too, download `-ai-kit.zip` (the guided kit, the installer and SHA256SUMS). Hashes and how the installers map to the source are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
-**The Release files (installer, portable build, `-ai-kit.zip`) are all the 2.2.0 build: no `--cases` and no v2.2.1 Threads fix; both exist only when you run from source.** Mind the config file too: the installed program is exactly the older build that does not know `caseLibraries` and resets the whole config to defaults. If you run from source, write `caseLibraries`, and then open the installed desktop app (or an installed `mfp.exe` on PATH), the whole config is reset.
+The three Release files and this source come from the same commit and do the same things. **Instagram, Threads, and X posts without a video (pictures or text) need Chrome on the computer** (no login); X videos, YouTube and Bilibili do not. If you installed 2.2.0 or earlier, update it before you use the `caseLibraries` setting: the older build does not know that field and resets the whole config to defaults.
 
 ### Everyday commands
 
@@ -155,22 +155,24 @@ flowchart LR
 
 </details>
 
-## What is in this release (v2.3.1)
+## What is in this release (v2.4.0)
 
-- **Fix: running from source on Linux or macOS crashed at once** (found by an outside cold run on Ubuntu 24.04): `doctor.py` imported `winreg` at top level, so on any non-Windows system every `mfp` verb failed as it loaded and the shipped tests collected nothing; without the registry the Chrome lookup now falls through to the configured path and the install locations.
-- **Fix: an `NO_PROXY` entry such as a bracketed IPv6 `[::1]`** (common in containers and cloud VMs) stopped httpx from building any connection, with only `Invalid port: ':1]'` to go on; mfp now names the offending `NO_PROXY` entry (error code `proxy_env_invalid`, exit 6). Remove that entry.
-- `verify/run_controls.py` names an `mfp` that prints nothing instead of crashing mid-run.
-- The Release installers are still the 2.2.0 build (below); both fixes are in the source run only.
+- **Pictures of X posts are saved now**: only video posts worked before, and a picture post answered "nothing to download". The pictures are read from the post's own page, the author's own continuation posts included; whatever could not be taken (the pictures of a quoted post, for example) is said. Needs Chrome, no login. After a page change the author's name had been read as the post's text; that is fixed too.
+- **A Bilibili download that stops halfway continues on the other server**: the same file sits on two servers, and one copy can have a hole, so every retry stopped at the same byte.
+- **A missing item no longer reads as success**: when any item you asked for did not arrive, `mfp brief` and the guided kit exit non-zero and name the item and the class of failure. **If a script of yours only checks for exit 0, note this change.**
+- **The installers are rebuilt**: installer, portable build and `-ai-kit.zip` come from the same commit as this source and hold every feature and fix listed below. The program's version now equals this repository's, so there is no program version 2.3.
+- **Running from source on Linux or macOS no longer crashes at once**: `doctor.py` needed the Windows registry module as it loaded (found by an outside cold run on Ubuntu 24.04).
+- **A `NO_PROXY` entry such as `[::1]`** (common in containers and cloud VMs) is now named as the cause of the failed connection (error code `proxy_env_invalid`, exit 6) instead of a bare `Invalid port`.
+
+(The last two belonged to 2.3.1, which was never published.)
 
 v2.3.0:
 
-- **`mfp analyzed --cases`** (D-169; **source run only: the Release installers do not have it**): "has this been analysed before" now also looks in your local case libraries (`<folder>/*/case.json`; folders come from the `caseLibraries` setting, or `--case-root` per call), not only in mfp's own runs. The post URL and each `--link` are normalised before comparing (one post written two ways matches; so does any page inside a GitHub or Hugging Face repository). **Deliberately not unified**: a Threads `/share/<code>` link versus the post URL it redirects to, short links such as `b23.tv` or `bit.ly` (telling them apart needs a network request, and this module makes none), and path case outside GitHub repositories; these miss a hit and never report a false one. A hit reports routing only (library, case id, file, field). With no library configured it refuses (exit 2) instead of answering "not found". `--json` is unchanged without the new options; with them it is a `{runs, cases, libraries}` object. The post-brief kit and the assistant's skill text are updated to match.
-- **The Release installers are unchanged**: still the 2.2.0 build, without the Threads fix (v2.2.1) and without `--cases`; running from source has both.
-- Config caution: an older build does not know `caseLibraries` and resets the whole config file to defaults; **the Release installer is exactly such an older build**. If you run from source and write `caseLibraries`, then open the installed desktop app (or an installed `mfp.exe` on PATH), the whole config is reset; make sure every program that reads the same config knows the field before you write it.
+- **`mfp analyzed --cases`** (D-169): "has this been analysed before" now also looks in your local case libraries (`<folder>/*/case.json`; folders come from the `caseLibraries` setting, or `--case-root` per call), not only in mfp's own runs. The post URL and each `--link` are normalised before comparing (one post written two ways matches; so does any page inside a GitHub or Hugging Face repository). **Deliberately not unified**: a Threads `/share/<code>` link versus the post URL it redirects to, short links such as `b23.tv` or `bit.ly` (telling them apart needs a network request, and this module makes none), and path case outside GitHub repositories; these miss a hit and never report a false one. A hit reports routing only (library, case id, file, field). With no library configured it refuses (exit 2) instead of answering "not found". `--json` is unchanged without the new options; with them it is a `{runs, cases, libraries}` object.
 
 v2.2.1 (packaging revision):
 
-- **A packaging revision**: the program source moves to four commits after 2.2.0. Threads' "not available to everyone" page now reads as a post that cannot be read (exit 3; it was misreported as a page-structure change), and the skill file answers "what does this video say" with captions first, then the optional [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit). **The Release installers are still the 2.2.0 build, without the Threads fix.**
+- **A packaging revision**: the program source moves to four commits after 2.2.0. Threads' "not available to everyone" page now reads as a post that cannot be read (exit 3; it was misreported as a page-structure change), and the skill file answers "what does this video say" with captions first, then the optional [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit).
 - The optional transcript route and its boundary (the "Not for" passage above).
 
 Since v2.2.0:
@@ -196,11 +198,11 @@ Since v2.2.0:
 
 ## Limits
 
-- **Public posts only**: no login, no account or feed crawling. When a platform changes or hardens, reading a page can fail; with a too-old yt-dlp some platforms are refused before any action, with the reason stated. What X lets a logged-out reader see is limited; details are in [`reference-impl/docs/`](reference-impl/docs) and the decision record.
+- **Public posts only**: no login, no account or feed crawling. When a platform changes or hardens, reading a page can fail; with a too-old yt-dlp some platforms are refused before any action, with the reason stated. What X lets a logged-out reader see is limited: a post with both a video and pictures yields the video only, and a post with no video of its own that links to one elsewhere can come back as that other video; details are in [`reference-impl/docs/`](reference-impl/docs) and the decision record.
 - **`mfp sheet` is layout, not understanding**: no OCR, no speech recognition, and subtitles burned into the picture are not read by it; to get caption lines you supply a `.srt` / `.vtt`. What gets read off the sheet depends on your AI.
 - **It stops the careless, not the evasive**: tests and gates catch misconfiguration and regressions; they are not an adversarial security proof. The server binds loopback only and refuses cross-site requests, but this is a single-machine, single-user tool, not a multi-user service. The enforcement map is in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 - **Engines are not bundled**: yt-dlp and ffmpeg are fetched by `mfp tools --install` and installed only after matching the digest the publisher announces; neither this repo nor the installers contain them. Fetching needs a network.
-- **Tested on Windows 11 + Python 3.12 only** (Node v24.22.1 was used to build and test the GUI; no older version was tried). 29 of the shipped tests (those that need really captured post pages) are skipped in this public tree, because such pages are third-party content and are not shipped; the acceptance script records the actual skip count.
+- **Tested on Windows 11 + Python 3.12 only** (Node v24.22.1 was used to build and test the GUI; no older version was tried). 31 of the shipped tests (those that need really captured post pages) are skipped in this public tree, because such pages are third-party content and are not shipped; the acceptance script records the actual skip count.
 - **The GUI pictures are browser renders**, not Electron window screenshots; the Electron shell is covered by the shipped tests and the Release installers, not by a manual check here.
 - **The installers** were built in the author's environment (see EVIDENCE) and their application ID differs from the one in this repo's `electron/package.json` (a declared edit in the public tree); a build of your own therefore installs side by side with the Release installer instead of over it.
 - More limits and the manual acceptance list: [`docs/DEVELOPER.md`](docs/DEVELOPER.md#限制).

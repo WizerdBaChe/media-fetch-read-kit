@@ -2,11 +2,9 @@
 
 ## What this repository is (facts, for any reader)
 
-- **Contents:** release v2.3.1 of `mfp` (media-fetch-pipeline): program version 2.2.0 plus seventeen later origin
-  commits (a Threads fix, the speech route in the skill file, `mfp analyzed --cases`, and in v2.3.1 the
-  non-Windows `winreg` import fix and a named `proxy_env_invalid` for an unparsable `NO_PROXY`; `CHANGELOG.md`).
-  The Release installers and ai-kit zip are still the 2.2.0 build (commit `efb5b16`) and lack all of these;
-  running from source has them.
+- **Contents:** release v2.4.0 of `mfp` (media-fetch-pipeline), program version 2.4.0. The Release installers and the
+  ai-kit zip are built from the same origin commit as this source (`0472ca5`), so they behave the same;
+  what changed since 2.2.0 is in `CHANGELOG.md`.
   The program: a Windows CLI that saves the media
   of a public Instagram, Threads, YouTube, X or Bilibili post and never logs in, an Electron + React desktop
   app over the same core, and an analysis side for AI callers. `mfp sheet` lays a video out as one numbered
@@ -29,7 +27,7 @@
 - **What was run:** Windows 11, Python 3.12.7, pytest 9.1.1, Node with vitest for `gui/` and `electron/`. Results are
   in `verify/controls_run.txt` (shipped pytest suite, layering control, `mfp sheet` on synthetic clips with
   known cuts and a static clip, kit file-set check, no-model-SDK scan, optional node checks). What was not run
-  or not claimed is in `docs/EVIDENCE.md`: 29 shipped tests that need real captured third-party pages are
+  or not claimed is in `docs/EVIDENCE.md`: 31 shipped tests that need real captured third-party pages are
   skipped by design, the Electron shell was not driven by hand here, and the README GUI pictures are
   browser renders, not Electron screenshots.
 - **Network and side effects:** the acceptance controls make no network call and call no model; they copy
@@ -82,15 +80,20 @@ anything else. Never edit a control to make it pass.
 | Get yt-dlp and ffmpeg | `mfp tools --install yt-dlp`, `mfp tools --install ffmpeg` (downloads, verifies the publisher digest) | yes: it downloads executables |
 | Put `mfp` on PATH | `mfp install-path --dry-run`, then `mfp install-path` | yes: per-user PATH change |
 | Teach your own agent | `mfp agent-register --dry-run`, then `mfp agent-register --target <claude\|codex\|droid\|agents-md>` | yes: writes into your configuration |
-| Use the desktop app | download `media-fetch-pipeline-2.2.0-setup.exe` or `-portable.exe` from the Release. They are the 2.2.0 build: no `--cases`, no v2.2.1 Threads fix (source run only) | yes: it is an executable |
-| Give an AI assistant the guided kit | download `media-fetch-pipeline-2.2.0-ai-kit.zip` from the Release; its files are `reference-impl/kits/post-brief/kit.json` "files" plus the installer and `SHA256SUMS`. Same 2.2.0 build: its `mfp` has no `--cases`, and the kit text in this tree (source) documents `--cases` | yes |
+| Use the desktop app | download `media-fetch-pipeline-2.4.0-setup.exe` or `-portable.exe` from the Release | yes: it is an executable |
+| Give an AI assistant the guided kit | download `media-fetch-pipeline-2.4.0-ai-kit.zip` from the Release; its files are `reference-impl/kits/post-brief/kit.json` "files" plus the installer and `SHA256SUMS`. | yes |
 | Build the desktop app yourself | `reference-impl/scripts/README.md` ("Building the desktop app"); needs Node 20+, PyInstaller | yes: long, writes `release/` |
 
-Config hazard before `mfp install-path` or `mfp agent-register`: the config model forbids unknown keys, so a
-build older than `caseLibraries` (the Release installer is one) that reads a config containing it resets the
-whole file to defaults. Do not write `caseLibraries` while an installed `mfp.exe` on PATH, the installed desktop
-app, or an agent registered to the installed `mfp` can still read the same config; check which `mfp` they run
-(`where mfp`) first.
+Chrome: Instagram, Threads, and X posts without a video (pictures or text) are read from the page in the user's own
+Chrome, with no login. Never install Chrome for the user; without it those posts fail and the rest works.
+
+Exit codes: `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any item that was asked for is missing, even
+when a package was printed; `skipped[]` names the item and its `errorCode`. On 4 (the platform refuses) or 7 (local
+budget spent) stop, do not retry.
+
+Config hazard before `mfp install-path` or `mfp agent-register`: the config model forbids unknown keys, so an installed
+build older than `caseLibraries` (2.2.0 and earlier) that reads a config containing it resets the whole file to
+defaults. Check which `mfp` is on PATH (`where mfp`) and update an old one before you write `caseLibraries`.
 
 ## Adaptation rules
 

@@ -140,7 +140,7 @@ README 的流程圖由 [`assets/flow.build.mjs`](assets/flow.build.mjs) 產生�
 
 - Windows 11；Python 3.12（實測 3.12.7）、pytest 9.1.1；Node（實測 v24.22.1，沒試過更舊的版本）用於 `gui/` 與 `electron/`。
 - 外部程式：ffmpeg 與 ffprobe 必須在 PATH 上，或用 `mfp tools --install ffmpeg` 由程式下載並驗證；yt-dlp 同理（`deps.lock.json` 的 `minVersion` 是下限）。
-- Instagram 與 Threads 的公開頁面讀取需要本機安裝的 Chrome；YouTube、X、Bilibili 不需要。
+- Instagram、Threads，以及 X 上沒有影片的貼文（圖片或純文字）需要本機安裝的 Chrome 來讀公開頁面；X 的影片、YouTube、Bilibili 不需要。
 - 預設輸出資料夾是 `D:/output/MediaGrabbed`（`src/mfp/config.py`）；沒有 D 槽的機器請在設定裡改，或每次用 `--out`。
 - 不需要任何 API 金鑰；這個程式沒有可以填金鑰的地方。
 - 只在 Windows 11 測過；路徑解析（`winpath.py`）、`%APPDATA%` 位置與 PyInstaller 打包都是 Windows 專用。
@@ -171,13 +171,15 @@ python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-2 --node  # 另外
 
 - 只處理公開貼文；不登入、不爬帳號或動態。
 - 平台讀取是時間點量測：頁面結構或 yt-dlp 版本變動時可能失效；隨附測試用歷史擷取（公開版不附）與合成資料。
-- 公開版略過 29 項需要真實擷取頁面的測試；它們驗證的行為在這個 repo 裡沒有證據（見 EVIDENCE「不宣稱」）。
+- 公開版略過 31 項需要真實擷取頁面的測試；它們驗證的行為在這個 repo 裡沒有證據（見 EVIDENCE「不宣稱」）。
 - `mfp sheet` 的常數是經驗值，沒有在大量真實影片上統計驗證；不做 OCR 與語音辨識。
 - 安裝檔沒有程式碼簽章、由原作者環境建置；來源與安裝檔的對應只靠建置紀錄的 commit 與雜湊。
 - GUI 畫面是瀏覽器渲染，不是 Electron 視窗截圖。
 - 只在 Windows 11 + Python 3.12 實測；沒有 macOS 或 Linux 的結果。
 - 套件 `kits/post-brief/` 提到一個不隨附的選用語音轉字幕工具（`speech-subtitle-lite`）；沒有它時，影片的口說內容就是沒涵蓋。
-- Release 的安裝檔是 2.2.0 版建置：沒有 `analyzed --cases`，也沒有 v2.2.1 的 Threads 修正（只有從原始碼執行才有）。設定模型禁止未知欄位（`models.py` 的 `extra="forbid"`），不認得的欄位會讓程式重設整份設定；所以從原始碼執行的人寫了 `caseLibraries` 後，只要已安裝的桌面程式或 PATH 上的已安裝 `mfp.exe` 讀到同一份設定，整份設定就被重設。
+- 設定模型禁止未知欄位（`models.py` 的 `extra="forbid"`），不認得的欄位會讓程式重設整份設定。2.2.0 或更早的安裝版不認得 `caseLibraries`；同一台機器上還有舊版時，先更新再寫這個欄位。
+- X 貼文同時有影片和圖片時，只拿得到影片，而且不會提示有圖片；貼文自己沒有影片、但連結指向別處的影片時，可能抓成那支影片（讀 yt-dlp 原始碼推得，沒有實際跑過）。引用別人貼文的版面沒有量過。
+- Bilibili 換伺服器只在平台給了備用網址，或 yt-dlp 給的是 Akamai 那一台時才有得換；兩台都有缺口時會以 `transfer_interrupted` 結束並說出停在哪個位元組。
 - `--cases` 的網址比對是刻意保守的：不統一 Threads 的 `/share/<code>` 與它轉址的貼文網址、短連結（`b23.tv`、`bit.ly`）、GitHub 倉庫以外路徑的大小寫（見 `caselib.py` 的 `url_key` 說明）；漏掉命中，不誤報。
 - Release 的安裝檔應用程式 ID 與本 repo 的 `electron/package.json` 不同（宣告修改）；自己建置會與安裝檔並存。
 
@@ -187,8 +189,8 @@ python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-2 --node  # 另外
 
 ### A 必驗
 
-1. **安裝檔能裝、能開**：在沒有 Python 的機器用 `media-fetch-pipeline-2.2.0-setup.exe` 安裝並開啟；第一次對話出現，三個需要的程式的狀態與機器實況一致。（Electron 殼，自動化測試只涵蓋它的程式邏輯。）
-2. **真實貼文讀取**：對每個你在意的平台，各用一個公開貼文跑 `mfp probe` 與 `mfp fetch`；確認檔案、檔名與畫質符合預期。（隨附測試不含真實頁面。）
+1. **安裝檔能裝、能開**：在沒有 Python 的機器用 `media-fetch-pipeline-2.4.0-setup.exe` 安裝並開啟；第一次對話出現，三個需要的程式的狀態與機器實況一致。（Electron 殼，自動化測試只涵蓋它的程式邏輯。）
+2. **真實貼文讀取**：對每個你在意的平台，各用一個公開貼文跑 `mfp probe` 與 `mfp fetch`；X 請各試一則影片貼文和一則多圖貼文；確認檔案、張數、檔名與畫質符合預期。（隨附測試不含真實頁面。）
 3. **拒絕登入牆**：給一個帳號頁或限時動態連結，確認被拒絕（結束碼 3），而不是嘗試登入或爬取。
 4. **指紋驗證**：在沒有 ffmpeg 的機器跑 `mfp tools --install ffmpeg`，確認下載後才出現在 `mfp doctor`；（進階）攔截並改一個位元組，確認被刪除而不是安裝。
 5. **`mfp sheet` 的對位**：對一支你自己的 3 分鐘以上影片跑 `mfp sheet`，打開 PNG 與 `.md`：每格大號碼、時間範圍、取幀時間互相對得上，音量條的刻度落在你看得到的剪接。

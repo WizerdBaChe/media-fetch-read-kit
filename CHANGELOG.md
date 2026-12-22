@@ -6,7 +6,53 @@ program capability is a minor even while the origin's version string has not mov
 Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the older repository
 `WizerdBaChe/media-fetch-pipeline`; this repository starts its own history at 2.2.0.
 
-## [2.3.1] - 2026-12-11
+## [2.4.0] - 2026-12-22
+
+New capability (pictures of X posts), so a minor. `reference-impl/` is cut from origin commit
+`0472ca57226dd7fe56115620608d69e8427fee10`; the Release installers and the ai-kit zip are rebuilt from that same
+commit. The program's own version string moves from 2.2.0 to 2.4.0, equal to this repository's from now on.
+2.3.1 below was prepared on 2026-12-11 and never published; this release contains it.
+
+### Added (in the program source)
+
+- X posts without a video: `mfp fetch`, `probe` and `brief` read the pictures from the post's own logged-out page (needs
+  Chrome, never a login), the author's continuation posts included. Anything the page shows and the answer does
+  not hold (a video in a continuation, a picture that did not load, pictures of a quoted post, text still cut off)
+  is counted in `degradedReason` (decision record P-101).
+- Error code `transfer_interrupted`: a download broke off at every source the platform named; the message says at
+  which byte.
+
+### Changed (behaviour a caller can depend on)
+
+- `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any item that was asked for is missing, even when other
+  items arrived and a package was printed; `skipped[]` rows carry `errorCode` and `detail` (D-170; kit 1.3.0, object
+  schema 4). A script that relied on exit 0 there was being told a failure was a success.
+- `mfp brief` on a post that could not be read at all exits with that failure's own code (3, 4, 5, 6 or 7) instead of
+  always 1.
+- `pb.py save` clamps `mfp`'s exit 2 and 3 to 1, as `kit` did.
+
+### Fixed (in the program source)
+
+- Bilibili: one of the two servers holding a file can have a hole in its copy, so every retry stopped at the same byte.
+  The download now continues on the other server, and only when the size agrees and the answer starts at the byte
+  asked for (P-100).
+- A resume answered from another byte than asked for is refused; it could be saved as a whole file before.
+- X: after a page change the author's display name was returned as the post's text.
+- X: a picture post that links to another site failed with that site's error, because yt-dlp follows the link.
+- The setup and diagnostics panels said X never needs Chrome.
+- Three docstrings named the real posts they were measured on. Docstrings travel inside the installers, so the ids were
+  removed at the origin.
+
+### Changed (in this repository)
+
+- README, README.en, AGENTS.md, llms.txt, BUILD-SPEC, DEVELOPER, EVIDENCE: the "installers are the older 2.2.0 build"
+  caveats are gone; the config caution now names only installs of 2.2.0 and earlier.
+- `docs/assets/build_assets.py --only gui` waits for the tool check to finish and copies the GUI source on every run; it
+  kept photographing the source of its first run. The first-run and diagnostics pictures are retaken.
+- `verify/installer_string_scan.txt`: the scan now also opens the program modules compressed inside the executables,
+  which the 2.2.0 scan could not see, and searches the third-party identifiers of BUILD-SPEC section 9.
+
+## [2.3.1] - 2026-12-11 (not published)
 
 Fixes only, so a patch. Both program fixes come from an outside cold run on Ubuntu 24.04 (2026-12-11).
 `reference-impl/` is cut from origin commit `aa39fb5d` (six commits after the

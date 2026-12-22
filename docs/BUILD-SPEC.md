@@ -1,13 +1,11 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `aa39fb5`, program version 2.2.0 plus seventeen
-commits after it (Threads restricted-page fix P-98, skill speech route, line-ending pin, a state-model page fix,
-`mfp analyzed --cases` D-169 with its documentation, then the non-Windows `winreg` import fix and the named (three times corrected)
-`proxy_env_invalid` for an unparsable NO_PROXY, P-99).
-The Release installers are still the 2.2.0 build of commit `efb5b16c691c74d75d902bfc8591108e32670a2c`
-(2026-10-29); they lack the Threads fix, `--cases` and both v2.3.1 fixes.
-This pack: tag `v2.3.1`. Minor and major follow the program; a patch may be a packaging revision. Earlier
+Origin: the author's private repository, branch `main`, commit `0472ca57226dd7fe56115620608d69e8427fee10`
+(2026-12-22), program version 2.4.0. The Release installers are built from the same commit, without the declared
+edits of section 9.
+This pack: tag `v2.4.0`. Minor and major follow the program (from 2.4.0 on the two numbers are equal); a patch may be a
+packaging revision. 2.3.1 was prepared and never published; its fixes are here. Earlier
 versions (2.0.1 to 2.1.0) were published in the older repository `WizerdBaChe/media-fetch-pipeline`; this
 repository starts a new history at 2.2.0.
 
@@ -25,7 +23,7 @@ and never a judgement model.
 | Component | Path (under `reference-impl/`) | Calls | Called by |
 |---|---|---|---|
 | Core (probe, download, naming, policy, budget, index, runs) | `src/mfp/{pipeline,download,naming,policy,budget,index,caselib,runs,inputs,config,models,errors,logs,redact,winpath,toolchain}.py` | adapters, yt-dlp, ffmpeg | CLI, server |
-| Platform adapters | `src/mfp/adapters/` | page endpoints through `httpx`, headless Chrome for Instagram/Threads | core |
+| Platform adapters | `src/mfp/adapters/` | page endpoints through `httpx`, a real Chrome (no login) for Instagram, Threads and X posts without a video | core |
 | Extensions (analysis side) | `src/mfp/{sheet,stack,brief,captions,cues,agent,doctor,capture,sidecar}.py` | core, ffmpeg (sheet, stack) | CLI, server |
 | CLI | `src/mfp/cli.py` (14 verbs) | everything | the user, an agent |
 | Local API | `src/mfp/serve.py`, `src/mfp/server/` | core, extensions | the GUI |
@@ -81,8 +79,7 @@ of the same stem (`--json` adds a machine-readable result with `cells`, `cuts`, 
 
 `mfp brief <url>` fetches pictures and prints where the explanation file belongs; `mfp brief-save` appends a body
 (`--body-file`) to the post's analysis file; `mfp analyzed` answers whether and where, never what was said;
-`mfp analyzed --cases` (D-169, `src/mfp/caselib.py`, source run only: the Release installers are the 2.2.0 build
-without it) also looks the URL up, normalised, in the case libraries named by the config field `caseLibraries`
+`mfp analyzed --cases` (D-169, `src/mfp/caselib.py`) also looks the URL up, normalised, in the case libraries named by the config field `caseLibraries`
 or `--case-root`, and refuses with exit 2 when none is configured. Config caution: a build older than that field
 resets the whole config file (the model forbids unknown keys). The
 kit `kits/post-brief/` (`kit.json`) lists its own files; its entry for a human is `00_先讀我.md`, for an agent
@@ -131,7 +128,8 @@ tests read `git ls-files`), and never touch the repository. Pass criteria: every
   and PyInstaller artifacts for Windows only.
 - The default output root is `D:/output/MediaGrabbed` (`src/mfp/config.py`); set `outputRoot` in the config or
   pass `--out` for another drive.
-- Instagram and Threads need a Chrome install for the public-page read; YouTube, X and Bilibili do not.
+- Instagram, Threads, and X posts without a video (pictures or text) need a Chrome install for the public-page read;
+  X videos, YouTube and Bilibili do not.
 - yt-dlp is held to the floor in `deps.lock.json` (`minVersion`); below it, YouTube is refused up front.
 - To publish a build of your own: `electron/package.json` `appId`, the icon (`scripts/generate-icon.ps1`), the
   update channel (none ships), and your own code-signing, which this pack does not provide.
@@ -140,13 +138,13 @@ tests read `git ls-files`), and never touch the repository. Pass criteria: every
 
 ## 9. Declared edits relative to the origin (everything else is byte-identical)
 
-Of the 312 files under `reference-impl/`, 260 are byte-identical to the origin at the commit above and 52 differ
-(compared with line endings normalised; the files added since v2.2.1 are the case-library module and its tests, and in
-v2.3.1 `tests/unit/test_proxy_env.py`, which differs only by one Bilibili id from item 1).
+Of the 312 files under `reference-impl/`, 262 are byte-identical to the origin at the commit above and 50 differ
+(compared with line endings normalised; the files added since v2.2.1 are the case-library module and its tests, and
+`tests/unit/test_proxy_env.py`, which differs only by one Bilibili id from item 1).
 The differences are produced by `_control/media-fetch-read-kit/refresh.py` (kept outside this repository) and are
 only these kinds; the original strings are not reproduced here.
 
-1. **Third-party identity neutralised (354 replacements over 78 distinct strings, spread over the test files,
+1. **Third-party identity neutralised (353 replacements over 78 distinct strings, spread over the test files,
    design records, `references/`, a few GUI and source files):** real account handles, post short-codes, post ids and display names that the origin's tests and
    notes used as examples are replaced by neutral tokens of the same shape (for example `demo_account`,
    `ABCDEFGHIJK`-style codes, snowflake-shaped ids chosen so the tests that derive times from ids still pass). The set also covers a
@@ -166,7 +164,8 @@ only these kinds; the original strings are not reproduced here.
 4. **`LICENSE`:** the copyright holder line is the author's public account name (1 edit).
 5. **Real-fixture tests made skippable (4 edits):** `tests/unit/test_adapter_instagram.py` (2 classes) and
    `tests/unit/test_ytdlp.py` (2 fixtures) skip when the captured third-party page or format list is absent. They
-   are not shipped; the suite prints the skip count (29).
+   are not shipped; the suite prints the skip count (31; three of them read a real X page the origin itself keeps out
+   of its repository and skip by their own mark).
 6. **`tests/unit/test_post_brief_kit.py` (3 edits):** the personal-data regular expression and its needles no
    longer name the author's machine-specific strings; the check keeps the same structure.
 7. **`electron/package-lock.json` (1 edit):** a third-party maintainer's contact line inside an upstream licence

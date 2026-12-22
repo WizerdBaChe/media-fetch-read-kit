@@ -1,16 +1,24 @@
-# String scan of the release payload, 2026-11-10 (maintainer's machine; the scanner reads the maintainer's private
-# names list, so it is not shipped; this is its recorded output with the searched strings replaced by labels).
-# Scanned: the unpacked contents of the Windows installer build (win-unpacked) and every member of the ai-kit zip.
-# Case-insensitive byte search. The installers themselves (setup, portable) are compressed archives of this same tree.
-planted positives: 8 of 8 patterns fire on their own needle (user-id token, workspace path, config path, 5 excluded-name entries)
+# String scan of the release payload, 2026-12-22 (maintainer's machine; the scanner reads the maintainer's private
+# names list, so it is not shipped; this is its recorded output with file lists shortened).
+# Scanned: the unpacked contents of the Windows installer build (win-unpacked), every member of the ai-kit zip, and the
+# program's own modules, opened out of the compressed archive inside mfp.exe and mfp-sidecar.exe.
+# The setup and portable installers are compressed archives of this same tree.
+planted positives: 96 of 96 patterns fire on their own needle (account-name token, workspace path, mail token, the
+  names-list entries, and the third-party ids and handles that docs/BUILD-SPEC.md section 9 replaces)
+build: version 2.4.0, commit 0472ca57226dd7fe56115620608d69e8427fee10, 0 uncommitted path(s)
 scanned 185 files, 521 MB (unpacked installer tree + zip members)
-user-id token (home-folder / OS account name): 4 hit(s) in 4 file(s)  e.g. ['es.pak', 'ms.pak', '_imagingft.cp312-win_amd64.pyd', '<app>.exe']
-private drive path (workspace folder): 0 hit(s) in 0 file(s)
-private claude-config path: 0 hit(s) in 0 file(s)
-excluded-name entry #1: 3 hit(s) in 3 file(s)  e.g. ['sw.pak', 'libcrypto-3.dll', '<app>.exe']
-excluded-name entries #2 to #5: 0 hit(s) in 0 file(s)
-# Reading of the 7 nonzero hits (context bytes inspected): every one is a coincidental substring inside a Spanish or
-# Swahili locale string, a Chromium string table or compiled library code (for example the Spanish word for
-# "second" contains the account-name token). None is a path, an identifier or a name the author set.
-# Not covered: the setup/portable executables as compressed files (their payload is the scanned tree), the Windows
-# registry entries the installer writes (they carry the origin application ID, see docs/BUILD-SPEC.md section 9 item 3).
+program modules opened in mfp.exe: 53
+program modules opened in mfp-sidecar.exe: 46
+in text the author wrote (program modules, web bundle, app.asar, skill files, kit files): 0 hits
+in third-party binaries, read by hand:
+  names-list entry #1: 3 files  ['sw.pak', 'libcrypto-3.dll', '<app>.exe']
+  account-name token: 4 files  ['es.pak', 'ms.pak', '_imagingft.cp312-win_amd64.pyd', '<app>.exe']
+  one 4-letter handle: 2 files  ['<app>.exe', the setup .exe inside the zip]
+# Reading of those hits: the first two are coincidental substrings (context bytes inspected): a Swahili, a Spanish and a
+# Malay locale string, a Chromium string table and compiled library code. The third is four letters long and was not
+# inspected byte by byte: one place is Electron's own executable, the other is compressed data.
+# Control: the same scan on the build made just before this one, which still named three real posts in docstrings,
+# reported those modules and exited 1. Those ids were removed at the origin and the installers rebuilt.
+# Not covered: names shorter than four bytes inside third-party binaries (they match by chance everywhere), the
+# setup/portable executables as compressed files (their payload is the scanned tree), and the Windows registry entries
+# the installer writes (they carry the origin application ID, see docs/BUILD-SPEC.md section 9 item 3).

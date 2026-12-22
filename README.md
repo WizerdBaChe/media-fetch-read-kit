@@ -91,7 +91,7 @@
 把下面這段貼給 Claude Code（或其他能讀檔、跑 Python 的 agent）：
 
 ```text
-請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.3.1 的 AGENTS.md（固定用 v2.3.1 這個版本，不要用 main），照它的步驟：
+請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.4.0 的 AGENTS.md（固定用 v2.4.0 這個版本，不要用 main），照它的步驟：
 1. 先跑 verify/run_controls.py，把結果和 verify/controls_run.txt 對照後告訴我；
 2. 告訴我你打算怎麼裝（原始碼跑，或用 Release 附的安裝檔），等我確認；
 3. 確認後設定好 mfp，並用 `mfp agent-register` 讓你自己學會用它。
@@ -112,9 +112,9 @@ python -X utf8 -m mfp sheet docs/assets/demo/fanout-demo.mp4 --subs docs/assets/
 
 ### 直接裝桌面程式（不碰 Python）
 
-到 [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest) 下載 `media-fetch-pipeline-2.2.0-setup.exe`（安裝版）或 `-portable.exe`（免安裝）。要讓 AI 助理也會用，下載 `-ai-kit.zip`（引導套件加安裝檔加 SHA256SUMS）。安裝檔與原始碼的對應與雜湊見 [`docs/EVIDENCE.md`](docs/EVIDENCE.md)。
+到 [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest) 下載 `media-fetch-pipeline-2.4.0-setup.exe`（安裝版）或 `-portable.exe`（免安裝）。要讓 AI 助理也會用，下載 `-ai-kit.zip`（引導套件加安裝檔加 SHA256SUMS）。安裝檔與原始碼的對應與雜湊見 [`docs/EVIDENCE.md`](docs/EVIDENCE.md)。
 
-**Release 的檔案（安裝版、免安裝版、`-ai-kit.zip`）都是 2.2.0 版建置：不含 `--cases`，也不含 v2.2.1 的 Threads 修正，這兩項只有從原始碼執行才有。** 另外請注意設定檔：已安裝的程式正是不認得 `caseLibraries` 的舊版，會把整份設定重設為預設值；若你從原始碼執行並寫了 `caseLibraries`，之後又打開已安裝的桌面程式（或 PATH 上的已安裝 `mfp.exe`），整份設定會被重設。
+Release 的三個檔案和這份原始碼出自同一個 commit，功能相同。**讀 Instagram、Threads，以及 X 的圖片和純文字貼文，需要電腦上有 Chrome**（不登入）；X 的影片、YouTube 和 Bilibili 不需要。如果你裝過 2.2.0 或更早的版本，先更新再使用 `caseLibraries` 設定：舊版不認得這個欄位，會把整份設定重設為預設值。
 
 ### 常用指令
 
@@ -155,22 +155,24 @@ flowchart LR
 
 </details>
 
-## 這版有什麼（v2.3.1）
+## 這版有什麼（v2.4.0）
 
-- **修正：在 Linux／macOS 上從原始碼跑會直接崩潰**（外部在 Ubuntu 24.04 冷跑時找到）：`doctor.py` 在最上層 `import winreg`，所以非 Windows 系統上每個 `mfp` 指令一載入就失敗，隨附測試也一個都收不到；現在沒有登錄檔時改走設定的路徑與安裝位置。
-- **修正：環境變數 `NO_PROXY` 裡有 `[::1]` 這類加方括號的 IPv6 位址時**（容器與雲端 VM 常見），底層 httpx 建不出連線，原本只丟出看不懂的 `Invalid port: ':1]'`；現在會說出是 `NO_PROXY` 的哪一項（錯誤碼 `proxy_env_invalid`，exit 6），拿掉那一項即可。
-- `verify/run_controls.py` 遇到完全沒有輸出的 `mfp` 時，會指名失敗原因，不再中途當掉。
-- Release 的安裝檔仍是 2.2.0 版（見下）；這兩個修正只有從原始碼執行才有。
+- **X 的圖片貼文，現在抓得到圖片**：以前只有影片貼文能抓，圖片貼文會得到「沒有東西可以下載」。現在直接從貼文頁面讀圖，作者自己接著發的貼文也算在內；有哪些沒拿到（例如引用別人貼文的圖）會明說。需要 Chrome，不登入。頁面改版後，作者名稱被當成貼文內文的問題也一併修正。
+- **Bilibili 影片下載到一半卡住，現在會換另一台伺服器接著下載**：同一個檔案放在兩台伺服器，其中一台的檔案可能有缺口，重試幾次都停在同一個位置。
+- **沒抓到，就不再回報成功**：`mfp brief` 與引導套件只要缺了任何一個你要求的項目，結束碼就不是 0，並指名是哪一項、哪一種失敗。**如果你的腳本以前只看結束碼是不是 0，請留意這個改變。**
+- **安裝檔重新建置**：安裝版、免安裝版與 `-ai-kit.zip` 和這份原始碼出自同一個 commit，包含下面列的所有功能與修正。程式版號從這版起和本 repo 一致，所以程式沒有 2.3 版。
+- **在 Linux／macOS 上從原始碼跑，不再一啟動就崩潰**：原本 `doctor.py` 一載入就需要 Windows 登錄檔模組（外部在 Ubuntu 24.04 冷跑時找到）。
+- **環境變數 `NO_PROXY` 裡有 `[::1]` 這類位址時**（容器與雲端 VM 常見），現在會指出是哪一項造成連線失敗（錯誤碼 `proxy_env_invalid`，exit 6），不再只丟出看不懂的 `Invalid port`。
+
+（最後兩項原本屬於 2.3.1，那一版沒有發佈。）
 
 v2.3.0：
 
-- **`mfp analyzed --cases`**（D-169；**只有從原始碼執行才有，Release 安裝檔沒有**）：「有沒有分析過」除了查 mfp 自己的紀錄，也能查你本機的案例庫（`<資料夾>/*/case.json`，資料夾寫在設定的 `caseLibraries`，或每次用 `--case-root` 指定）。貼文網址與每個 `--link` 會先正規化再比對（同一篇貼文的不同寫法、GitHub／Hugging Face 倉庫底下的子頁都算同一個；**刻意不統一**：Threads 的 `/share/<code>` 短連結與它轉址到的貼文網址、`b23.tv`／`bit.ly` 這類短連結（要判斷需要連網，這個模組不連網），以及 GitHub 倉庫以外路徑的大小寫——這些會漏掉命中，不會誤報）；命中只回報位置（案例庫、案例編號、檔案、欄位）。沒設定任何案例庫時會直接拒絕（exit 2），不會回「查無」。`--json` 不加新選項時維持原樣；加了就變成 `{runs, cases, libraries}` 物件。post-brief 引導套件與 AI 助理的說明同步更新。
-- **Release 的安裝檔不變**：仍是 2.2.0 版，不含 Threads 修正（v2.2.1）也不含 `--cases`；從原始碼執行才有。
-- 設定檔注意：舊版程式不認得 `caseLibraries`，會把整份設定重設為預設；**Release 的安裝檔正是這樣的舊版**。從原始碼執行的人寫了 `caseLibraries` 之後，只要打開已安裝的桌面程式（或 PATH 上的已安裝 `mfp.exe`），整份設定就會被重設；請先確保每個會讀同一份設定的程式都認得這個欄位，再寫它。
+- **`mfp analyzed --cases`**（D-169）：「有沒有分析過」除了查 mfp 自己的紀錄，也能查你本機的案例庫（`<資料夾>/*/case.json`，資料夾寫在設定的 `caseLibraries`，或每次用 `--case-root` 指定）。貼文網址與每個 `--link` 會先正規化再比對（同一篇貼文的不同寫法、GitHub／Hugging Face 倉庫底下的子頁都算同一個；**刻意不統一**：Threads 的 `/share/<code>` 短連結與它轉址到的貼文網址、`b23.tv`／`bit.ly` 這類短連結（要判斷需要連網，這個模組不連網），以及 GitHub 倉庫以外路徑的大小寫——這些會漏掉命中，不會誤報）；命中只回報位置（案例庫、案例編號、檔案、欄位）。沒設定任何案例庫時會直接拒絕（exit 2），不會回「查無」。`--json` 不加新選項時維持原樣；加了就變成 `{runs, cases, libraries}` 物件。
 
 v2.2.1（打包修訂）：
 
-- **打包修訂**：程式原始碼更新到 2.2.0 之後的 4 個 commit——Threads「此內容並未開放所有人查看」頁改判為貼文無法讀取（exit 3，原本誤報為頁面結構改變）；技能檔被問到影片講什麼時，先找字幕、再提選用的 [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit)。**Release 的安裝檔仍是 2.2.0 版，不含 Threads 修正。**
+- **打包修訂**：程式原始碼更新到 2.2.0 之後的 4 個 commit——Threads「此內容並未開放所有人查看」頁改判為貼文無法讀取（exit 3，原本誤報為頁面結構改變）；技能檔被問到影片講什麼時，先找字幕、再提選用的 [local-transcript-kit](https://github.com/WizerdBaChe/local-transcript-kit)。
 - 新增「沒字幕時轉逐字稿」的選用導引與界線說明（上面「用途」一節）。
 
 v2.2.0 起的內容：
@@ -196,11 +198,11 @@ v2.2.0 起的內容：
 
 ## 限制
 
-- **只處理公開貼文**：不登入、不爬帳號或動態。平台改版或加強防護時，讀頁面可能失敗；yt-dlp 太舊時，某些平台會在動作前就被拒絕並說明原因。X 在未登入時能讀到的內容有限，細節在 [`reference-impl/docs/`](reference-impl/docs) 與決策紀錄。
+- **只處理公開貼文**：不登入、不爬帳號或動態。平台改版或加強防護時，讀頁面可能失敗；yt-dlp 太舊時，某些平台會在動作前就被拒絕並說明原因。X 在未登入時能讀到的內容有限：同時有影片和圖片的貼文只拿得到影片；自己沒有影片、但連結指向別處影片的貼文，可能抓成那支影片。細節在 [`reference-impl/docs/`](reference-impl/docs) 與決策紀錄。
 - **`mfp sheet` 不是理解，是排版**：它不做 OCR、不做語音辨識，燒進畫面的字幕不會被它讀出；要字幕行就得自己提供 `.srt` / `.vtt`。表上讀到什麼，取決於你的 AI。
 - **防粗心，不防刻意繞路**：測試與閘門擋得住誤設與回歸；它們不是對抗性安全證明。伺服器只綁回送位址、拒絕跨站請求，但這是單機單人工具，不是多人服務。強制對照見 [`docs/EVIDENCE.md`](docs/EVIDENCE.md)。
 - **engines 不隨附**：yt-dlp 與 ffmpeg 由 `mfp tools --install` 下載、比對發行方公布的指紋後才安裝；本 repo 與安裝檔都不內含。下載需要網路。
-- **只在 Windows 11 + Python 3.12 實測**（GUI 用 Node v24.22.1 建置與測試，沒試過更舊的版本）。隨附測試中 29 項（需要真實擷取的貼文頁面）在公開版會略過，因為這些頁面屬第三方內容、沒有隨附；驗收腳本記錄實際略過數。
+- **只在 Windows 11 + Python 3.12 實測**（GUI 用 Node v24.22.1 建置與測試，沒試過更舊的版本）。隨附測試中 31 項（需要真實擷取的貼文頁面）在公開版會略過，因為這些頁面屬第三方內容、沒有隨附；驗收腳本記錄實際略過數。
 - **GUI 畫面是瀏覽器渲染**，不是 Electron 視窗截圖；Electron 殼的行為以隨附測試與 Release 的安裝檔為準，這裡沒有逐一人工確認。
 - **安裝檔**由原作者環境建置（見 EVIDENCE），其應用程式 ID 與本 repo `electron/package.json` 裡的不同（後者是公開版的宣告修改）；你自己建置的版本因此不會覆蓋 Release 的安裝檔，而是並存。
 - 更多限制與人工驗收清單：[`docs/DEVELOPER.md`](docs/DEVELOPER.md#限制)。
