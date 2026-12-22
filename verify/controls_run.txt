@@ -1,5 +1,5 @@
 ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
-PASS  K1a shipped pytest suite (shipped tree): passed=2381 failed=0 errors=0 skipped=31 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1a shipped pytest suite (shipped tree): passed=2458 failed=0 errors=0 skipped=40 (skipped = tests that need real captured posts, which are not shipped)
 PASS  K1b layering test is two-sided: shipped: failed=0 passed=22 | mutant (core imports mfp.sheet): failed=1 passed=21
 PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
 PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
@@ -7,9 +7,9 @@ PASS  K2b static clip has no cuts (negative): cuts = 0 (expected 0)
 PASS  K2c caption lines attach only when words are given: with --subs: lines in manifest=True; without: lines=False, 'speech NOT covered' flagged=True
 PASS  K2d positive control is live (mutant floor=250): shipped cuts = 7 | mutant cuts = 0 (the shipped value must differ)
 PASS  K2e sheet image is written: cuts-sheet.png = 26849 bytes
-PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
-PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
-PASS  K4 no model SDK is imported by src (two-sided): src (56 .py files) hits = 0 | planted `import anthropic` hits = 1
+PASS  K3a kit.json files == files on disk (shipped): declared=7 actual=7 diff=[]
+PASS  K3b a stray file is detected (mutant): declared=7 actual=8 diff=['stray.txt']
+PASS  K4 no model SDK is imported by src (two-sided): src (57 .py files) hits = 0 | planted `import anthropic` hits = 1
 SKIP  K5 node checks (pass --node to run npm ci + npm run check in gui/ and electron/)
 
 SUMMARY: 11/11 controls pass
