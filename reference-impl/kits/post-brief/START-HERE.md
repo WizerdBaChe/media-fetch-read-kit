@@ -1,4 +1,4 @@
-# START-HERE.md — post-brief kit 1.3.0
+# START-HERE.md — post-brief kit 1.5.0
 
 Audience: the AI agent of the person who opened this folder. Their own
 overview is `00_先讀我.md`; reply to them in their language. This file walks you
@@ -14,6 +14,7 @@ and sends nothing anywhere. **You** do the looking.
 |---|---|---|
 | `mfp` (media-fetch-pipeline) | fetches the post and owns where files go | yes — installed by the `*-setup.exe` |
 | `SKILL.md` | how to explain a post | yes |
+| `REFERENCE.md` | what each failure means; `SKILL.md` says when to open it | yes |
 | Python ≥ 3.10 + `pb.py` | one-call helper; the only way to hear a video's speech | no |
 | `speech-subtitle` (speech-subtitle-lite) | turns a video's speech into SRT, locally, on an NVIDIA GPU | no, and only with Python |
 
@@ -89,16 +90,17 @@ downloaded on first use, all local.
 
 ## 4. Install the skill — STOP
 
-The skill is `SKILL.md` and `pb.py` from this folder, kept together. For
+The skill is `SKILL.md`, `REFERENCE.md` and `pb.py` from this folder, kept
+together. For
 Claude Code the destination is `%USERPROFILE%\.claude\skills\post-brief\`
-(macOS and Linux: `~/.claude/skills/post-brief/`). Other agents: put both files
+(macOS and Linux: `~/.claude/skills/post-brief/`). Other agents: put the three files
 wherever that agent loads instructions from.
 
 Show your human the destination and ask. **If that folder already exists,
 show them what differs and ask again**; never overwrite it on your own. Copy
-only those two files.
+only those three files.
 
-Acceptance: both files exist at the destination.
+Acceptance: all three files exist at the destination.
 
 ## 5. One real run — STOP for the URL
 

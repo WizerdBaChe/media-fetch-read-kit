@@ -31,6 +31,7 @@ from mfp.models import (
     Manifest,
     ManifestSource,
     MediaItem,
+    MediaOrigin,
     Variant,
 )
 from mfp.queue import TaskQueue
@@ -234,6 +235,23 @@ def test_an_unconfirmed_captions_manifest_reaches_the_task(wired) -> None:
     probed = queue.get(task.id)
     assert probed.captions_unconfirmed is True
     assert probed.model_dump(by_alias=True)["captionsUnconfirmed"] is True
+
+
+def test_a_video_from_elsewhere_reaches_the_task_once_per_page(wired) -> None:
+    """The queue window has no manifest to look at, so whose video a row holds
+    has to be on the row (P-102)."""
+    queue, task = wired["queue"], wired["task"]
+    there = MediaOrigin(relation="linked", url="https://elsewhere.example/v", author="Someone")
+    manifest = make_manifest(3)
+    for item in manifest.items[1:]:
+        item.origin = there
+    worker = wired["build"](adapter=ScriptedAdapter(manifest=manifest))
+    queue.transition(task.id, "PROBING")
+
+    worker.submit(task, "probe")
+    worker.drain()
+
+    assert queue.get(task.id).origins == [there]
 
 
 def test_a_confirmed_manifest_never_sets_the_flag(wired) -> None:

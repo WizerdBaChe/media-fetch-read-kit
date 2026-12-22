@@ -18,6 +18,7 @@ import json
 import re
 import subprocess
 import time
+from pathlib import Path
 from typing import Any, Callable, Literal
 from urllib.parse import urlsplit
 
@@ -61,7 +62,9 @@ DUMP_JSON_TIMEOUT_S = 45.0
 Runner = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 
 
-def default_runner(argv: list[str]) -> "subprocess.CompletedProcess[str]":
+def default_runner(
+    argv: list[str], *, cwd: Path | None = None
+) -> "subprocess.CompletedProcess[str]":
     # argv-array invocation only -- never a shell string (Phase 2 §4.2).
     #
     # Resolution happens HERE, at the spawn, and not in `build_argv`: that
@@ -83,6 +86,7 @@ def default_runner(argv: list[str]) -> "subprocess.CompletedProcess[str]":
             text=True,
             timeout=DUMP_JSON_TIMEOUT_S,
             shell=False,
+            cwd=cwd,
         )
     except subprocess.TimeoutExpired:
         # A timeout is the one outcome with no return code, and the one most
@@ -759,8 +763,43 @@ def probe(
     The caller records the attempt and tries the next strategy.
     """
     argv = build_argv(url, executable=executable, platform=platform)
+    # The first row only: a second is a playlist's, and expanding one would be
+    # the account-crawl D-2 forbids. An X post is the exception, because its
+    # rows are its own videos (`x_response`).
+    manifest = manifest_from_dump(
+        dump_rows(argv, runner or default_runner)[0],
+        platform=platform,
+        url=url,
+        audio_language=audio_language,
+        caption_language=caption_language,
+    )
+    if not manifest.items:
+        raise YtDlpUnavailable("yt-dlp returned no downloadable formats")
+    return manifest
+
+
+def _probe_for_platform(url: str, *, platform: str, **kwargs: Any) -> Manifest:
+    """`probe`, or for X the reader that settles whose video it is.
+
+    Chosen here rather than by whoever builds the adapter: `--platform ytdlp`
+    reaches an X post through this class too, and must not skip the check.
+    """
+    if platform == "x":
+        from mfp.adapters import x_response  # it is built on this module
+
+        return x_response.probe(url, platform=platform, **kwargs)
+    return probe(url, platform=platform, **kwargs)
+
+
+def dump_rows(argv: list[str], runner: Runner) -> list[dict[str, Any]]:
+    """Run yt-dlp and return its `--dump-json` lines, at least one.
+
+    Raises `YtDlpUnavailable` as `probe` documents. A first line that is not
+    an object fails the run; a later one is left out, since only a caller that
+    reads several rows ever looks at it.
+    """
     try:
-        completed = (runner or default_runner)(argv)
+        completed = runner(argv)
     except (OSError, subprocess.SubprocessError) as exc:
         raise YtDlpMissing(f"could not run {argv[0]}: {exc}") from exc
 
@@ -775,24 +814,24 @@ def probe(
             stderr=stderr,
         )
 
+    lines = (completed.stdout or "").strip().splitlines()
     try:
-        payload = json.loads((completed.stdout or "").strip().splitlines()[0])
+        payload = json.loads(lines[0])
     except (json.JSONDecodeError, IndexError) as exc:
         raise YtDlpUnavailable("yt-dlp produced no parseable JSON") from exc
 
     if not isinstance(payload, dict):
         raise YtDlpUnavailable(f"yt-dlp returned a {type(payload).__name__}, expected an object")
 
-    manifest = manifest_from_dump(
-        payload,
-        platform=platform,
-        url=url,
-        audio_language=audio_language,
-        caption_language=caption_language,
-    )
-    if not manifest.items:
-        raise YtDlpUnavailable("yt-dlp returned no downloadable formats")
-    return manifest
+    rows = [payload]
+    for line in lines[1:]:
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
 
 
 #: Everything `inputs.identify` can name that this adapter, not the browser
@@ -829,7 +868,7 @@ class YtDlpAdapter(PlatformAdapter):
         probe_fn: Callable[..., Manifest] | None = None,
         bilibili_payload_fn: Callable[[str], dict[str, Any]] | None = None,
     ) -> None:
-        self._probe = probe_fn or probe
+        self._probe = probe_fn or _probe_for_platform
         self._bilibili_payload = bilibili_payload_fn or bilibili_api.fetch_payload
 
     @staticmethod
@@ -1019,6 +1058,7 @@ __all__ = [
     "build_argv",
     "classify_failure",
     "default_runner",
+    "dump_rows",
     "failed_outside_the_x_post",
     "manifest_from_dump",
     "pick_audio_track",

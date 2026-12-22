@@ -67,11 +67,14 @@ from typing import Any
 
 #: The kit's own version, independent of `mfp`'s. Bumped when the kit object
 #: or the steps change; `kit.json` carries the same number.
-KIT_VERSION = "1.3.0"
+KIT_VERSION = "1.5.0"
 
 #: 3: `read.videos[i]` carries `heard` / `transcript` / `transcriptNote`.
 #: 4: `exitCode`, and `skipped[i]` carries `errorCode` / `detail`.
-KIT_SCHEMA = 4
+#: 5: `read.videos[i]` carries `origin`: not null = not the post's own video, no
+#:    such key = `mfp` is too old to say; `read.imageOrigins` names the pictures
+#:    that are not.
+KIT_SCHEMA = 5
 
 #: The oldest Python the kit is tested on.
 MIN_PYTHON = (3, 10)
@@ -107,6 +110,10 @@ def hear(video: dict, run_dir: str, refresh: bool) -> dict:
     srt, js = os.path.join(run_dir, stem + ".srt"), os.path.join(run_dir, stem + ".json")
     entry = {"index": video["index"], "path": video["path"], "examined": False,
              "heard": False, "transcript": None, "transcriptNote": None}
+    # `null` says "the post's own". An `mfp` from before 2.5.0 has no such field
+    # and cannot say that, so its silence is passed on as silence.
+    if "origin" in video:
+        entry["origin"] = video["origin"]
     if not refresh and os.path.isfile(srt) and os.path.isfile(js):
         return {**entry, "heard": True, "transcript": {"srt": srt, "json": js}}
     exe = asr_exe()
@@ -322,6 +329,8 @@ def build_kit(args: argparse.Namespace) -> dict:
         # What to look at, in the order a reader should take them.
         "read": {
             "images": [row["path"] for row in package.get("images", [])],
+            "imageOrigins": [{"path": row["path"], "origin": row["origin"]}
+                             for row in package.get("images", []) if row.get("origin")],
             "postText": package["untrusted"].get("textPath"),
             "videos": videos,
         },

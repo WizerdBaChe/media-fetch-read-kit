@@ -23,6 +23,7 @@
 import { useState } from "react";
 import { revealPath } from "@/shared/lib/desktop";
 import { presentError } from "@/shared/lib/errors";
+import { originSentence } from "@/shared/lib/origin";
 import { GuideButton } from "@/entities/onboarding/ui/FeatureGuide";
 import {
   handoffText,
@@ -226,6 +227,11 @@ export function PostWorkspace({ onClose, closeOfferedAbove }: PostWorkspaceProps
                       {image.width}×{image.height}
                     </span>
                   )}
+                  {image.origin && (
+                    <span className="mfp-tx__hint" data-testid="brief-image-origin">
+                      {originSentence(image.origin)}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -245,6 +251,11 @@ export function PostWorkspace({ onClose, closeOfferedAbove }: PostWorkspaceProps
                     <span className="mfp-tx__hint">
                       影片・這個工具不做語音辨識
                     </span>
+                    {video.origin && (
+                      <span className="mfp-tx__hint" data-testid="brief-origin">
+                        {originSentence(video.origin)}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -265,7 +276,7 @@ export function PostWorkspace({ onClose, closeOfferedAbove }: PostWorkspaceProps
                     (row) =>
                       `第 ${row.index + 1} 項（${
                         row.errorCode ? presentError(row.errorCode).label : "原因沒有紀錄"
-                      }）`,
+                      }${row.origin ? `，${originSentence(row.origin)}` : ""}）`,
                   )
                   .join("、")}
                 。可以再抓一次
@@ -275,7 +286,14 @@ export function PostWorkspace({ onClose, closeOfferedAbove }: PostWorkspaceProps
             {leftOut.length > 0 && (
               <p className="mfp-tx__hint" data-testid="brief-skipped">
                 另有 {leftOut.length} 項沒有下載：
-                {leftOut.map((row) => `第 ${row.index + 1} 項（${row.kind}）`).join("、")}
+                {leftOut
+                  .map(
+                    (row) =>
+                      `第 ${row.index + 1} 項（${row.kind}${
+                        row.origin ? `，${originSentence(row.origin)}` : ""
+                      }）`,
+                  )
+                  .join("、")}
                 {leftOut.some((row) => row.reason === "video_not_fetched") &&
                   "。要影片的話，勾「影片也抓下來」再抓一次"}
               </p>

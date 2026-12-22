@@ -129,6 +129,35 @@ class SidecarAsset(CamelModel):
     language: str | None = None
 
 
+class MediaOrigin(CamelModel):
+    """Where an item came from, when it is not the post's own (P-102).
+
+    An X post without a video of its own can still lead to one: in the post it
+    quotes, or on a page it links to. And one in its own media list can be
+    another account's, shown again (`reused`). The user asked for that video to be
+    fetched all the same and to say where it is from (2026-12-22), so it is an
+    item like any other with this beside it. No origin means the item is the
+    post's own.
+    """
+
+    relation: Literal["quoted", "linked", "reused"]
+    #: The page the item belongs to. Author-supplied for a link: data to show,
+    #: never an address to open on the post's say-so.
+    url: str
+    #: Who posted it there, as that page names them.
+    author: str | None = None
+
+    def phrase(self) -> str:
+        """For stderr and `_info.txt`: which page, in words a reader can use."""
+        where = {
+            "quoted": "the post it quotes",
+            # The link can lead to a post that itself only quotes the video.
+            "linked": "where a link in it leads",
+            "reused": "another account's post, shown again here",
+        }[self.relation]
+        return f"{where}: {self.url}"
+
+
 class MediaItem(CamelModel):
     """One media asset within a Manifest (one carousel slot, or the whole
     post for a single-image/video post)."""
@@ -165,6 +194,9 @@ class MediaItem(CamelModel):
     #: P-88 failure again -- media attributed to a post that did not carry
     #: it -- only this time by our own doing.
     segment_index: int = 0
+    #: None for the post's own media, which is every item of every platform
+    #: but X. See `MediaOrigin`.
+    origin: MediaOrigin | None = None
 
 
 class ManifestSource(CamelModel):
@@ -330,6 +362,8 @@ class FetchResultItem(CamelModel):
     #: repeats across posts in a batch; without this the rows of a two-post
     #: fetch are indistinguishable and the identifying key is (postId, index).
     post_id: str | None = None
+    #: Set when the file is not the post's own. See `MediaOrigin`.
+    origin: MediaOrigin | None = None
 
 
 class FetchResultBudget(CamelModel):
@@ -404,6 +438,9 @@ class FetchResult(CamelModel):
 class BriefImage(CamelModel):
     """One fetched image, as handed to the agent that will look at it."""
 
+    #: Set when the picture is not the post's own. See `MediaOrigin`.
+    origin: MediaOrigin | None = None
+
     index: int
     #: Absolute, because the agent reading this may not share our cwd.
     path: str
@@ -445,6 +482,9 @@ class BriefSkipped(CamelModel):
     #: ended without a row for the item.
     error_code: str | None = None
     detail: str | None = None
+    #: Whose the item is, when not the post's own: a video that was not
+    #: fetched has to say it too, or the reader takes it for the post's.
+    origin: MediaOrigin | None = None
 
 
 class BriefVideo(CamelModel):
@@ -470,6 +510,8 @@ class BriefVideo(CamelModel):
     #: file to invent one would make every brief pay for ffprobe.
     width: int | None = None
     height: int | None = None
+    #: Set when the video is not the post's own. See `MediaOrigin`.
+    origin: MediaOrigin | None = None
 
 
 class BriefPost(CamelModel):

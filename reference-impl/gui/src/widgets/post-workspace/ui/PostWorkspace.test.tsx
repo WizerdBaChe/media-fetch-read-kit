@@ -216,6 +216,54 @@ describe("once a post is on screen", () => {
     expect(listed).not.toHaveTextContent("逐字稿");
   });
 
+  it("says whose a video is when it is not the post's own (P-102)", () => {
+    const origin = {
+      relation: "quoted",
+      url: "https://x.com/maker/status/1234567890000000002",
+      author: "The Maker",
+    };
+    const video = { index: 0, path: "D:/out/a.mp4", bytes: 9, width: 720, height: 1280 };
+    useExplainPost.setState({
+      package: { ...PACKAGE, videos: [{ ...video, origin }, { ...video, index: 1 }] } as never,
+    });
+    const { unmount } = render(<PostWorkspace onClose={() => {}} />);
+    const said = screen.getAllByTestId("brief-origin");
+    expect(said).toHaveLength(1);
+    expect(said[0]).toHaveTextContent(origin.url);
+    unmount();
+
+    useExplainPost.setState({
+      package: {
+        ...PACKAGE,
+        skipped: [{ index: 0, kind: "video", reason: "video_not_fetched", origin }],
+      } as never,
+    });
+    const left = render(<PostWorkspace onClose={() => {}} />);
+    expect(screen.getByTestId("brief-skipped")).toHaveTextContent(origin.url);
+    left.unmount();
+
+    useExplainPost.setState({
+      package: {
+        ...PACKAGE,
+        skipped: [{ index: 0, kind: "video", reason: "transfer_failed", origin }],
+      } as never,
+    });
+    render(<PostWorkspace onClose={() => {}} />);
+    expect(screen.getByTestId("brief-failed")).toHaveTextContent(origin.url);
+  });
+
+  it("says whose a picture is when it is not the post's own", () => {
+    const origin = { relation: "reused", url: "https://x.com/first/status/2", author: null };
+    const [own] = PACKAGE.images;
+    useExplainPost.setState({
+      package: { ...PACKAGE, images: [own, { ...own, index: 8, origin }] } as never,
+    });
+    render(<PostWorkspace onClose={() => {}} />);
+    const said = screen.getAllByTestId("brief-image-origin");
+    expect(said).toHaveLength(1);
+    expect(said[0]).toHaveTextContent(origin.url);
+  });
+
   it("labels the caption as the author's unverified words", () => {
     render(<PostWorkspace onClose={() => {}} />);
     const quote = screen.getByTestId("brief-caption");

@@ -8,6 +8,7 @@ import type { Task } from "@/shared/api/types";
 import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { formatEta, formatPercent, formatSpeed } from "@/shared/lib/format";
 import { presentError } from "@/shared/lib/errors";
+import { originSentence, originsLabel } from "@/shared/lib/origin";
 import { platformLabel } from "@/shared/lib/platform";
 import { columnProps, type QueueColumnId } from "../model/columns";
 import { progressRatio } from "../model/selectors";
@@ -98,6 +99,17 @@ export function TaskRow({
           {task.pathDegradation === "L1" && (
             <span className="mfp-row__note" title="路徑過長，資料夾名稱已改為雜湊值">
               資料夾名稱已縮短
+            </span>
+          )}
+          {/* The folder and the file are named after the post, so without
+           *  this a quoted or linked video reads as the author's (P-102). */}
+          {task.origins !== undefined && task.origins.length > 0 && (
+            <span
+              className="mfp-row__note mfp-row__note--fits"
+              data-testid="task-origin"
+              title={task.origins.map(originSentence).join("\n")}
+            >
+              {originsLabel(task.origins)}
             </span>
           )}
           {/* Not an error: the download itself succeeded, and this says only

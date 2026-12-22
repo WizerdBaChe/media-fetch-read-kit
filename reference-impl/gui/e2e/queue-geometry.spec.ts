@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WINDOW } from "../../electron/window-geometry";
 import { FULL_LAYOUT_MIN, SUBJECT_MIN } from "../src/entities/task/model/columns";
-import { WIDEST_ROWS, installDesktopBridge, stubServer } from "./fixtures";
+import { ORIGIN_ROWS, WIDEST_ROWS, installDesktopBridge, stubServer } from "./fixtures";
 
 /**
  * What a real browser can see and jsdom cannot: where the ink actually lands.
@@ -457,3 +457,42 @@ test("anything that gets cut says so with an ellipsis", async ({ page }) => {
     "these cells are cut mid-word with no sign that anything is missing",
   ).toEqual([]);
 });
+
+/**
+ * The note that a row's video is somebody else's is the only thing on the
+ * queue that says so, and the author's name beside it is the wrong one. So the
+ * start of it has to be readable at every width the window opens at, and where
+ * its end does not fit it has to say so (R5-7 was this cell losing a note).
+ */
+for (const width of [WINDOW.minWidth, FULL_LAYOUT_MIN, WINDOW.width]) {
+  test(`whose video a row holds stays readable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: WINDOW.height });
+    await installDesktopBridge(page);
+    await stubServer(page, ORIGIN_ROWS);
+    await page.goto("/");
+    await expect(page.getByTestId("task-origin")).toHaveCount(ORIGIN_ROWS.length);
+
+    const notes = await page.getByTestId("task-origin").evaluateAll((all) =>
+      all.map((note) => {
+        const said = document.createRange();
+        // 「出自 」 and the first three characters of whose it is.
+        said.setStart(note.firstChild!, 0);
+        said.setEnd(note.firstChild!, "出自 @ab".length);
+        const cell = note.closest("td")!.getBoundingClientRect();
+        const box = note.getBoundingClientRect();
+        return {
+          text: note.textContent,
+          boxPastCell: box.right - cell.right,
+          namePastBox: said.getBoundingClientRect().right - box.right,
+          cut: note.scrollWidth > note.clientWidth,
+          ellipsis: getComputedStyle(note).textOverflow === "ellipsis",
+        };
+      }),
+    );
+    for (const note of notes) {
+      expect(note.boxPastCell, `${note.text} runs out of its cell`).toBeLessThanOrEqual(1);
+      expect(note.namePastBox, `${note.text} is cut before it says whose`).toBeLessThanOrEqual(1);
+      expect(!note.cut || note.ellipsis, `${note.text} is cut with no sign of it`).toBe(true);
+    }
+  });
+}

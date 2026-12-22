@@ -203,6 +203,35 @@ describe("QueueTable", () => {
     expect(screen.getByText("資料夾名稱已縮短")).toBeInTheDocument();
   });
 
+  it("says whose video a row holds when it is not the post's own (P-102)", () => {
+    const url = "https://x.com/maker/status/1234567890000000002";
+    seed([makeTask({ origins: [{ relation: "quoted", url, author: "The Maker" }] })]);
+    render(<QueueTable tab="all" />);
+    const note = screen.getByTestId("task-origin");
+    expect(note).toHaveTextContent("出自 @maker（引用）");
+    expect(note).toHaveAttribute("title", expect.stringContaining(url));
+  });
+
+  it("keeps one note for a row with files from several places", () => {
+    const at = (name: string) => `https://x.com/${name}/status/21`;
+    const origins = ["first", "second"].map((name) => ({
+      relation: "reused" as const,
+      url: at(name),
+      author: null,
+    }));
+    seed([makeTask({ origins })]);
+    render(<QueueTable tab="all" />);
+    const note = screen.getByTestId("task-origin");
+    expect(note).toHaveTextContent("出自 @first 等 2 處");
+    expect(note).toHaveAttribute("title", expect.stringContaining(at("second")));
+  });
+
+  it("says nothing about origins for an ordinary row or an older service", () => {
+    seed([makeTask({ origins: [] }), makeTask({ id: "older" })]);
+    render(<QueueTable tab="all" />);
+    expect(screen.queryByTestId("task-origin")).not.toBeInTheDocument();
+  });
+
   describe("Q2 captions-unconfirmed notice", () => {
     it("shows the sentence when the flag is true and this row asked for captions", () => {
       useConfigStore.setState((state) => ({

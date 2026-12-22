@@ -755,9 +755,17 @@ def _describe_probe(outcome) -> str:
         f"by {manifest.source.author or 'unknown'} -- "
         f"{len(manifest.items)} item(s), {variants} variant(s), {quality}"
     )
+    for item in manifest.items:
+        if item.origin is not None:
+            line += f"\n{_origin_note(item)}"
     if manifest.degraded:
         line += f"\n        DEGRADED: {manifest.degraded_reason}"
     return line
+
+
+def _origin_note(row) -> str:
+    """One line for an item that is not the post's own (P-102)."""
+    return f"        item {row.index} is not this post's own, it is from {row.origin.phrase()}"
 
 
 class _ProgressPrinter:
@@ -1134,6 +1142,8 @@ def _print_fetch_summary(result) -> None:
         if row.status == "ok" or (result.dry_run and row.path):
             size = f" ({row.size_bytes / 1_048_576:.1f} MiB)" if row.size_bytes else ""
             print(f"        {verb} {row.path}{size}", file=sys.stderr)
+            if row.origin is not None:
+                print(_origin_note(row), file=sys.stderr)
             note = _playback_note(row)
             if note:
                 print(note, file=sys.stderr)
@@ -1142,6 +1152,8 @@ def _print_fetch_summary(result) -> None:
                 f"        item {row.index} FAILED [{row.error_code}] {row.error_detail}",
                 file=sys.stderr,
             )
+            if row.origin is not None:
+                print(_origin_note(row), file=sys.stderr)
 
     if result.stop_reason:
         print(f"stopped: {result.stop_reason}", file=sys.stderr)
@@ -1294,6 +1306,26 @@ def _stack_fetch_video(args: argparse.Namespace, config) -> tuple[Path | None, i
     # own comment already admitted「the video stays on disk afterwards」.
     probed_now = [o for o in batch.outcomes if o.ok and o.manifest is not None]
     if probed_now:
+        # A post's pictures are not candidates, and ffprobe below cannot say
+        # so: it reads a JPEG as one video frame. A choice the user has to make
+        # is asked for before the transfer, not after it.
+        listed = probed_now[0].manifest.items
+        videos_listed = [item.index for item in listed if item.kind == "video"]
+        if args.select is None and len(videos_listed) > 1:
+            raise UsageError(
+                f"that post has {len(videos_listed)} videos (items "
+                f"{', '.join(map(str, videos_listed))}); pick one with --select N"
+            )
+        ctx.select = {
+            item.index
+            for item in listed
+            if item.kind != "image" and args.select in (None, item.index)
+        }
+        if not ctx.select:
+            raise UsageError(
+                "that post has no video to stack"
+                + ("" if args.select is None else f" at --select {args.select}")
+            )
         stack_source = probed_now[0].manifest.source
         ctx.post_dir = runs.open_run(
             ctx.output_root,
@@ -1346,6 +1378,8 @@ def _stack_fetch_video(args: argparse.Namespace, config) -> tuple[Path | None, i
             f"that post has {len(videos)} videos; pick one with --select N"
         )
     path, row = videos[0]
+    if row.origin is not None:
+        print(_origin_note(row).strip(), file=sys.stderr)
     note = _playback_note(row)
     if note:
         # The stacked image is made from decoded pixels either way, so this
@@ -1628,6 +1662,9 @@ def _emit_brief(package: "BriefPackage", args: argparse.Namespace, say) -> int:
     # In both modes, because stderr is where the human looks: what the read
     # could not hand over, then one line per missing item, naming the class
     # and what the transfer said about it.
+    for row in [*package.images, *package.videos, *package.skipped]:
+        if row.origin is not None:
+            say(_origin_note(row).strip())
     if package.degraded_reason:
         say(f"degraded: {package.degraded_reason}")
     for row in brief_module.failed_transfers(package):

@@ -15,6 +15,7 @@ interface TaskSeed {
   itemsTotal?: number | null;
   policyPinned?: boolean;
   pathDegradation?: "L0" | "L1";
+  origins?: { relation: string; url: string; author: string | null }[];
 }
 
 function task(seed: TaskSeed) {
@@ -46,6 +47,7 @@ function task(seed: TaskSeed) {
     outputDir: seed.outputDir ?? null,
     partPath: null,
     pathDegradation: seed.pathDegradation ?? "L0",
+    origins: seed.origins ?? [],
     errorCode: seed.errorCode ?? null,
     createdAt: "2026-08-23T00:00:00Z",
     updatedAt: "2026-08-23T00:00:00Z",
@@ -76,6 +78,33 @@ export const WIDEST_ROWS = [
   }),
   task({ id: "ready1", state: "READY", author: "ready-channel", itemsTotal: 3 }),
   task({ id: "paused1", state: "PAUSED", author: "paused-channel" }),
+];
+
+/** Rows holding a video that is not the post's own. Not in `WIDEST_ROWS`:
+ *  what these measure is the note beside the author, not the columns. */
+export const ORIGIN_ROWS = [
+  task({
+    id: "quoted1",
+    state: "READY",
+    author: "一個作者名字長到需要被截斷的頻道",
+    itemsTotal: 1,
+    origins: [
+      { relation: "quoted", url: "https://x.com/fifteen_letters/status/21", author: "Someone" },
+    ],
+  }),
+  task({
+    id: "linked1",
+    state: "READY",
+    author: "short",
+    itemsTotal: 1,
+    origins: [
+      {
+        relation: "linked",
+        url: "https://a-rather-long-name.of-a-video-site.example.com/watch/1",
+        author: null,
+      },
+    ],
+  }),
 ];
 
 /**

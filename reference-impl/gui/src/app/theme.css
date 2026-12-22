@@ -810,6 +810,16 @@ input[type="checkbox"] {
   white-space: nowrap;
 }
 
+/* A note whose length is not ours to choose (it holds an account or a site
+   name). It gives way together with the author, but never below the start of
+   that name, and shows that it was cut; the whole address is on its title. */
+.mfp-row__note--fits {
+  flex: 0 1 auto;
+  min-width: 6.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mfp-row__pinned {
   margin-left: 6px;
   padding: 0 4px;

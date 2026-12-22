@@ -543,6 +543,14 @@ def run_fetch(
             error_code = error_detail = None
             stop_reason = stop_reason or result.stop_reason
 
+        # Here rather than in each producer of rows: whose file this is comes
+        # from the manifest, and a planned file has to say it as a written one
+        # does (P-102).
+        origins = {item.index: item.origin for item in manifest.items if item.origin}
+        if origins:
+            rows = [
+                row.model_copy(update={"origin": origins.get(row.index)}) for row in rows
+            ]
         items.extend(rows)
         budgets.setdefault(platform, _budget_row(ctx.budget, platform))
         attempted = [row for row in rows if row.status != "skipped"]

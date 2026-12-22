@@ -64,6 +64,7 @@ from mfp.models import (
     FetchResultItem,
     Manifest,
     ManifestSource,
+    MediaItem,
 )
 
 if TYPE_CHECKING:
@@ -584,7 +585,7 @@ def file_size(path: Path) -> tuple[int, int] | None:
 
 
 def _transfer_failed(
-    index: int, kind: str, row: FetchResultItem | None
+    item: MediaItem, kind: str, row: FetchResultItem | None
 ) -> BriefSkipped:
     """A wanted item that did not land, with the transfer's own reason.
 
@@ -593,7 +594,8 @@ def _transfer_failed(
     missing ffmpeg and a run that lost its only video looked explained (P-100).
     """
     return BriefSkipped(
-        index=index,
+        index=item.index,
+        origin=item.origin,
         kind=kind,  # type: ignore[arg-type]
         reason="transfer_failed",
         error_code=row.error_code if row is not None else None,
@@ -633,11 +635,15 @@ def partition_items(
             if path is None or not path.exists():
                 if with_video:
                     skipped.append(
-                        _transfer_failed(item.index, "video", rows.get(item.index))
+                        _transfer_failed(item, "video", rows.get(item.index))
                     )
                     continue
                 kind, reason = _skip_reason("video")
-                skipped.append(BriefSkipped(index=item.index, kind=kind, reason=reason))
+                skipped.append(
+                    BriefSkipped(
+                        index=item.index, kind=kind, reason=reason, origin=item.origin
+                    )
+                )
                 continue
             chosen = item.chosen
             videos.append(
@@ -647,18 +653,21 @@ def partition_items(
                     bytes=path.stat().st_size,
                     width=chosen.width if chosen else None,
                     height=chosen.height if chosen else None,
+                    origin=item.origin,
                 )
             )
             continue
 
         if item.kind != "image":
             kind, reason = _skip_reason(item.kind)
-            skipped.append(BriefSkipped(index=item.index, kind=kind, reason=reason))
+            skipped.append(
+                BriefSkipped(index=item.index, kind=kind, reason=reason, origin=item.origin)
+            )
             continue
 
         path = files.get(item.index)
         if path is None or not path.exists():
-            skipped.append(_transfer_failed(item.index, "other", rows.get(item.index)))
+            skipped.append(_transfer_failed(item, "other", rows.get(item.index)))
             continue
 
         size = file_size(path)
@@ -669,6 +678,7 @@ def partition_items(
                 width=size[0] if size else None,
                 height=size[1] if size else None,
                 bytes=path.stat().st_size,
+                origin=item.origin,
             )
         )
 

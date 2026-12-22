@@ -91,6 +91,10 @@ export interface Task {
    *  older sidecar, which must read as "nothing to say" (P-72), never as
    *  a silent `true` or `false`. */
   captionsUnconfirmed?: boolean;
+  /** The pages this row's files come from when they are not the post's own
+   *  (an X post that quotes or links to someone else's video). Absent on an
+   *  older sidecar, which must read as "nothing to say" (P-72). */
+  origins?: MediaOrigin[];
   errorCode: string | null;
   createdAt: string;
   updatedAt: string;
@@ -435,6 +439,8 @@ export interface BriefImage {
   width: number | null;
   height: number | null;
   altText: string | null;
+  /** Set when the picture is not the post's own. */
+  origin?: MediaOrigin | null;
 }
 
 /** An item of the post that is NOT a picture, and why.
@@ -449,6 +455,8 @@ export interface BriefSkipped {
    *  about it. An older service sends neither. */
   errorCode?: string | null;
   detail?: string | null;
+  /** Set when the item is not the post's own, fetched or not. */
+  origin?: MediaOrigin | null;
 }
 
 /** The author's own words.
@@ -477,6 +485,16 @@ export interface BriefUntrusted {
   textPath: string | null;
 }
 
+/** Where an item came from, when it is not the post's own. Mirrors
+ *  `models.MediaOrigin`; no origin means the item is the post's. */
+export type MediaRelation = "quoted" | "linked" | "reused";
+
+export interface MediaOrigin {
+  relation: MediaRelation;
+  url: string;
+  author: string | null;
+}
+
 /** A video that WAS transferred, because the caller asked for it.
  *
  *  Its own list rather than a row in `images`: an agent iterating `images`
@@ -488,6 +506,8 @@ export interface BriefVideo {
   bytes: number;
   width: number | null;
   height: number | null;
+  /** Set when the video is not the post's own. */
+  origin?: MediaOrigin | null;
 }
 
 export interface BriefPost {

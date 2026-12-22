@@ -106,11 +106,34 @@ class TestOrder:
 
         assert {call[0] for call in seen} <= LIVE_VERBS
         assert "--with-video" in seen[1]
-        assert kit["schemaVersion"] == 4
+        assert kit["schemaVersion"] == 5
         [video] = kit["read"]["videos"]
         assert video["examined"] is False and video["heard"] is False
         assert video["transcript"] is None and "PB_ASR_EXE" in video["transcriptNote"]
         assert "not examined" in kit["videoNote"] and "heard: true" not in kit["videoNote"]
+
+    def test_a_video_that_is_not_the_posts_own_says_so(self, monkeypatch) -> None:
+        """`read.videos` is rebuilt field by field, so a field `mfp` adds is
+        lost here unless it is named. `null` is `mfp` saying "the post's own";
+        an older `mfp` sends no field, and that must not turn into `null`."""
+        origin = {"relation": "quoted", "url": "https://x.com/maker/status/2", "author": "Maker"}
+        videos = [{**VIDEO, "origin": origin}, {**VIDEO, "index": 2, "origin": None}, {**VIDEO, "index": 3}]
+        fake_mfp(monkeypatch, {"analyzed": (0, "[]", ""),
+                               "brief": (0, json.dumps({**PACKAGE, "videos": videos}), "")}, [])
+        monkeypatch.setattr(pb, "asr_exe", lambda: None)
+
+        kit = pb.build_kit(kit_args(with_video=True))
+        assert [video.get("origin", "not said") for video in kit["read"]["videos"]] == [origin, None, "not said"]
+
+    def test_a_picture_that_is_not_the_posts_own_says_so(self, monkeypatch) -> None:
+        """`read.images` stays a list of paths; whose they are sits beside it."""
+        origin = {"relation": "reused", "url": "https://x.com/first/status/2", "author": "First"}
+        images = [{"index": 0, "path": "a.jpg"}, {"index": 1, "path": "b.jpg", "origin": origin}]
+        fake_mfp(monkeypatch, {"analyzed": (0, "[]", ""),
+                               "brief": (0, json.dumps({**PACKAGE, "images": images}), "")}, [])
+        read = pb.build_kit(kit_args())["read"]
+        assert read["images"] == ["a.jpg", "b.jpg"]
+        assert read["imageOrigins"] == [{"path": "b.jpg", "origin": origin}]
 
     def test_a_post_without_video_carries_no_video_note(self, monkeypatch) -> None:
         fake_mfp(monkeypatch, {"analyzed": (0, "[]", ""),
@@ -419,6 +442,35 @@ class TestKitPackage:
         skill = (KIT / "SKILL.md").read_text(encoding="utf-8")
         assert skill.startswith("---\nname: post-brief\n")
         assert '"<skill dir>/pb.py" kit' in skill and '"<skill dir>/pb.py" save' in skill
+
+    def test_the_install_step_names_every_installed_file(self) -> None:
+        """A file the skill points at and the install step forgets is a dead
+        pointer on every machine but this one."""
+        guide = (KIT / "START-HERE.md").read_text(encoding="utf-8")
+        step = guide[guide.index("## 4. Install the skill"):guide.index("## 5. ")]
+        assert [name for name in MANIFEST["install"] if f"`{name}`" not in step] == []
+
+    def test_the_rules_that_cannot_wait_stay_in_the_skill(self) -> None:
+        """REFERENCE.md is opened on a symptom. When to stop, and whose video it
+        is, must be known without opening it."""
+        skill = (KIT / "SKILL.md").read_text(encoding="utf-8")
+        section = " ".join(skill[skill.index("## When something looks off"):].split())
+        for needle in ("`REFERENCE.md`", "exit 4 or 7", "`rate_limited`", "`platform_transfer_blocked`",
+                       "`budget_exhausted`", "never retry in a loop", "never present the rest as the whole post",
+                       "pictures beside the video"):
+            assert needle in section, needle
+        # One rule for both ways of not knowing: comparing the words with the
+        # video cannot settle whose it is, since a post discusses what it quotes.
+        [whose] = [rule for rule in section.split(" - ") if "no `origin` field at all" in rule]
+        assert '"was not checked"' in whose and "do not credit it to the author" in whose
+        assert "before crediting" not in whose
+
+    def test_the_reference_points_at_headings_the_skill_has(self) -> None:
+        skill = (KIT / "SKILL.md").read_text(encoding="utf-8")
+        reference = " ".join((KIT / "REFERENCE.md").read_text(encoding="utf-8").split())
+        named = re.findall(r'`SKILL\.md`, "([^"]+)"', reference)
+        assert named
+        assert [name for name in named if f"\n## {name}\n" not in skill] == []
 
     def test_the_kit_calls_only_verbs_this_build_has(self) -> None:
         from mfp.cli import build_parser  # noqa: PLC0415 - only this test needs the CLI

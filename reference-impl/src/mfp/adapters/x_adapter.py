@@ -9,7 +9,7 @@ either (docs/proposal-x-page-read-2026-10-01.md).
 
 This adapter adds the rung Instagram and Threads already have, and only that:
 
-    yt-dlp --video found-----------------> unchanged
+    yt-dlp --video found-----------------> settled by `x_response`
        |
        `-- no_media, or a failure on a page the post links to
              `-- real Chrome, logged out, one page read
@@ -25,8 +25,9 @@ deliberate. The post WAS read, and `fetch`/`probe` are still told the true
 thing -- nothing to download, exit 3 -- while `brief` takes the manifest that
 rides on the error (the Threads mechanism, 2026-09-22).
 
-A post that mixes video and pictures stops at the first line: yt-dlp returns
-the video and says nothing about the pictures, so they are not read.
+A post with a video stops at the first line, its pictures included: the answer
+yt-dlp got from X lists them, and says whether the video is the post's own
+(`x_response`, P-102). No page is opened for it.
 """
 
 from __future__ import annotations

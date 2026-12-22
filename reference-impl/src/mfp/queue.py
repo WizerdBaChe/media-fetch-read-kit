@@ -29,7 +29,7 @@ from pydantic import Field, ValidationError
 
 from mfp.errors import MfpError
 from mfp.inputs import ParsedItem
-from mfp.models import CamelModel, Variant
+from mfp.models import CamelModel, MediaOrigin, Variant
 
 ClockFn = Callable[[], float]
 IdFn = Callable[[], str]
@@ -221,6 +221,10 @@ class Task(CamelModel):
     #: from "could not ask" (P-84). Set from the manifest's own flag, never
     #: inferred here. Default False keeps every stored queue file valid.
     captions_unconfirmed: bool = False
+    #: The pages this task's files come from when they are not the post's own,
+    #: each once (P-102). Copied from the manifest by the worker. Empty for
+    #: nearly every task, and for every queue file stored before it existed.
+    origins: list[MediaOrigin] = Field(default_factory=list)
     error_code: str | None = None
     created_at: str
     updated_at: str

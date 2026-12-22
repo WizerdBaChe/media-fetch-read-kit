@@ -1369,6 +1369,13 @@ def _write_sidecar_files(manifest: Manifest, plan: TransferPlan, post_dir: Path)
     ]
     if manifest.degraded:
         lines.append(f"Degraded: {manifest.degraded_reason or 'yes'}")
+    # The folder and the file are named after the post, so this file is where
+    # a reader of the folder learns that a video in it is someone else's.
+    lines += [
+        f"Item {item.index}: not this post's own, from {item.origin.phrase()}"
+        for item in manifest.items
+        if item.origin is not None
+    ]
     lines += _audio_language_lines(manifest)
     if source.caption:
         lines += ["", source.caption]

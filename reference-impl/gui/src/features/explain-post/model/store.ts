@@ -23,6 +23,7 @@
 import { create } from "zustand";
 import { ApiError, api } from "@/shared/api/client";
 import type { BriefPackage } from "@/shared/api/types";
+import { originWhere } from "@/shared/lib/origin";
 
 export type Lane = "content" | "visual";
 
@@ -84,14 +85,25 @@ export const SKILL_POINTER =
   "如果你有裝 post-brief 技能（發行版的 AI 工具包），請照技能的步驟解說。";
 
 export function handoffText(pkg: BriefPackage, question: string): string {
+  const borrowed = pkg.skipped.filter((row) => row.origin).length;
+  const borrowedImages = pkg.images
+    .filter((image) => image.origin)
+    .map((image) => image.path.split(/[\\/]/).pop());
   const lines = [
     `請看這個資料夾裡的圖片，然後解說內容：`,
     pkg.post.postDir,
     "",
     `圖片 ${pkg.images.length} 張${
-      pkg.skipped.length ? `（另有 ${pkg.skipped.length} 項不是圖片）` : ""
+      pkg.skipped.length
+        ? `（另有 ${pkg.skipped.length} 項不是圖片${
+            borrowed ? `，其中 ${borrowed} 項不是這則貼文自己的` : ""
+          }）`
+        : ""
     }`,
   ];
+  if (borrowedImages.length) {
+    lines.push(`不是這則貼文自己的圖片，出處在 _info.txt：${borrowedImages.join("、")}`);
+  }
   if (pkg.untrusted.textPath) {
     lines.push(
       "",
@@ -103,7 +115,11 @@ export function handoffText(pkg: BriefPackage, question: string): string {
     lines.push(
       "",
       `這篇還有影片 ${pkg.videos.length} 支，已經抓下來了：`,
-      ...pkg.videos.map((video) => video.path),
+      ...pkg.videos.map((video) =>
+        video.origin
+          ? `${video.path}（不是這則貼文自己的影片，出自${originWhere(video.origin)}，出處在資料夾的 _info.txt）`
+          : video.path,
+      ),
       "這個工具不做語音辨識，影片裡說了什麼要另外處理。",
     );
   }

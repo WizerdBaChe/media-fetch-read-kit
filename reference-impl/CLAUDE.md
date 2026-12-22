@@ -269,17 +269,17 @@ mirror is produced the day the user does name it.
 ## The post-brief kit
 
 `kits/post-brief/` is a guided kit (human entry `00_先讀我.md`, agent entry
-`START-HERE.md`, `SKILL.md`, `pb.py`, `回報表.md`, `kit.json`) and it is its own
-home: no copy elsewhere is its source (D-165). It calls the `mfp` executable
+`START-HERE.md`, `SKILL.md`, `REFERENCE.md`, `pb.py`, `回報表.md`, `kit.json`)
+and it is its own home: no copy elsewhere is its source (D-165). It calls the `mfp` executable
 and is imported by nothing under `src/`, so `INV-P9` and D-146's direction
 hold. Its version is `kit.json` / `KIT_VERSION`, independent of the program's.
 `tests/unit/test_post_brief_kit.py` checks the file set, both version numbers,
 and that no kit file carries a path or name only this machine can read.
 
 **This kit leads; the builder machine's installed skill follows** (user ruling
-2026-10-29). `<CLAUDE_HOME>/skills/post-brief/` is the kit's `SKILL.md` and `pb.py`
-synced after confirmation, plus one marked local-only section; nothing is
-changed there first. A commit touching `kits/post-brief/` owes a write-back:
+2026-10-29). `<CLAUDE_HOME>/skills/post-brief/` is the kit's `SKILL.md`,
+`REFERENCE.md` and `pb.py` synced after confirmation, plus one marked local-only
+section; nothing is changed there first. A commit touching `kits/post-brief/` owes a write-back:
 `<CLAUDE_HOME>/tools/lab-skill-sync` (pair `post-brief`) turns it into a
 system-hmi warn until the skill is synced and its `lab-sync:` marker moved
 (`python -X utf8 tools/lab-skill-sync/sync.py mark post-brief` from `~/.claude`).

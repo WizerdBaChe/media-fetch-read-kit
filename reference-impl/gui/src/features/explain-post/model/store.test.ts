@@ -299,6 +299,41 @@ describe("the hand-off text", () => {
     expect(text).toContain("不做語音辨識");
   });
 
+  it("says a video is not the post's own, without handing over the link", () => {
+    /** The address of a linked page is the author's choice, and this text goes
+     *  to an agent with nothing marking it as a stranger's (INV-B6). */
+    const url = "https://elsewhere.example/watch?v=1";
+    const video = { index: 0, path: "D:/out/a.mp4", bytes: 9, width: 720, height: 1280 };
+    const borrowed = {
+      ...PACKAGE,
+      videos: [{ ...video, origin: { relation: "linked", url, author: null } }],
+    };
+    const text = handoffText(borrowed as never, "");
+    expect(text).toContain("不是這則貼文自己的影片，出自它附的連結");
+    expect(text).toContain("_info.txt");
+    expect(text).not.toContain(url);
+    expect(handoffText({ ...PACKAGE, videos: [video] } as never, "")).not.toContain("出自");
+  });
+
+  it("says which pictures are somebody else's", () => {
+    const origin = { relation: "reused", url: "https://x.com/first/status/2", author: null };
+    const [own] = PACKAGE.images;
+    const borrowed = { ...own, index: 8, path: "D:/out/borrowed.jpg", origin };
+    const text = handoffText({ ...PACKAGE, images: [own, borrowed] } as never, "");
+    expect(text).toContain("不是這則貼文自己的圖片，出處在 _info.txt：borrowed.jpg");
+    expect(handoffText(PACKAGE as never, "")).not.toContain("不是這則貼文自己的圖片");
+  });
+
+  it("says a video that was not fetched is not the post's own either", () => {
+    const origin = { relation: "quoted", url: "https://x.com/maker/status/2", author: null };
+    const left = { index: 0, kind: "video", reason: "video_not_fetched" };
+    const text = (skipped: unknown[]) => handoffText({ ...PACKAGE, skipped } as never, "");
+    expect(text([{ ...left, origin }, { ...left, index: 1 }])).toContain(
+      "另有 2 項不是圖片，其中 1 項不是這則貼文自己的",
+    );
+    expect(text([left])).toContain("（另有 1 項不是圖片）");
+  });
+
   it("points at the skill and carries none of its rules", () => {
     /** D-166: the explaining rules live once, in the kit's SKILL.md. The
      *  pointer is the last line, after the question, and the text stays free

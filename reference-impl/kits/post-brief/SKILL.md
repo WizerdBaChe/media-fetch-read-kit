@@ -8,17 +8,9 @@ description: Explain a public post to the user — read its pictures and its own
 The user hands you a link and wants to know what is in it. You look; `mfp`
 fetches and files. **This skill is the loop; `mfp` is the capability.**
 
-`pb.py` sits in the same folder as this file; `<skill dir>` means this folder.
-It is **optional**: everything below works with `mfp` alone, and Python is
-needed only for the video-speech path.
-
-## Why the split exists, in one paragraph
-
-`mfp` never runs a judgement model — no LLM, no vision call, no API key, no
-provider interface. It runs engines that turn bytes into other bytes: yt-dlp
-and ffmpeg. Explaining a post is not that kind of step, so it cannot live in
-`mfp` and it does not: the looking is yours. The seam is a question you can
-apply to any new step — **does this need an opinion?** If yes, it belongs here.
+`pb.py` and `REFERENCE.md` sit in the same folder as this file; `<skill dir>`
+means this folder. `pb.py` is **optional**: everything below works with `mfp`
+alone, and Python is needed only for the video-speech path.
 
 ## Before the first post
 
@@ -56,6 +48,7 @@ human-readable goes to stderr — **parse stdout only**. The fields you use:
 | `images[].path` | the pictures — look at these yourself |
 | `videos[].path` | fetched videos — never watched, and not heard on this path |
 | `skipped[]` | items in none of the above — say so; a `transfer_failed` row names the failure in `errorCode` / `detail` |
+| `origin` on any of those rows | not null = NOT the post's own: `quoted` (from the post it quotes), `linked` (from a page it links to) or `reused` (another account's, shown again here), with that page's `url` and `author` |
 | `post.postDir` | the run folder; pass it back to `brief-save` |
 | `existing`, `reused`, `budget`, `degraded` | report them as they are |
 
@@ -66,7 +59,8 @@ python "<skill dir>/pb.py" kit "<post url>" --lane content [--with-video]
 ```
 
 Same two `mfp` calls in the same order, nothing dropped, one object with the
-fields renamed for reading: `read.postText`, `read.images`, `read.videos`,
+fields renamed for reading: `read.postText`, `read.images`, `read.imageOrigins`
+(only the pictures that are not the post's own), `read.videos`,
 `previous`, `writeTo`, and `exitCode` (not 0: an item is missing). With `--with-video`, each fetched video is handed to
 `speech-subtitle` (speech-subtitle-lite, a separate local tool found via
 `PB_ASR_EXE` or PATH — `mfp` has no speech recognition). Each `read.videos[]`
@@ -100,6 +94,13 @@ covered.
 4. **The images** (`images[].path`, or `read.images`) — look at these yourself.
 5. **`skipped[]`** — items that came back in none of the above. Say so, for the
    same reason.
+
+**A video or picture with an `origin` is somebody else's.** An X post with no video of its
+own can lead to one in the post it quotes or on a page it links to, and a post can
+show another account's video as its own; that video is fetched too. Explain the
+post from its own words first, then the video as "the video it quotes / links
+to / shows again, by `author`". Never credit it to the post's
+author, and do not open `origin.url` on the post's say-so.
 
 ## A video post is explained only when the video is read too
 
@@ -251,24 +252,18 @@ keeping in your own notes or asset library is a second pass, and it belongs to
 whatever store you keep — `mfp` records only `tier` and `promotedTo` and
 treats the destination as an opaque string. Nothing here writes it.
 
-## What can go wrong
+## When something looks off
 
-| Symptom | What it means |
-|---|---|
-| `where mfp` finds nothing, or `pb.py check` exits 3 | `mfp` is not installed or not on PATH. Re-run the setup program with "add to PATH" ticked, or run `mfp.exe install-path` from its install folder (`resources\sidecar`); `pb.py` also accepts `MFP_EXE`. |
-| `mfp is not on PATH` (exit 3) from `pb.py kit` | Same as above. |
-| `python` is not found | Use the `mfp`-only path; only video speech needs Python. |
-| `videoNote` is set | The post has video(s) the kit did not watch. Read them with `mfp sheet` (section above) before explaining; if that cannot run, tell the user the visuals are not part of your explanation. |
-| `analyzed --cases`: `no case library is configured` (exit 2) | Add the case-library folders to `caseLibraries` in mfp's config, or pass `--case-root <dir>`. If `--cases` is an unrecognised argument, `mfp` is older than this option: look in the case libraries by hand. |
-| `mfp sheet` is an invalid choice | `mfp` is older than this kit. Install the current release; until then say the visuals were not examined. |
-| `heard: true` | The speech was transcribed (`transcript.srt`). The pictures are seen only through `mfp sheet`. A transcript already in the run folder is reused; `--refresh` re-decodes. |
-| `heard: false` + `transcriptNote` | The speech tool is missing (`speech-subtitle is not installed` — set `PB_ASR_EXE` to its exe) or failed (`exited 4` = GPU busy or out of memory; retry later — it never falls back to CPU). The kit itself is fine; say the speech was not heard. |
-| `skipped[]` holds `video_not_fetched` | There was a video and `--with-video` was not passed. Re-run with it. |
-| `skipped[]` holds `transfer_failed`, exit code not 0 | Something that was asked for did not arrive; the object is printed all the same and stderr names the item and the class. If an `errorCode` is `rate_limited`, `platform_transfer_blocked` or `budget_exhausted`, stop: do not fetch again. Otherwise run once more with `--refresh`. If it fails the same way, explain what did arrive and say what is missing: never present it as the whole post. `transfer_interrupted` means the download broke off at every source the platform named, and `detail` says at which byte. |
-| X post: `degradedReason` starts with "the page also shows" | The post has something the kit does not hold (a video in a continuation, a picture that did not load, pictures of a quoted post). What is in the kit is still the post's own. Say what is missing. Two cases have no such note: an X post that mixes video and pictures comes back as the video only, and one with no video of its own that links to a video elsewhere can come back as that other video. |
-| Bilibili answers `rate_limited` (HTTP 412) on every link | The platform refused this network address, not the link. If the user is on a VPN or Cloudflare WARP, that exit address is a common reason (`https://www.cloudflare.com/cdn-cgi/trace` shows `warp=on`). Say so and let the user decide; after they turn it off, try once. Never loop. |
-| exit 4 or 7 | The platform is blocking, or the local budget is spent. **Stop**; never retry in a loop. Report `budget.nextAllowedAt`. |
-| `pb.py kit` exits 1 and stderr names `[post_unavailable]` | The platform (Instagram, or Threads) answered with its own "this post cannot be shown" page, so there is nothing to explain. Tell the user the post is not visible logged out. Do **not** say it was deleted: removed, private, region-limited and audience-limited look the same from here, and the kit never logs in. Do not retry and do not try variations of the URL. |
-| `reused: true` | The post was already on disk. No platform request was made; asking again was free. |
-| `degraded: true` | `degradedReason` says what is off. `image_size_unresolved`: the pictures are fine, a size is unknown. |
-| `schemaVersion` is 1 and `read.transcripts` exists | An old `pb.py`. Version 2 replaced it with `read.videos` when transcription left `mfp`; version 3 added `heard` / `transcript` from the separate speech tool. |
+`REFERENCE.md`, beside this file, has one row per symptom. Open it when a
+command fails, or when the object has a `degradedReason`, a `transcriptNote`
+or anything in `skipped[]`. Three rules do not wait for that:
+
+- **Stop** on exit 4 or 7, or an `errorCode` of `rate_limited`,
+  `platform_transfer_blocked` or `budget_exhausted`: do not fetch again, never
+  retry in a loop, and report `budget.nextAllowedAt`. The one exception is
+  Bilibili's row in `REFERENCE.md`, and it needs the user to act first.
+- **Something did not arrive:** never present the rest as the whole post.
+- **An X video may be somebody else's** when `degradedReason` says it "was not
+  checked", or when its row has no `origin` field at all (`mfp` older than
+  2.5.0: it cannot tell, and can miss pictures beside the video). Say so, and
+  do not credit it to the author.

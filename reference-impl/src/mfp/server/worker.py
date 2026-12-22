@@ -572,6 +572,13 @@ class TaskWorker:
                 # inferred here (D-155) -- the probe already did the one
                 # determination this task record is allowed to report.
                 "captions_unconfirmed": manifest.captions_unconfirmed,
+                "origins": list(
+                    {
+                        item.origin.url: item.origin
+                        for item in manifest.items
+                        if item.origin is not None
+                    }.values()
+                ),
                 # The earliest expiry, not the latest: the post stops being
                 # fetchable in one piece as soon as the first link dies.
                 "expires_at": expiries[0] if expiries else None,

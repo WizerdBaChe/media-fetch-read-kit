@@ -42,6 +42,7 @@ from typing import get_args
 import pytest
 
 from mfp import queue, toolchain
+from mfp.models import MediaOrigin
 
 REPO = Path(__file__).resolve().parents[2]
 TYPES_TS = REPO / "gui/src/shared/api/types.ts"
@@ -121,6 +122,14 @@ def test_the_source_gate_can_see_a_missing_case() -> None:
     cases = _describe_source_cases(_renderer(TOOLS_STORE_TS))
     assert cases, "the case extractor found nothing -- the pattern has rotted"
     assert "invented-source" not in cases
+
+
+# --- MediaOrigin.relation ----------------------------------------------------
+
+
+def test_the_renderer_knows_every_way_a_video_is_not_the_posts_own() -> None:
+    known = _union(_renderer(TYPES_TS), "MediaRelation")
+    assert known == set(get_args(MediaOrigin.model_fields["relation"].annotation))
 
 
 # --- TaskState ---------------------------------------------------------------

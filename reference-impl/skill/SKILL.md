@@ -78,15 +78,15 @@ each carrying a `manifest` or an `errorCode`. `mfp fetch --json` prints one
   read `items` alone.
 - `items[]` — one row per media file. `index` is the carousel slot and
   repeats across posts, so the identifying key is `(postId, index)`.
+- `origin` on an item — `null` for the post's own. Otherwise **tell the user
+  whose it is**: `quoted` (the X post it quotes), `linked` (a page it links to) or
+  `reused` (another account's), with `url` and `author`. File names do not show it.
 - `budget` — how many requests remain this hour.
-- `stopReason` — `budget_exhausted`, `blocked`, or `user_cancelled` when the
-  run stopped early.
-- `degraded` / `degradedReason` on a manifest — the run got something weaker
-  than asked for.
-- `audio.language` / `audio.isOriginal` on an item — which language the saved
-  sound is in, and whether it is the video's own. Both `null` on a video with
-  one audio track, which is nearly all of them; `null` means the source said
-  nothing, never "not a dub".
+- `stopReason` — why a run ended early: `budget_exhausted`, `blocked`, `user_cancelled`.
+- `degraded` / `degradedReason` on a manifest — it got less than was asked for.
+- `audio.language` / `audio.isOriginal` on an item — the saved sound's language,
+  and whether it is the video's own. Both `null` when there is one audio track
+  (nearly always): the source said nothing, never "not a dub".
 
 ## What you must do with that
 
