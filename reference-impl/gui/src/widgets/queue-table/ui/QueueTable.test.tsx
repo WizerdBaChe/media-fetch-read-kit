@@ -542,7 +542,7 @@ describe("a disabled control says why, to more than a mouse", () => {
     // turn the 狀態 column into a paragraph.
     seed([makeTask({ state: "FAILED", errorCode: "no_media_in_post" })]);
     render(<QueueTable tab="all" />);
-    expect(screen.queryByText(/純圖片或純文字貼文/)).toBeNull();
+    expect(screen.queryByText(/純文字貼文/)).toBeNull();
   });
 });
 

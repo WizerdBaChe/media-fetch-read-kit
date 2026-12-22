@@ -65,6 +65,11 @@ TAXONOMY_TABLE = [
         id="no_subtitle_pixels_in_band",
     ),
     pytest.param(errors.MediaToolFailed, "media_tool_failed", 3, id="media_tool_failed"),
+    # 2026-12-22: the connection broke at every mirror. Split from
+    # `media_transfer_failed` because the next step differs (P-100).
+    pytest.param(
+        errors.TransferInterrupted, "transfer_interrupted", 1, id="transfer_interrupted"
+    ),
 ]
 
 

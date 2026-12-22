@@ -19,6 +19,7 @@ import re
 import subprocess
 import time
 from typing import Any, Callable, Literal
+from urllib.parse import urlsplit
 
 from mfp import logs
 from mfp.adapters import bilibili_api
@@ -236,6 +237,7 @@ def _variant(fmt: dict[str, Any]) -> Variant | None:
         needs_mux=video_only,
         vcodec=vcodec if isinstance(vcodec, str) and vcodec != "none" else None,
         request_headers=_carried_headers(fmt),
+        backup_urls=bilibili_api.backup_urls(url, fmt.get("backup_urls")),
         language=_language_of(fmt),
         is_original=_is_original_audio(fmt),
     )
@@ -370,6 +372,40 @@ def _error_lines(stderr: str) -> list[str]:
     return marked or lines
 
 
+#: Which extractor an error came from: `ERROR: [twitter] 123: ...`.
+_ERROR_SOURCE_RE = re.compile(r"^ERROR: \[([^\]\s]+)\]")
+_ERROR_ID_RE = re.compile(r"^ERROR: \[[^\]\s]+\] (\d+):")
+_UNSUPPORTED_URL_RE = re.compile(r"^ERROR: Unsupported URL: (\S+)")
+_X_HOSTS = frozenset({"x.com", "twitter.com", "mobile.twitter.com", "www.x.com", "www.twitter.com"})
+
+
+def failed_outside_the_x_post(stderr: str, post_id: str) -> bool:
+    """The failure is about a page the post LINKS to, not about the post.
+
+    For a post without video, yt-dlp's X extractor goes on to the first link in
+    it and extracts THAT. Measured 2026-12-22: a post of one picture and a link
+    to a blog failed with `Unsupported URL: <the blog>`, which read as "X's
+    structure changed". Getting that far means yt-dlp read the post and found no
+    video in it, so nothing it says after that is about THIS post, also when
+    the link leads to another place on X: another post, an article, a Space.
+    The signs are yt-dlp's own fixed English, its extractor names and the ids
+    it prints, not a platform's words. A line that names no other place is
+    about the post.
+    """
+    for line in _error_lines(stderr):
+        source = _ERROR_SOURCE_RE.match(line)
+        if source:
+            if source.group(1).lower() != "twitter":
+                return True
+            named = _ERROR_ID_RE.match(line)
+            return named is not None and named.group(1) != post_id
+        unsupported = _UNSUPPORTED_URL_RE.match(line)
+        if unsupported:
+            link = urlsplit(unsupported.group(1))
+            return link.hostname not in _X_HOSTS or f"/status/{post_id}" not in link.path
+    return False
+
+
 def classify_failure(stderr: str) -> YtDlpFailure:
     """Name what went wrong, from yt-dlp's own error output.
 
@@ -431,7 +467,7 @@ def _captions_from_dump(payload: dict, want: str) -> list[SidecarAsset]:
     **No second yt-dlp run, and no second request** in the case that matters:
     `--dump-json` already carries `subtitles` and `automatic_captions`, and
     the URLs in them are ordinary signed links our own client can GET:
-    measured 2026-09-08 against DemoYtId001, HTTP 200 for both the `srt` and
+    measured 2026-09-08 on one public video, HTTP 200 for both the `srt` and
     the `vtt` of a 157-track video, so yt-dlp's `impersonate: true` on those
     rows is a hint about how it would fetch them and not a condition of
     fetching them. That is what keeps this on the right side of D-34 -- a
@@ -798,7 +834,7 @@ class YtDlpAdapter(PlatformAdapter):
 
     @staticmethod
     def _platform_of(url: str) -> str | None:
-        from urllib.parse import parse_qsl, urlsplit
+        from urllib.parse import parse_qsl
 
         split = urlsplit(url)
         identified = identify(
@@ -890,10 +926,10 @@ class YtDlpAdapter(PlatformAdapter):
         # they classify as `unknown`, which is where they belong.
         kind = classify_failure(exc.stderr or str(exc))
         if kind == "no_media":
-            # Only what yt-dlp said. Nothing here has seen the post: on X
-            # `fetch`/`probe` never open the page, so a text-only post, a
-            # photo-only one and one shown only to logged-in viewers all
-            # arrive as this same line (P-88).
+            # Only what yt-dlp said. Nothing here has seen the post: on X a
+            # text-only post, a photo-only one and one shown only to logged-in
+            # viewers all arrive as this same line (P-88), and `XAdapter`
+            # opens the page to tell them apart.
             return NoMediaInPost(
                 f"yt-dlp found no downloadable video at {url}: {exc}",
                 url=url,
@@ -983,6 +1019,7 @@ __all__ = [
     "build_argv",
     "classify_failure",
     "default_runner",
+    "failed_outside_the_x_post",
     "manifest_from_dump",
     "pick_audio_track",
     "language_matches",

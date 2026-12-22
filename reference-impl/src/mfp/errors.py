@@ -251,6 +251,22 @@ class MediaTransferFailedError(MfpError):
     exit_code = 1
 
 
+class TransferInterrupted(MediaTransferFailedError):
+    """The connection broke before the file was whole, on every attempt and
+    on every mirror the source named.
+
+    Separate from `media_transfer_failed`, whose other producers are verdicts
+    (an HTTP 4xx, a stream that ended early, a failed mux): here nobody
+    refused anything, the bytes stopped coming. The message carries where each
+    mirror stopped, because "the same byte every time" and "a different byte
+    each time" are different faults (P-100) and only the numbers tell them
+    apart. What broke the connection is not determined.
+    """
+
+    error_code = "transfer_interrupted"
+    exit_code = 1
+
+
 class PlatformTransferBlocked(MfpError):
     """The platform handed over a manifest and then refused the bytes.
 
@@ -443,6 +459,7 @@ TAXONOMY: dict[str, type[MfpError]] = {
         NoMediaInPost,
         PostUnavailable,
         MediaTransferFailedError,
+        TransferInterrupted,
         PlatformTransferBlocked,
         LinkExpired,
         PathEscape,

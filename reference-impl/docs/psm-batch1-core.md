@@ -473,6 +473,7 @@ The Skill is a thin wrapper — it teaches an Agent to call the CLI, nothing mor
 | `budget_exhausted` | 7 | Local governor cap reached |
 | `upstream_structure_change` | 5 | Page loaded, parser produced zero items |
 | `media_transfer_failed` | 1 | Per-item download failure |
+| `transfer_interrupted` | 1 | The connection broke before the file was whole, on every attempt and every mirror the source named (P-100). Added 2026-12-22 |
 | `path_escape` | 1 | Sanitizer rejected a resolved path |
 | `link_expired` | 1 | Signed URL's `oe=` is in the past; refused **before** transferring (§5.7). Added to this table 2026-08-17 — §5.7 has mandated the code since 2026-08-12 and `errors.py` has carried the class, but the table never listed it |
 | `path_too_long` | 1 | Still over the length cap after L1 hashing (§8.1). Same omission, same date |

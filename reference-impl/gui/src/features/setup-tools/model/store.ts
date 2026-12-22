@@ -42,8 +42,8 @@ export const TOOL_COPY: Record<string, { label: string; purpose: string; missing
   chrome: {
     label: "Chrome 瀏覽器",
     purpose:
-      "只有 Instagram 和 Threads 需要它來讀取公開貼文。YouTube、X、Bilibili 都不需要。",
-    missing: "沒有 Chrome，Instagram 和 Threads 的貼文讀不到；其他平台不受影響。",
+      "讀取 Instagram、Threads 的公開貼文，以及 X 的圖片和純文字貼文時需要它。X 的影片、YouTube 和 Bilibili 不需要。",
+    missing: "沒有 Chrome，Instagram、Threads 的貼文，以及 X 的圖片和純文字貼文讀不到；其他不受影響。",
   },
 };
 

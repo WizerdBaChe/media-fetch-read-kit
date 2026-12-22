@@ -108,6 +108,44 @@ class TestReuse:
         assert payload["budget"]["requestsUsed"] == 0
         assert len(payload["images"]) == 2
 
+    def test_a_reused_post_still_says_what_is_missing_from_it(
+        self, tmp_path, monkeypatch, capsys
+    ) -> None:
+        out = tmp_path / "out"
+        post_dir = landed_post(out)
+        path = post_dir / "manifest.json"
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        saved["degraded"] = True
+        saved["degradedReason"] = "the page also shows 1 video node(s)"
+        path.write_text(json.dumps(saved), encoding="utf-8")
+        no_network(monkeypatch)
+
+        assert cli.main(["brief", POST_URL, "--out", str(out), "--json"]) == 0
+        printed = capsys.readouterr()
+        payload = json.loads(printed.out)
+        assert payload["reused"] and payload["degraded"]
+        assert payload["degradedReason"] == "the page also shows 1 video node(s)"
+        assert "degraded: the page also shows 1 video node(s)" in printed.err
+
+    def test_an_x_text_post_of_the_older_reader_is_read_again(self, tmp_path) -> None:
+        """That reader could store the author's name as the words (P-101)."""
+        from mfp.brief import reusable_post
+        from mfp.models import StrategyAttempt
+
+        def saved(platform: str, attempts: list[StrategyAttempt]) -> Manifest | None:
+            manifest = Manifest(
+                source=ManifestSource(platform=platform, url="u", id="1", caption="A Name"),
+                attempts=attempts,
+            )
+            (tmp_path / "manifest.json").write_text(
+                manifest.model_dump_json(by_alias=True), encoding="utf-8"
+            )
+            return reusable_post(tmp_path, post_id="1")
+
+        assert saved("x", []) is None
+        assert saved("x", [StrategyAttempt(strategy="page", ok=True)]) is not None
+        assert saved("threads", []) is not None
+
     def test_refresh_is_the_negative_control(self, tmp_path, monkeypatch) -> None:
         """Without this the reuse test would pass on a build that never
         probes at all."""
@@ -612,6 +650,14 @@ class TestTheFirstRun:
             landed_in["post_dir"] = post_dir
             rows = []
             for item in media:
+                if item.index in failed and isinstance(failed, dict):
+                    rows.append(
+                        FetchResultItem(
+                            index=item.index, status="failed",
+                            error_code=failed[item.index],
+                            error_detail=f"detail of {item.index}",
+                        )
+                    )
                 if item.kind != "image" or item.index in failed:
                     continue
                 path = jpeg_at(post_dir / f"DemoPostA01_{item.index:02d}.jpg", 720, 900)
@@ -684,9 +730,37 @@ class TestTheFirstRun:
         code = cli.main(["brief", POST_URL, "--out", str(out), "--json"])
         payload = json.loads(capsys.readouterr().out)
 
-        assert code == 0  # one image still landed
+        # One picture landed and one did not: not a success (P-100). The
+        # package is printed all the same.
+        assert code == 1
+        assert len(payload["images"]) == 1
         assert [row["index"] for row in payload["skipped"]] == [1]
         assert payload["skipped"][0]["reason"] == "transfer_failed"
+
+    @pytest.mark.parametrize(
+        ("codes", "expected"),
+        [
+            ({1: "transfer_interrupted"}, 1),
+            ({1: "dependency_missing"}, 6),
+            ({0: "rate_limited", 1: "rate_limited"}, 4),
+            ({0: "rate_limited", 1: "transfer_interrupted"}, 1),
+        ],
+    )
+    def test_the_exit_code_and_both_streams_name_the_failure_class(
+        self, tmp_path, monkeypatch, capsys, codes, expected
+    ) -> None:
+        out = tmp_path / "out"
+        self.fresh(monkeypatch, out, items=3, failed=codes)
+
+        code = cli.main(["brief", POST_URL, "--out", str(out), "--json"])
+        captured = capsys.readouterr()
+        rows = {row["index"]: row for row in json.loads(captured.out)["skipped"]}
+
+        assert code == expected
+        for index, error_code in codes.items():
+            assert rows[index]["errorCode"] == error_code
+            assert rows[index]["detail"] == f"detail of {index}"
+            assert f"item {index} did not arrive: [{error_code}]" in captured.err
 
     def test_every_image_failing_is_an_error_not_a_cheerful_empty_package(
         self, tmp_path, monkeypatch, capsys
@@ -1043,6 +1117,31 @@ class TestATextOnlyPost:
         monkeypatch.setattr(pipeline, "probe_urls", lambda *a, **k: batch)
         monkeypatch.setattr(pipeline, "run_fetch", no_transfer)
         return manifest
+
+    @pytest.mark.parametrize(
+        ("error_code", "exit_code"),
+        [("rate_limited", 4), ("budget_exhausted", 7), ("no_media_in_post", 3),
+         ("upstream_structure_change", 5), ("upstream_unreachable", 1),
+         ("a_code_from_nowhere", 1)],
+    )
+    def test_a_post_that_could_not_be_read_exits_with_its_own_class(
+        self, tmp_path, monkeypatch, capsys, error_code, exit_code
+    ) -> None:
+        """It was 1 for all of them, so "4 or 7: stop" never reached a caller."""
+        import mfp.pipeline as pipeline
+
+        batch = pipeline.ProbeBatch()
+        batch.outcomes.append(
+            pipeline.ProbeOutcome(
+                url=THREADS_SHARE, status="failed", platform="threads",
+                error_code=error_code, error_detail="as it was said",
+            )
+        )
+        monkeypatch.setattr(pipeline, "probe_urls", lambda *a, **k: batch)
+        code = cli.main(["brief", THREADS_SHARE, "--out", str(tmp_path / "out"), "--json"])
+        printed = capsys.readouterr()
+        assert code == exit_code
+        assert f"[{error_code}] as it was said" in printed.err and printed.out == ""
 
     def test_it_is_explained_rather_than_refused(
         self, tmp_path, monkeypatch, capsys

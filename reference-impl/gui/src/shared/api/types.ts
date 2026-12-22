@@ -445,7 +445,10 @@ export interface BriefSkipped {
   index: number;
   kind: string;
   reason: string;
-  detail: string | null;
+  /** For `transfer_failed`: which failure it was, and the transfer's own line
+   *  about it. An older service sends neither. */
+  errorCode?: string | null;
+  detail?: string | null;
 }
 
 /** The author's own words.

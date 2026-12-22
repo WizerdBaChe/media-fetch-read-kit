@@ -22,6 +22,7 @@
 
 import { useState } from "react";
 import { revealPath } from "@/shared/lib/desktop";
+import { presentError } from "@/shared/lib/errors";
 import { GuideButton } from "@/entities/onboarding/ui/FeatureGuide";
 import {
   handoffText,
@@ -69,6 +70,16 @@ export function PostWorkspace({ onClose, closeOfferedAbove }: PostWorkspaceProps
    *  type-checking, and an absent list reads as "this post has no
    *  continuation" rather than as a crash. */
   const continuation = pkg?.untrusted?.continuation ?? [];
+
+  /** Asked for and did not arrive, against never asked for. One sentence
+   *  used to cover both, so a post that lost its only video read like a post
+   *  whose video nobody wanted (P-100). */
+  const failedItems = (pkg?.skipped ?? []).filter(
+    (row) => row.reason === "transfer_failed",
+  );
+  const leftOut = (pkg?.skipped ?? []).filter(
+    (row) => row.reason !== "transfer_failed",
+  );
 
   const reveal = async (path: string) => {
     const refusal = await revealPath(path, "file");
@@ -239,11 +250,33 @@ export function PostWorkspace({ onClose, closeOfferedAbove }: PostWorkspaceProps
               </ul>
             )}
 
-            {pkg.skipped.length > 0 && (
+            {pkg.degraded && pkg.degradedReason !== "image_size_unresolved" && (
+              <p className="mfp-tx__hint" role="alert" data-testid="brief-degraded">
+                這份內容不完整，程式的紀錄是：
+                {pkg.degradedReason ?? "原因沒有紀錄"}
+              </p>
+            )}
+
+            {failedItems.length > 0 && (
+              <p className="mfp-tx__hint" role="alert" data-testid="brief-failed">
+                有 {failedItems.length} 項沒抓下來，這份內容不完整：
+                {failedItems
+                  .map(
+                    (row) =>
+                      `第 ${row.index + 1} 項（${
+                        row.errorCode ? presentError(row.errorCode).label : "原因沒有紀錄"
+                      }）`,
+                  )
+                  .join("、")}
+                。可以再抓一次
+              </p>
+            )}
+
+            {leftOut.length > 0 && (
               <p className="mfp-tx__hint" data-testid="brief-skipped">
-                另有 {pkg.skipped.length} 項沒有下載：
-                {pkg.skipped.map((row) => `第 ${row.index + 1} 項（${row.kind}）`).join("、")}
-                {pkg.skipped.some((row) => row.reason === "video_not_fetched") &&
+                另有 {leftOut.length} 項沒有下載：
+                {leftOut.map((row) => `第 ${row.index + 1} 項（${row.kind}）`).join("、")}
+                {leftOut.some((row) => row.reason === "video_not_fetched") &&
                   "。要影片的話，勾「影片也抓下來」再抓一次"}
               </p>
             )}

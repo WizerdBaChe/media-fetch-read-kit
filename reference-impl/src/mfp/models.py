@@ -71,6 +71,11 @@ class Variant(CamelModel):
     #: credentials). None means "our client's own defaults are enough",
     #: which is the case for every platform measured before Bilibili.
     request_headers: dict[str, str] | None = None
+    #: The same bytes on another mirror, in the order to try them. Used by the
+    #: transfer only after `url` broke on every attempt: a mirror's copy can be
+    #: damaged at one fixed place, and no number of retries against that mirror
+    #: gets past it (P-100, Bilibili). Empty when the source named no other.
+    backup_urls: list[str] = Field(default_factory=list)
     #: The language this rendition SPEAKS, as the source tagged it (`en-US`,
     #: `ar`, `zh-Hant`). Only audio-bearing rows carry one, and only on
     #: platforms that publish more than one -- None everywhere else, which
@@ -220,7 +225,7 @@ class ThreadSegment(CamelModel):
       3-14 s apart and an afterthought landed at 6,932 s -- about 500x the
       nearest real gap, over 8 gaps on 3 pages. The ceiling has already
       moved once: the first two captures gave 3-5 s, and the third page
-      measured (`DemoPostO14`, five parts, 2026-09-11) opens with 14 s. A
+      measured (five parts, 2026-09-11) opens with 14 s. A
       cutoff fitted to 3-5 s would have dropped a real continuation on the
       very next page, which is the argument against having one rather than
       a hole to patch (D-155). The reader gets the number and makes the
@@ -433,6 +438,13 @@ class BriefSkipped(CamelModel):
     #: it was not asked for. A code that states a capability the build has
     #: teaches every reader the wrong thing about what to try next.
     reason: str
+    #: For `transfer_failed` only: the taxonomy code of the failure and its
+    #: one-line detail, as the transfer reported them. `transfer_failed` alone
+    #: was the same word for a broken mirror, a refused link and a missing
+    #: ffmpeg, which need three different next steps (P-100). None when the run
+    #: ended without a row for the item.
+    error_code: str | None = None
+    detail: str | None = None
 
 
 class BriefVideo(CamelModel):

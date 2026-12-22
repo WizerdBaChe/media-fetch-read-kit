@@ -518,6 +518,7 @@ Rationale for the sidecar: it is the answer to "檔名太長" — long text live
 | `budget_exhausted` | 429 | 等待配額 mm:ss | 自動，倒數可見 |
 | `dependency_missing` | 503 | 缺少 ffmpeg / yt-dlp | 開啟 Doctor |
 | `media_transfer_failed` | 502 | 下載失敗 | 重試（自 `bytesDone` 續傳） |
+| `transfer_interrupted` | 502 | 下載中斷，檔案不完整 | **重新分析**（1 budget unit） |
 | `path_too_long` | 400 | 路徑過長 | 改輸出資料夾 |
 | `chrome_default_profile` | 500 | Chrome 設定衝突 | 顯示批次一 §5.2 說明 |
 | `forbidden_host` | 403 | （不會出現在正常 UI） | 表示有東西以非 loopback 的 `Host` 呼叫本服務 |

@@ -151,6 +151,7 @@ ERROR_STATUS: dict[str, int] = {
     # succeed once the disk does.
     "analysis_write_failed": 500,
     "media_transfer_failed": 502,
+    "transfer_interrupted": 502,
     # A strategy-level signal that normally makes the adapter fall through to
     # the next strategy (PSM §5.1). If one ever escapes to a client it is an
     # upstream failure, not our bug -- 502, same as the other upstream rows.

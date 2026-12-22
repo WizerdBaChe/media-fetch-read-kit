@@ -459,7 +459,8 @@ def statuses(names: Sequence[str] | None = None, *,
 
     The order is the order they matter in: without yt-dlp nothing downloads
     at all, without ffmpeg the good YouTube qualities cannot be joined, and
-    Chrome only decides whether Instagram and Threads work.
+    Chrome only decides whether Instagram, Threads and X's posts without a
+    video work.
     """
     return [status(name, chrome=chrome) for name in (names or [*MANAGED, "chrome"])]
 

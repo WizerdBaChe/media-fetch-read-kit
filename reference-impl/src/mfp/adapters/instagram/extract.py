@@ -1075,8 +1075,8 @@ def _attachment_text(node: dict[str, Any]) -> str | None:
     Threads caps the caption and lets the author attach a longer block of
     text, rendered under the caption behind 「閱讀全文」. It is NOT in
     `caption.text`: it lives in `text_post_app_info.snippet_attachment_info`
-    as its own fragment list. Measured 2026-10-01 (`DemoPostN13`, the
-    DemoShrB04 fixture): caption 20 chars ending 「指令:」, attachment 2,424
+    as its own fragment list. Measured 2026-10-01 on a captured post
+    (decision record P-97): caption 20 chars ending 「指令:」, attachment 2,424
     chars -- the prompt the caption announces. Reading the caption alone
     handed back the announcement and silently dropped the thing announced.
     """

@@ -44,6 +44,7 @@ from mfp.errors import (
     MfpError,
     PlatformTransferBlocked,
     RateLimitedError,
+    TransferInterrupted,
 )
 from mfp.models import (
     FetchResultBudget,
@@ -283,6 +284,11 @@ class TestResume:
             "https://scontent-fra5-2.cdninstagram.com/v.mp4?oh=OTHER&oe=6B000000"
         )
 
+    def test_asset_key_separates_two_sizes_of_one_x_picture(self) -> None:
+        """`/media/<id>` is every size of the picture; `name` says which."""
+        picture = "https://pbs.twimg.com/media/AbC?format=jpg"
+        assert asset_key(f"{picture}&name=orig") != asset_key(f"{picture}&name=small")
+
     def test_asset_key_separates_two_renditions_that_share_a_path(self) -> None:
         """ADR-B2. All thirteen Instagram renditions of one photo live on ONE
         CDN path and differ only by `stp` -- so a key made of the path alone
@@ -399,6 +405,218 @@ class TestRetries:
         with cdn.client() as client:
             with pytest.raises(RateLimitedError):
                 transfer_stream(f"{CDN}/v.mp4?{SIG}", tmp_path / "out.mp4", client=client)
+
+
+# --- a mirror whose copy has a hole in it (P-100) ----------------------------
+
+
+class _Severed(httpx.SyncByteStream):
+    """A body that stops arriving part-way, the way the Akamai mirror did."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+
+    def __iter__(self):
+        yield self.body
+        raise httpx.RemoteProtocolError("peer closed connection")
+
+
+class FakeMirrors:
+    """One asset on two hosts. `bad.test` closes at `HOLE`, every time.
+
+    Measured 2026-12-22 on a 22 MB Bilibili audio track: the server closes at
+    the same absolute byte whatever the range asked for, and serves the bytes
+    after the hole normally. `good.test` holds the whole file.
+    """
+
+    BODY = bytes(range(256)) * 40
+    HOLE = 3000
+
+    def __init__(self) -> None:
+        self.requests: list[tuple[str, int]] = []
+        self.status: dict[str, int] = {}
+        self.body_on: dict[str, bytes] = {}
+        #: Hosts that take the `Range` and answer from byte zero all the same.
+        self.from_zero: set[str] = set()
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        host = request.url.host
+        start = int(
+            request.headers.get("range", "bytes=0-").removeprefix("bytes=").split("-")[0]
+        )
+        self.requests.append((host, start))
+        if host in self.status:
+            return httpx.Response(self.status[host], text="denied")
+        body = self.body_on.get(host, self.BODY)
+        if host in self.from_zero:
+            start = 0
+        headers = {"content-range": f"bytes {start}-{len(body) - 1}/{len(body)}"}
+        if host == "bad.test" and start <= self.HOLE:
+            return httpx.Response(
+                206, headers=headers, stream=_Severed(body[start : self.HOLE])
+            )
+        return httpx.Response(206, headers=headers, content=body[start:])
+
+    def client(self) -> httpx.Client:
+        return httpx.Client(transport=httpx.MockTransport(self.handler))
+
+
+BAD = "https://bad.test/upgcxcode/1-30280.m4s?sig=one"
+GOOD = "https://good.test/upgcxcode/1-30280.m4s?sig=one"
+
+
+class TestAMirrorWithAHole:
+    def test_the_hole_alone_is_never_passed(self, tmp_path) -> None:
+        """The control: without a second mirror this is the fault as reported,
+        and what is left behind stops at the same byte on every attempt."""
+        mirrors = FakeMirrors()
+        destination = tmp_path / "a.m4a"
+        with mirrors.client() as client:
+            with pytest.raises(TransferInterrupted) as caught:
+                transfer_stream(BAD, destination, client=client, chunk_size=1000)
+
+        assert not destination.exists()
+        assert part_of(destination).stat().st_size == 3000
+        assert [host for host, _ in mirrors.requests] == ["bad.test"] * 3
+        assert caught.value.error_code == "transfer_interrupted"
+        # Where it stopped, out of how much, and what broke.
+        assert "byte 3000 of 10240" in str(caught.value)
+        assert "RemoteProtocolError" in str(caught.value)
+
+    def test_the_next_mirror_continues_what_landed(self, tmp_path) -> None:
+        mirrors = FakeMirrors()
+        destination = tmp_path / "a.m4a"
+        with mirrors.client() as client:
+            transfer_stream(
+                BAD, destination, client=client, chunk_size=1000, backup_urls=[GOOD]
+            )
+
+        assert destination.read_bytes() == FakeMirrors.BODY
+        # Continued, not started over: the second mirror was asked for the rest.
+        assert mirrors.requests[-1] == ("good.test", 3000)
+
+    def test_a_mirror_that_works_never_reaches_the_backup(self, tmp_path) -> None:
+        mirrors = FakeMirrors()
+        with mirrors.client() as client:
+            transfer_stream(GOOD, tmp_path / "a.m4a", client=client, backup_urls=[BAD])
+        assert [host for host, _ in mirrors.requests] == ["good.test"]
+
+    def test_a_refusal_from_the_first_mirror_is_still_a_verdict(self, tmp_path) -> None:
+        """A 4xx says something about the link, and the backup carries the same
+        one; only a connection that broke moves on."""
+        mirrors = FakeMirrors()
+        mirrors.status["bad.test"] = 404
+        with mirrors.client() as client:
+            with pytest.raises(MediaTransferFailedError, match="HTTP 404"):
+                transfer_stream(BAD, tmp_path / "a.m4a", client=client, backup_urls=[GOOD])
+        assert len(mirrors.requests) == 1
+
+    def test_a_refusing_backup_does_not_hide_the_break(self, tmp_path) -> None:
+        mirrors = FakeMirrors()
+        mirrors.status["good.test"] = 403
+        with mirrors.client() as client:
+            with pytest.raises(TransferInterrupted) as caught:
+                transfer_stream(
+                    BAD, tmp_path / "a.m4a", client=client, chunk_size=1000,
+                    backup_urls=[GOOD],
+                )
+        assert "bad.test broke 3 times" in str(caught.value)
+        assert "HTTP 403" in str(caught.value)
+        assert "sig=one" not in str(caught.value)
+
+    def test_a_copy_of_another_size_is_never_spliced_on(self, tmp_path) -> None:
+        mirrors = FakeMirrors()
+        mirrors.body_on["good.test"] = b"x" * 9000
+        destination = tmp_path / "a.m4a"
+        with mirrors.client() as client:
+            with pytest.raises(TransferInterrupted, match="states 9000 bytes"):
+                transfer_stream(
+                    BAD, destination, client=client, chunk_size=1000, backup_urls=[GOOD]
+                )
+        assert not destination.exists()
+
+    def test_a_mirror_under_another_path_has_to_be_the_same_size(self, tmp_path) -> None:
+        """Its `.part` starts over, so nothing on disk remembers the size."""
+        elsewhere = "https://good.test/v1/resource/1-30280.m4s?sig=one"
+        mirrors = FakeMirrors()
+        destination = tmp_path / "a.m4a"
+        with mirrors.client() as client:
+            transfer_stream(
+                BAD, destination, client=client, chunk_size=1000, backup_urls=[elsewhere]
+            )
+            assert destination.read_bytes() == FakeMirrors.BODY
+            mirrors.body_on["good.test"] = b"x" * 9000
+            with pytest.raises(TransferInterrupted, match="states 9000 bytes"):
+                transfer_stream(
+                    BAD, tmp_path / "b.m4a", client=client, chunk_size=1000,
+                    backup_urls=[elsewhere],
+                )
+        assert not (tmp_path / "b.m4a").exists()
+
+    def test_a_mirror_answering_from_zero_never_finishes_a_partial_file(self, tmp_path) -> None:
+        """Before the fix the 3000 bytes on disk were renamed as the whole
+        file and reported `ok`: no total had been read when the loop stopped."""
+        mirrors = FakeMirrors()
+        mirrors.from_zero.add("good.test")
+        destination = tmp_path / "a.m4a"
+        with mirrors.client() as client:
+            with pytest.raises(TransferInterrupted, match="from byte 0 when asked for byte 3000"):
+                transfer_stream(
+                    BAD, destination, client=client, chunk_size=1000, backup_urls=[GOOD]
+                )
+        assert not destination.exists()
+
+    def test_a_stop_is_heard_while_no_source_connects(self, tmp_path) -> None:
+        asked: list[str] = []
+
+        def refuse(request: httpx.Request) -> httpx.Response:
+            asked.append(request.url.host)
+            raise httpx.ConnectError("refused")
+
+        with httpx.Client(transport=httpx.MockTransport(refuse)) as client:
+            with pytest.raises(TransferCancelled):
+                transfer_stream(
+                    BAD, tmp_path / "a.m4a", client=client, backup_urls=[GOOD],
+                    cancel=lambda: len(asked) >= 1,
+                )
+        assert asked == ["bad.test"]
+
+    @pytest.mark.parametrize("holed", ["video", "audio"])
+    def test_each_half_of_a_muxed_item_has_its_own_backups(self, tmp_path, holed) -> None:
+        """The reported fault was the AUDIO of a muxed video."""
+        mirrors = FakeMirrors()
+        broken = {"url": BAD, "backup_urls": [GOOD], "expires_at": None}
+        whole = {"url": GOOD, "expires_at": None}
+        item = _video_item(needs_mux=True)
+        item = item.model_copy(
+            update={
+                "chosen": item.chosen.model_copy(update=broken if holed == "video" else whole),
+                "audio": item.audio.model_copy(update=broken if holed == "audio" else whole),
+            }
+        )
+        with mirrors.client() as client:
+            row = download_item(
+                item, _plan(tmp_path, ffmpeg="ffmpeg"), client=client,
+                post_url="https://ig/p/X/", now=NOW,
+                mux=lambda v, a, d, *, ffmpeg: d.write_bytes(v.read_bytes() + a.read_bytes()),
+            )
+        assert row.status == "ok", row.error_detail
+        assert Path(row.path).read_bytes() == FakeMirrors.BODY * 2
+
+    def test_an_item_hands_its_backups_to_the_transfer(self, tmp_path) -> None:
+        """The wiring, not the engine: a field no transfer reads is not a fix."""
+        mirrors = FakeMirrors()
+        item = _video_item()
+        item = item.model_copy(
+            update={"chosen": item.chosen.model_copy(
+                update={"url": BAD, "backup_urls": [GOOD], "expires_at": None})}
+        )
+        with mirrors.client() as client:
+            row = download_item(
+                item, _plan(tmp_path), client=client, post_url="https://ig/p/X/", now=NOW
+            )
+        assert row.status == "ok", row.error_detail
+        assert Path(row.path).read_bytes() == FakeMirrors.BODY
 
 
 # --- expiry ------------------------------------------------------------------
@@ -1127,7 +1345,7 @@ class TestEdges:
     ) -> None:
         cdn.flaky["/v.mp4"] = 99
         with cdn.client() as client:
-            with pytest.raises(MediaTransferFailedError, match="after 3 attempts"):
+            with pytest.raises(TransferInterrupted, match="broke 3 times"):
                 transfer_stream(f"{CDN}/v.mp4", tmp_path / "out.mp4", client=client)
         assert len(cdn.requests) == 3
 

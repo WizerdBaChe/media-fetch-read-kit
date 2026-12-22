@@ -62,7 +62,7 @@ export const ERROR_PRESENTATION: Record<string, ErrorPresentation> = {
     // they were not on. P-74's shape in the copy rather than in the switch.
     label: "這則貼文沒有可下載的媒體",
     recovery: "remove",
-    hint: "貼文本身沒問題，只是沒有圖片或影片可以下載；Threads、Instagram 的純文字貼文，以及 X 的純圖片或純文字貼文都會是這樣",
+    hint: "貼文本身沒問題，只是沒有圖片或影片可以下載；Threads、Instagram、X 的純文字貼文都會是這樣",
   },
   post_unavailable: {
     // Split from upstream_structure_change (P-94, 2026-09-23): Instagram
@@ -104,6 +104,16 @@ export const ERROR_PRESENTATION: Record<string, ErrorPresentation> = {
     label: "下載失敗",
     recovery: "retry",
     hint: "重試會從已下載的位元組續傳，不會從頭再來",
+  },
+  transfer_interrupted: {
+    // Split from media_transfer_failed (P-100): the connection broke at every
+    // mirror the platform named. A copy with a hole in it breaks at the same
+    // byte forever, so continuing the same link does not help; analysing the
+    // post again asks for new links, often on another mirror.
+    label: "下載中斷，檔案不完整",
+    recovery: "reprobe",
+    cost: "重新分析會消耗 1 個配額單位",
+    hint: "平台給的下載點傳到一半就斷線，接著試可能停在同一個地方；重新分析會拿到新的下載點",
   },
   platform_transfer_blocked: {
     // Hint corrected 2026-08-19. It used to end "yt-dlp 自己也被同樣擋住",

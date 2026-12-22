@@ -7,6 +7,8 @@ WBI vector is the public worked example of Bilibili's signing scheme.
 
 from __future__ import annotations
 
+import copy
+
 import pytest
 
 from mfp.adapters import bilibili_api
@@ -219,6 +221,46 @@ def test_adapter_falls_back_on_initial_state_and_pairs_dash_audio() -> None:
     assert [s.kind for s in item.sidecars] == ["danmaku"]
     assert manifest.source.id == "BV1DemoV4ex1"
     assert manifest.source.author == "demo_uploader"
+
+
+# --- the second mirror (P-100) ----------------------------------------------
+
+AKAMAI = "https://upos-hz-mirrorakam.akamaized.net/upgcxcode/96/06/100000001-1-30280.m4s"
+COSOV = "https://upos-sz-mirrorcosov.bilivideo.com/upgcxcode/96/06/100000001-1-30280.m4s"
+
+
+@pytest.mark.parametrize("key", ["backupUrl", "backup_url"])
+def test_the_mirror_playurl_names_reaches_the_variant(key: str) -> None:
+    playurl = copy.deepcopy(PLAYURL)
+    for kind in ("audio", "video"):
+        for row in playurl["data"]["dash"][kind]:
+            row[key] = [f"{AKAMAI}?hdnts=2"]
+    adapter = YtDlpAdapter(
+        probe_fn=_failing_ytdlp(INITIAL_STATE_STDERR),
+        bilibili_payload_fn=lambda url: fetch_payload(url, get_json=_fake_api(playurl=playurl)),
+    )
+    item = adapter.probe(URL, _ctx()).items[0]
+    assert item.audio.backup_urls == [f"{AKAMAI}?hdnts=2"]
+    assert all(v.backup_urls == [f"{AKAMAI}?hdnts=2"] for v in item.variants)
+
+
+@pytest.mark.parametrize(
+    ("url", "stated", "expected"),
+    [
+        # yt-dlp drops `backupUrl`, so the other mirror is derived; the query
+        # is the signature and travels whole.
+        (f"{AKAMAI}?a=1&hdnts=2", None, [f"{COSOV}?a=1&hdnts=2"]),
+        # The reverse was refused with 403: Akamai wants a token of its own.
+        (f"{COSOV}?a=1", None, []),
+        ("https://rr1---sn.googlevideo.com/videoplayback?a=1", None, []),
+        # What the platform states wins, and nothing but https is accepted.
+        (f"{AKAMAI}?a=1", [f"{COSOV}?a=9"], [f"{COSOV}?a=9"]),
+        (f"{COSOV}?a=1", ["http://plain.test/x", 7, None], []),
+        (f"{AKAMAI}?a=1", [], [f"{COSOV}?a=1"]),
+    ],
+)
+def test_backup_mirrors(url: str, stated, expected: list[str]) -> None:
+    assert bilibili_api.backup_urls(url, stated) == expected
 
 
 def test_other_bilibili_failures_never_reach_the_fallback() -> None:

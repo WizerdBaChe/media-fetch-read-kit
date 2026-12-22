@@ -38,6 +38,9 @@ def test_variant_camel_case_round_trip() -> None:
         # (Bilibili's mirrors want a Referer). Null, not `{}`, so a manifest
         # for a platform that needs none serializes as it always did.
         "requestHeaders": None,
+        # P-100. The same bytes on other mirrors; empty when the source named
+        # none, which is every platform but Bilibili.
+        "backupUrls": [],
         # P-49. Null on every platform that publishes one audio track,
         # which is all of them but YouTube's dubbed uploads -- and null
         # means "the source said nothing", never "not a dub".

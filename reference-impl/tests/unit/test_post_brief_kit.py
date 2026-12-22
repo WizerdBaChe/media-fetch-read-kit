@@ -106,7 +106,7 @@ class TestOrder:
 
         assert {call[0] for call in seen} <= LIVE_VERBS
         assert "--with-video" in seen[1]
-        assert kit["schemaVersion"] == 3
+        assert kit["schemaVersion"] == 4
         [video] = kit["read"]["videos"]
         assert video["examined"] is False and video["heard"] is False
         assert video["transcript"] is None and "PB_ASR_EXE" in video["transcriptNote"]
@@ -205,6 +205,45 @@ class TestExitContract:
         with pytest.raises(SystemExit) as e:
             pb.build_kit(kit_args())
         assert e.value.code == 1
+
+
+class TestAMissingItemIsNotASuccess:
+    """A kit without its only video used to exit 0 with an empty stderr (P-100)."""
+
+    LOST = {**PACKAGE, "skipped": [
+        {"index": 0, "kind": "video", "reason": "transfer_failed",
+         "errorCode": "transfer_interrupted", "detail": "broke at byte 3145728"}]}
+
+    def kit(self, monkeypatch, capsys, code, package, err=""):
+        fake_mfp(monkeypatch, {"analyzed": (0, "[]", ""),
+                               "brief": (code, json.dumps(package), err)}, [])
+        exit_code = pb.main(["kit", "https://example.test/p/X/", "--quiet"])
+        captured = capsys.readouterr()
+        return exit_code, json.loads(captured.out), captured.err
+
+    def test_mfp_saying_so_reaches_the_exit_code(self, monkeypatch, capsys) -> None:
+        code, kit, err = self.kit(
+            monkeypatch, capsys, 4, self.LOST, "item 0 did not arrive: [rate_limited]")
+        assert (code, kit["exitCode"]) == (4, 4)
+        assert "rate_limited" in err
+        # The object is still whole, so nothing that did land is lost.
+        assert kit["skipped"] == self.LOST["skipped"]
+
+    def test_an_older_mfp_that_says_0_is_not_believed(self, monkeypatch, capsys) -> None:
+        code, _kit, err = self.kit(monkeypatch, capsys, 0, self.LOST)
+        assert code == 1
+        assert "[transfer_interrupted] broke at byte 3145728" in err
+
+    def test_a_colliding_code_is_clamped_here_too(self, monkeypatch, capsys) -> None:
+        code, _kit, err = self.kit(monkeypatch, capsys, 3, self.LOST)
+        assert code == 1
+        assert "exited 3" in err
+
+    def test_a_video_nobody_asked_for_stays_a_success(self, monkeypatch, capsys) -> None:
+        left_out = {**PACKAGE, "skipped": [
+            {"index": 0, "kind": "video", "reason": "video_not_fetched"}]}
+        code, kit, _err = self.kit(monkeypatch, capsys, 0, left_out)
+        assert (code, kit["exitCode"]) == (0, 0)
 
 
 class TestNothingIsDropped:

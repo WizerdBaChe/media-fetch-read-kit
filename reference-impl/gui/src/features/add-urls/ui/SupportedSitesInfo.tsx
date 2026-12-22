@@ -46,7 +46,7 @@ const SUPPORTED: SiteEntry[] = [
     badge: "X",
     name: "X（Twitter）",
     shapes: "/帳號/status/…、/i/status/…（也接受 twitter.com）",
-    via: "yt-dlp；只抓影片，純圖片或純文字的貼文抓不到",
+    via: "影片走 yt-dlp，沒有影片時從頁面抓圖片；影片和圖片混在一篇時只抓得到影片，純文字的貼文沒有東西可以下載",
   },
   {
     badge: "BL",

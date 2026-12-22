@@ -112,8 +112,7 @@ def build_adapter(
         from mfp.adapters.instagram.cdp import connect, http_get
         from mfp.adapters.x_adapter import XAdapter
 
-        # yt-dlp first, the browser only for a post it found no video in and
-        # only for a caller that asked for the words (`read_post_text`).
+        # yt-dlp first, the browser only for a post it found no video in.
         return XAdapter(
             state_dir=state_dir,
             connector=connect,

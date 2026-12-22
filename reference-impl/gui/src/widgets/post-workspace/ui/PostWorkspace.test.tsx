@@ -137,6 +137,55 @@ describe("once a post is on screen", () => {
     );
   });
 
+  it("says an item that was asked for did not arrive, and which failure it was", () => {
+    /** Not the sentence for an item nobody asked for: this package is
+     *  incomplete, and the class is what tells a reader what to do next. */
+    useExplainPost.setState({
+      package: {
+        ...PACKAGE,
+        skipped: [
+          { index: 2, kind: "video", reason: "transfer_failed",
+            errorCode: "transfer_interrupted", detail: "broke 3 times" },
+        ],
+      } as never,
+    });
+    render(<PostWorkspace onClose={() => {}} />);
+    expect(screen.getByTestId("brief-failed")).toHaveTextContent(
+      /第 3 項（下載中斷，檔案不完整）/,
+    );
+    expect(screen.queryByTestId("brief-skipped")).toBeNull();
+  });
+
+  it("says when the read left something out, and not for an unknown size", () => {
+    /** An X post whose page showed more than was read. A size nobody could
+     *  resolve is metadata; the picture is there, so it is not this sentence. */
+    const degraded = (degradedReason: string) =>
+      useExplainPost.setState({
+        package: { ...PACKAGE, degraded: true, degradedReason } as never,
+      });
+    degraded("the page also shows 1 video node(s)");
+    const { unmount } = render(<PostWorkspace onClose={() => {}} />);
+    expect(screen.getByTestId("brief-degraded")).toHaveTextContent(
+      /不完整.*1 video node/,
+    );
+    unmount();
+    degraded("image_size_unresolved");
+    render(<PostWorkspace onClose={() => {}} />);
+    expect(screen.queryByTestId("brief-degraded")).toBeNull();
+  });
+
+  it("does not invent a cause when the service sent none", () => {
+    /** An older service sends the row without `errorCode`. */
+    useExplainPost.setState({
+      package: {
+        ...PACKAGE,
+        skipped: [{ index: 0, kind: "other", reason: "transfer_failed" }],
+      } as never,
+    });
+    render(<PostWorkspace onClose={() => {}} />);
+    expect(screen.getByTestId("brief-failed")).toHaveTextContent(/原因沒有紀錄/);
+  });
+
   it("names the file the post's own words went into", () => {
     render(<PostWorkspace onClose={() => {}} />);
     expect(screen.getByTestId("brief-text-path")).toHaveTextContent("_post.txt");

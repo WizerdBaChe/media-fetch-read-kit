@@ -37,9 +37,8 @@ vi.mock("@/shared/api/client", async (importOriginal) => {
   };
 });
 
-const { describeProgress, describeSource, missingTools, useTools } = await import(
-  "./store"
-);
+const { TOOL_COPY, describeProgress, describeSource, missingTools, useTools } =
+  await import("./store");
 
 function row(patch: Partial<ToolStatus> = {}): ToolStatus {
   return {
@@ -201,6 +200,16 @@ describe("describeSource", () => {
 
   it("says 尚未安裝 for a program that is not there", () => {
     expect(describeSource(row())).toBe("尚未安裝");
+  });
+});
+
+describe("TOOL_COPY", () => {
+  it("says X's picture and text posts need Chrome", () => {
+    // They are read from the page. Both sentences said X never needs it, for
+    // two releases after the text posts did.
+    for (const line of [TOOL_COPY.chrome?.purpose, TOOL_COPY.chrome?.missing]) {
+      expect(line).toContain("X 的圖片和純文字貼文");
+    }
   });
 });
 

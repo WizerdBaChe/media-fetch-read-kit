@@ -47,7 +47,7 @@ import os
 import subprocess
 import time
 from collections import deque
-from collections.abc import Callable, Collection, Iterable
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -64,6 +64,7 @@ from mfp.errors import (
     PlatformTransferBlocked,
     ProxyEnvInvalid,
     RateLimitedError,
+    TransferInterrupted,
 )
 from mfp.models import (
     FetchResult,
@@ -228,10 +229,16 @@ def asset_key(url: str) -> str:
     A `.part` written before this change carries a path-only key and will now
     be discarded rather than continued. That costs a re-transfer once, which
     is the direction this module always takes when provenance is in doubt.
+
+    X's pictures have the same shape under other names: every size of one
+    picture is `/media/<id>` and differs by `format` and `name`.
     """
     split = urlsplit(url)
-    transform = parse_qs(split.query).get("stp", [""])[0]
-    return f"{split.path}?stp={transform}" if transform else split.path
+    query = parse_qs(split.query)
+    transform = "&".join(
+        f"{key}={query[key][0]}" for key in ("stp", "format", "name") if key in query
+    )
+    return f"{split.path}?{transform}" if transform else split.path
 
 
 def _sidecar_path(part_path: Path) -> Path:
@@ -675,6 +682,7 @@ def transfer_stream(
     expected_total: int | None = None,
     chunk_size: int = CHUNK_BYTES,
     headers: dict[str, str] | None = None,
+    backup_urls: Sequence[str] = (),
 ) -> int:
     """Transfer one URL to `destination`, resuming and renaming atomically.
 
@@ -686,44 +694,105 @@ def transfer_stream(
     without them -- Bilibili's `bilivideo.com` mirrors want a `Referer` --
     and the refusal is a plain 403 that looks exactly like an expired
     signature, so omitting them fails in the most misleading way available.
+
+    `backup_urls` are the same asset on other mirrors (`Variant.backup_urls`),
+    tried in order once `url` has broken on every attempt. What already landed
+    is kept: `asset_key` ignores the host, so the next mirror continues the
+    `.part` -- and is refused if it states a different total, because then it
+    is not the same file.
     """
     destination.parent.mkdir(parents=True, exist_ok=True)
     part_path = destination.with_name(destination.name + _PART_SUFFIX)
 
+    sources = [url, *(other for other in backup_urls if other != url)]
+    stops: list[str] = []
     last_error: Exception | None = None
-    for attempt in range(1, MAX_ATTEMPTS + 1):
-        offset = resume_offset(part_path, url=url, expected_total=expected_total)
-        if pump is not None:
-            pump.set_stream_bytes(stream, offset)
-        try:
-            return _transfer_once(
-                url,
-                destination,
-                part_path,
-                offset=offset,
-                client=client,
-                pump=pump,
-                stream=stream,
-                cancel=cancel,
-                chunk_size=chunk_size,
-                headers=headers,
+    #: What the sources so far said the file weighs. Held here because a
+    #: mirror under another path gets a fresh `.part`, whose sidecar forgot.
+    stated: int | None = None
+    for position, source in enumerate(sources):
+        if position:
+            # Never silent: a file that needed a second mirror says so.
+            logs.record(
+                "transfer.next_mirror",
+                url=logs.safe_url(source),
+                after=stops[-1],
             )
-        except TransferCancelled:
-            raise
-        except (httpx.TransportError, httpx.RemoteProtocolError) as error:
-            # Transient by nature, and resume makes the retry nearly free:
-            # the next attempt picks up from whatever landed.
-            last_error = error
-            if attempt == MAX_ATTEMPTS:
+        for attempt in range(MAX_ATTEMPTS):
+            if (position or attempt) and cancel is not None and cancel():
+                # Asked per chunk as well, but a source that never connects
+                # sends none, and there can be several of them to sit through.
+                raise TransferCancelled(source)
+            offset = resume_offset(part_path, url=source, expected_total=expected_total)
+            if pump is not None:
+                pump.set_stream_bytes(stream, offset)
+            try:
+                return _transfer_once(
+                    source,
+                    destination,
+                    part_path,
+                    offset=offset,
+                    client=client,
+                    pump=pump,
+                    stream=stream,
+                    cancel=cancel,
+                    chunk_size=chunk_size,
+                    headers=headers,
+                    part_total=(
+                        _recorded_total(part_path) if offset else stated if position else None
+                    ),
+                )
+            except TransferCancelled:
+                raise
+            except (httpx.TransportError, httpx.RemoteProtocolError) as error:
+                # Transient by nature, and resume makes the retry nearly free:
+                # the next attempt picks up from whatever landed.
+                last_error = error
+                stated = _recorded_total(part_path) or stated
+            except MediaTransferFailedError as error:
+                # A 4xx is a verdict about the URL, not a hiccup. Retrying a
+                # mangled or expired signature just spends requests.
+                if position == 0:
+                    raise
+                # A backup's verdict is about the backup. The caller still has
+                # to hear that the first mirror's connection is what broke.
+                stops.append(f"{_host_of(source)}: {error}")
+                last_error = error
                 break
-        except MediaTransferFailedError as error:
-            # A 4xx is a verdict about the URL, not a hiccup. Retrying a
-            # mangled or expired signature just spends requests.
-            raise error
+        else:
+            stops.append(
+                f"{_host_of(source)} broke {MAX_ATTEMPTS} times, last at "
+                f"{_landed(part_path)} ({type(last_error).__name__}: {last_error})"
+            )
 
-    raise MediaTransferFailedError(
-        f"{url} failed after {MAX_ATTEMPTS} attempts: {last_error}"
+    raise TransferInterrupted(
+        f"{logs.safe_url(url)}: the connection broke before the file was complete; "
+        + "; then ".join(stops)
     ) from last_error
+
+
+def _host_of(url: str) -> str:
+    return urlsplit(url).hostname or "?"
+
+
+def _recorded_total(part_path: Path) -> int | None:
+    """The total size the `.part`'s own sidecar states, if it states one."""
+    try:
+        raw = json.loads(_sidecar_path(part_path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    total = raw.get("expectedTotal") if isinstance(raw, dict) else None
+    return total if isinstance(total, int) else None
+
+
+def _landed(part_path: Path) -> str:
+    """`byte X of Y`, for the message that says where a mirror stopped.
+
+    X is what was written to disk, whole chunks only, so the real break is up
+    to `CHUNK_BYTES` further on; the exception text beside it has the rest.
+    """
+    size = part_path.stat().st_size if part_path.exists() else 0
+    return f"byte {size} of {_recorded_total(part_path) or 'unknown'}"
 
 
 def _transfer_once(
@@ -739,6 +808,7 @@ def _transfer_once(
     chunk_size: int,
     headers: dict[str, str] | None = None,
     http_chunk_size: int = HTTP_CHUNK_BYTES,
+    part_total: int | None = None,
 ) -> int:
     # One BOUNDED ranged request per pass, rather than one open-ended GET for
     # the whole asset. See HTTP_CHUNK_BYTES for why: an unbounded GET is
@@ -770,15 +840,29 @@ def _transfer_once(
                 written = 0
                 if pump is not None:
                     pump.set_stream_bytes(stream, 0)
-            if ranged and _content_range_start(response) not in (None, written):
-                # It answered from somewhere other than where we asked. Stop
-                # before writing: appending this would duplicate a prefix.
-                # Whatever has landed is then judged by the size check below,
-                # which is the same verdict a short stream has always got.
-                break
+            started_at = _content_range_start(response) if ranged else None
+            if started_at not in (None, written):
+                # It answered from somewhere other than where we asked, and
+                # appending that would duplicate a prefix. Raised here rather
+                # than left to the size check below: on the first response of
+                # a resume no total has been read yet, so that check had
+                # nothing to compare and the partial file was renamed as whole.
+                _discard_part(part_path)
+                raise MediaTransferFailedError(
+                    f"{logs.safe_url(url)} answered from byte {started_at} when asked "
+                    f"for byte {written}; the transfer ended early"
+                )
 
             if total is None:
                 total = _total_from_response(response, written)
+                if ranged and None not in (part_total, total) and total != part_total:
+                    # The bytes on disk belong to a file of another size, so
+                    # continuing it would splice two files together.
+                    _discard_part(part_path)
+                    raise MediaTransferFailedError(
+                        f"{logs.safe_url(url)} states {total} bytes for a file "
+                        f"another copy of which is {part_total} bytes"
+                    )
                 if pump is not None and pump.bytes_total is None and total is not None:
                     pump.bytes_total = total
                 _write_sidecar(part_path, url=url, expected_total=total)
@@ -804,12 +888,17 @@ def _transfer_once(
             # short-stream case below it is what lets the size check speak.
             break
 
+    if total is None and ranged:
+        # No header of this pass stated a size; the one the `.part` was
+        # started with still holds.
+        total = part_total
     if total is not None and written != total:
         # A stream that ends early is the silent-lie case: renaming it would
         # put a truncated file in the user's folder with a normal name.
         _discard_part(part_path)
         raise MediaTransferFailedError(
-            f"{url} delivered {written} of {total} bytes; the transfer ended early"
+            f"{logs.safe_url(url)} delivered {written} of {total} bytes; "
+            "the transfer ended early"
         )
 
     os.replace(part_path, destination)
@@ -1032,6 +1121,7 @@ def download_item(
                 stream="media",
                 cancel=cancel,
                 headers=chosen.request_headers,
+                backup_urls=chosen.backup_urls,
             )
         else:
             size = _download_muxed(
@@ -1119,6 +1209,7 @@ def _fetch_stream(
     pump: _ProgressPump,
     cancel: Callable[[], bool] | None,
     headers: dict[str, str] | None = None,
+    backup_urls: Sequence[str] = (),
 ) -> None:
     """Transfer one half of a muxed item, reusing an intact earlier copy.
 
@@ -1143,6 +1234,7 @@ def _fetch_stream(
         cancel=cancel,
         expected_total=total,
         headers=headers,
+        backup_urls=backup_urls,
     )
 
 
@@ -1195,6 +1287,7 @@ def _download_muxed(
         pump,
         cancel,
         headers=chosen.request_headers,
+        backup_urls=chosen.backup_urls,
     )
     _fetch_stream(
         audio.url,
@@ -1205,6 +1298,7 @@ def _download_muxed(
         pump,
         cancel,
         headers=audio.request_headers,
+        backup_urls=audio.backup_urls,
     )
 
     pump.muxing()

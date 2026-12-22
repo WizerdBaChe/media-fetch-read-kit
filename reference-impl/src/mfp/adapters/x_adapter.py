@@ -1,25 +1,32 @@
-"""X: yt-dlp for the video, the browser for the words.
+"""X: yt-dlp for the video, the browser for the pictures and the words.
 
 yt-dlp's X extractor produces a manifest only when the post carries video. For
-a text post it exits 1 with "No video could be found in this tweet", which
-`classify_failure` correctly maps to `no_media` -- so the answer for `fetch`
-was always right and the answer for `brief` was always empty: the words ARE a
-text post, and nothing read them (docs/proposal-x-page-read-2026-10-01.md).
+any other post it exits 1 with "No video could be found in this tweet", which
+`classify_failure` maps to `no_media`. That is a statement about video and was
+taken as one about the post: a post of twenty pictures was answered with
+"nothing to download" (P-101), and before 2026-10-02 a text post had no words
+either (docs/proposal-x-page-read-2026-10-01.md).
 
 This adapter adds the rung Instagram and Threads already have, and only that:
 
     yt-dlp --video found-----------------> unchanged
        |
-       `-- no_media, and the caller wants the words (ctx.read_post_text)
+       `-- no_media, or a failure on a page the post links to
              `-- real Chrome, logged out, one page read
                    |-- HTTP 403 / 429 ----> RateLimitedError
                    |-- a login form ------> LoginWallError
                    |-- focal post absent -> UpstreamStructureChange
-                   `-- focal post read ---> NoMediaInPost carrying the text
+                   |-- pictures ----------> a Manifest, like any other post
+                   `-- words only --------> NoMediaInPost carrying the text
 
-The last line is deliberate. The post WAS read, and `fetch`/`probe` are still
-told the true thing -- nothing to download, exit 3 -- while `brief` takes the
-manifest that rides on the error (the Threads mechanism, 2026-09-22).
+Every caller opens the page, `fetch` and `probe` included: whether there is
+anything to download is only known after reading it. The last line is
+deliberate. The post WAS read, and `fetch`/`probe` are still told the true
+thing -- nothing to download, exit 3 -- while `brief` takes the manifest that
+rides on the error (the Threads mechanism, 2026-09-22).
+
+A post that mixes video and pictures stops at the first line: yt-dlp returns
+the video and says nothing about the pictures, so they are not read.
 """
 
 from __future__ import annotations
@@ -41,18 +48,27 @@ from mfp.adapters.x_extract import (
     XArticle,
     author_chain,
     locate_focal,
+    picture_variants,
     read_articles,
     reply_counts,
     status_time,
 )
 from mfp.errors import (
     LoginWallError,
+    MfpError,
     NoMediaInPost,
     RateLimitedError,
     UpstreamStructureChange,
 )
 from mfp.inputs import identify
-from mfp.models import FetchResult, Manifest, ManifestSource, ThreadSegment
+from mfp.models import (
+    FetchResult,
+    Manifest,
+    ManifestSource,
+    MediaItem,
+    StrategyAttempt,
+    ThreadSegment,
+)
 from mfp.policy import Policy
 
 PLATFORM = "x"
@@ -139,19 +155,31 @@ class XAdapter(PlatformAdapter):
         try:
             return self._ytdlp.probe(url, ctx)
         except NoMediaInPost as no_video:
-            if not ctx.read_post_text:
-                # `fetch` and `probe`: nothing to download is the whole answer,
-                # and a page read would cost a browser for no change in it.
-                raise
-            return self._read_text_post(url, ctx, no_video)
+            return self._read_post(url, ctx, no_video)
+        except MfpError as failure:
+            cause = failure.__cause__
+            post_id = _post_id_of(url)
+            if (
+                post_id is not None
+                and isinstance(cause, ytdlp.YtDlpUnavailable)
+                and ytdlp.failed_outside_the_x_post(cause.stderr, post_id)
+                # X refusing the linked post is X refusing: opening a page
+                # would go straight back to it.
+                and not (
+                    isinstance(failure, RateLimitedError)
+                    and "ERROR: [twitter" in cause.stderr
+                )
+            ):
+                return self._read_post(url, ctx, failure)
+            raise
 
     def fetch(self, manifest: Manifest, policy: Policy, ctx: FetchContext) -> FetchResult:
         return self._ytdlp.fetch(manifest, policy, ctx)
 
     # -- the browser rung -------------------------------------------------------
 
-    def _read_text_post(
-        self, url: str, ctx: FetchContext, no_video: NoMediaInPost
+    def _read_post(
+        self, url: str, ctx: FetchContext, no_video: MfpError
     ) -> Manifest:
         post_id = _post_id_of(url)
         if post_id is None:  # `matches` makes this unreachable; say so if not
@@ -188,14 +216,36 @@ class XAdapter(PlatformAdapter):
                 url=url,
             ) from no_video
 
+        unread = focal.videos + focal.unowned + focal.foreign + focal.unloaded
+        if focal.text is None and not focal.pictures and not unread:
+            # No post is empty, so this is the reader failing and not the post.
+            raise UpstreamStructureChange(
+                f"post {post_id} is on the page for {url}, but neither words nor "
+                "media were recognised in it: the page's structure has moved.",
+                url=url,
+            ) from no_video
+
         chain = author_chain(articles, focal)
         manifest = self._manifest(url, post_id, articles, chain)
+        # Also what tells this reader's manifests from those of the one before
+        # it, which recorded nothing (`brief.reusable_post`).
+        manifest.attempts = [
+            StrategyAttempt(strategy="yt-dlp", ok=False, error_code=no_video.error_code),
+            StrategyAttempt(strategy="page", ok=True),
+        ]
+        unreadable = sum(len(article.pictures) for article in chain) - len(manifest.items)
 
         clipped = sum(1 for article in chain if article.clipped)
+        videos = sum(article.videos for article in chain)
+        unowned = sum(article.unowned for article in chain)
+        unloaded = sum(article.unloaded for article in chain)
+        quoted = sum(article.foreign for article in chain)
         logs.annotate(
             xPage=(
                 f"status={status} articles={len(articles)} chain={len(chain)} "
-                f"clicked={report.get('clicked')} stillClipped={clipped}"
+                f"clicked={report.get('clicked')} stillClipped={clipped} "
+                f"pictures={len(manifest.items)} videos={videos} "
+                f"unowned={unowned} unloaded={unloaded} quoted={quoted}"
             )
         )
         if clipped:
@@ -205,23 +255,41 @@ class XAdapter(PlatformAdapter):
                 file=sys.stderr,
             )
 
-        # Pictures and video are not read by this rung. A manifest that said
-        # `images: []` for a post the page shows pictures on would be wrong by
-        # omission, so the words ride out only when the whole chain is text.
-        pictures = sum(article.media for article in chain)
-        if pictures:
-            raise NoMediaInPost(
-                f"{url} shows {pictures} picture/video node(s) this build does not "
-                "read from the page; yt-dlp found no video in it.",
-                url=url,
-            ) from no_video
+        # What the page shows and this rung does not hand over is SAID, on the
+        # manifest: a post that lost a part silently reads as one that never
+        # had it.
+        left_out = [
+            f"{count} {what}"
+            for count, what in (
+                (videos, "video node(s), which this page read does not fetch"),
+                (unowned, "picture(s) with no link saying whose they are"),
+                (unloaded, "picture(s) it links to and did not load"),
+                (unreadable, "picture(s) in a format this build does not know"),
+                (quoted, "picture(s) belonging to a quoted post"),
+                (clipped, "post(s) whose text is still cut off"),
+            )
+            if count
+        ]
+        if left_out:
+            manifest.degraded = True
+            manifest.degraded_reason = "the page also shows " + "; ".join(left_out)
+
+        if manifest.items:
+            return manifest
 
         error = NoMediaInPost(
-            f"{url} was read successfully and contains nothing this tool can "
+            f"{url}: yt-dlp found no video in it, and {manifest.degraded_reason}."
+            if left_out
+            else f"{url} was read successfully and contains nothing this tool can "
             f"download: {no_video}",
             url=url,
         )
-        error.text_manifest = manifest
+        # The words go out even when some media beside them was not read: the
+        # manifest says so in `degraded_reason`, and withholding them would
+        # answer "nothing to explain" about a post that says something. A post
+        # with no words and unread media has nothing to hand over.
+        if ctx.read_post_text and any(article.text for article in chain):
+            error.text_manifest = manifest
         raise error from no_video
 
     @staticmethod
@@ -230,6 +298,23 @@ class XAdapter(PlatformAdapter):
     ) -> Manifest:
         focal = chain[0]
         segments: list[ThreadSegment] = []
+        items: list[MediaItem] = []
+        counts: list[int] = []
+        for position, article in enumerate(chain):
+            before = len(items)
+            for picture in article.pictures:
+                variants = picture_variants(picture)
+                if variants:
+                    items.append(
+                        MediaItem(
+                            index=len(items),
+                            kind="image",
+                            variants=variants,
+                            alt_text=picture.alt,
+                            segment_index=position,
+                        )
+                    )
+            counts.append(len(items) - before)
         if len(chain) >= 2:
             previous = None
             for position, article in enumerate(chain):
@@ -245,7 +330,7 @@ class XAdapter(PlatformAdapter):
                             if previous is None
                             else int((when - previous).total_seconds())
                         ),
-                        item_count=0,
+                        item_count=counts[position],
                     )
                 )
                 previous = when
@@ -262,7 +347,7 @@ class XAdapter(PlatformAdapter):
                 replies_stated=stated,
                 replies_seen=seen,
             ),
-            items=[],
+            items=items,
         )
 
 

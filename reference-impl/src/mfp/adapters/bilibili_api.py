@@ -68,6 +68,12 @@ _AVID_RE = re.compile(r"/video/av(\d+)", re.I)
 
 GetJson = Callable[[str, dict[str, Any]], Any]
 
+#: The two mirrors an overseas viewer was given, measured 2026-12-22: every
+#: stream names one as `baseUrl` and the other as `backupUrl`, and which is
+#: which changes from one answer to the next.
+AKAMAI_MIRROR = "upos-hz-mirrorakam.akamaized.net"
+COSOV_MIRROR = "upos-sz-mirrorcosov.bilivideo.com"
+
 
 class BilibiliApiError(Exception):
     """The fallback could not produce a payload.
@@ -121,6 +127,31 @@ def sign_wbi(params: dict[str, Any], key: str, *, now: float | None = None) -> d
     return clean
 
 
+def backup_urls(url: str, stated: Any = None) -> list[str]:
+    """The other mirrors holding the bytes `url` names, best first (P-100).
+
+    `stated` is playurl's own `backupUrl` list. yt-dlp reads only `baseUrl`
+    (its master branch too, 2026-12-22), so on that path the second mirror is
+    derived: a URL signed for the Akamai mirror is accepted unchanged by the
+    other one -- 206, same total. The reverse is refused with 403 (Akamai
+    wants its own `hdnts` token), so nothing is derived for a COSOV URL. A
+    derived URL that stops being accepted costs one refused request, after
+    the first mirror had already failed.
+    """
+    if isinstance(stated, list):
+        named = [u for u in stated if isinstance(u, str) and u.startswith("https://")]
+        if named:
+            return named
+    split = urllib.parse.urlsplit(url)
+    if split.scheme == "https" and split.netloc == AKAMAI_MIRROR:
+        return [urllib.parse.urlunsplit(split._replace(netloc=COSOV_MIRROR))]
+    return []
+
+
+def _stated_backups(row: dict[str, Any]) -> Any:
+    return row.get("backupUrl") or row.get("backup_url")
+
+
 def _ext_of(mime: Any, fallback: str) -> str:
     return _MIME_EXT.get(str(mime or "").lower(), fallback)
 
@@ -142,6 +173,7 @@ def formats_from_playinfo(data: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         rows.append({
             "url": url,
+            "backup_urls": _stated_backups(audio),
             "ext": _ext_of(audio.get("mimeType") or audio.get("mime_type"), "m4a"),
             "acodec": str(audio.get("codecs") or "").lower() or None,
             "vcodec": "none",
@@ -158,6 +190,7 @@ def formats_from_playinfo(data: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         rows.append({
             "url": url,
+            "backup_urls": _stated_backups(video),
             "ext": _ext_of(video.get("mimeType") or video.get("mime_type"), "mp4"),
             "width": video.get("width"),
             "height": video.get("height"),
@@ -336,8 +369,11 @@ def fetch_payload(
 
 
 __all__ = [
+    "AKAMAI_MIRROR",
     "BilibiliApiError",
+    "COSOV_MIRROR",
     "INITIAL_STATE_FAILURE",
+    "backup_urls",
     "fetch_payload",
     "formats_from_playinfo",
     "is_initial_state_failure",

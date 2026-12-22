@@ -75,11 +75,11 @@ describe("what the list claims", () => {
 
     // Each caveat below was measured on a real link, not assumed:
     //  - an old yt-dlp 403s every YouTube format
-    //  - an X post with no video fails ("No video could be found in this
-    //    tweet"), which is one of the three links tested
+    //  - yt-dlp answers an X post that mixes video and pictures with the
+    //    video alone, so the page that has the pictures is never opened
     //  - Bilibili's top tier is premium-gated, and this tool never logs in
     expect(panel).toHaveTextContent("需要較新版本");
-    expect(panel).toHaveTextContent("純圖片或純文字的貼文抓不到");
+    expect(panel).toHaveTextContent("混在一篇時只抓得到影片");
     expect(panel).toHaveTextContent("大會員畫質");
   });
 

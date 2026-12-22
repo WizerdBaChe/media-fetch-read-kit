@@ -1585,11 +1585,15 @@ def _run_brief(args: argparse.Namespace) -> int:
 def _emit_brief(package: "BriefPackage", args: argparse.Namespace, say) -> int:
     """stdout is the machine's, stderr is the human's.
 
-    Exit 0 when there is something to look at. Exit 1 only when images were
-    EXPECTED and none arrived -- a post that legitimately has no images (a
-    video-only one) is a complete answer, not a failure, and returning 1 for
-    it would invite the retry loop `SKILL.md` spends a paragraph forbidding.
+    Exit 0 when everything that was ASKED for arrived -- a post that
+    legitimately has no images (a video-only one) is a complete answer, not a
+    failure, and a non-zero code for it would invite the retry loop `SKILL.md`
+    spends a paragraph forbidding. An item that was asked for and did not
+    arrive makes the code non-zero even when others did (P-100): the package
+    is still printed, so the caller loses nothing by being told.
     """
+    from mfp import brief as brief_module
+
     if args.json:
         print(package.model_dump_json(by_alias=True))
     else:
@@ -1621,18 +1625,24 @@ def _emit_brief(package: "BriefPackage", args: argparse.Namespace, say) -> int:
         if package.existing:
             say(f"  ({package.existing.entries} entry(s) already there, "
                 f"newest {package.existing.written_at})")
-    # A video-only post fetched WITH its video did produce something to work
-    # from, even though there is nothing to look at. Exit 1 there would send
-    # the caller into the retry loop `SKILL.md` forbids, over a run that
-    # succeeded.
-    if package.images or package.videos:
-        return 0
-    failed = [row for row in package.skipped if row.reason == "transfer_failed"]
-    if failed:
-        say(f"{len(failed)} image(s) failed to transfer and none succeeded")
-        return 1
-    say("this post has no images to look at")
-    return 0
+    # In both modes, because stderr is where the human looks: what the read
+    # could not hand over, then one line per missing item, naming the class
+    # and what the transfer said about it.
+    if package.degraded_reason:
+        say(f"degraded: {package.degraded_reason}")
+    for row in brief_module.failed_transfers(package):
+        say(
+            f"item {row.index} did not arrive: [{row.error_code or 'no reason recorded'}]"
+            + (f" {row.detail}" if row.detail else "")
+        )
+    code = brief_module.transfer_exit_code(package)
+    if code:
+        say("this package is incomplete; --refresh fetches the post again")
+    elif not package.images and not package.videos:
+        # A video-only post fetched WITH its video did produce something to
+        # work from, even though there is nothing to look at.
+        say("this post has no images to look at")
+    return code
 
 
 def _run_analyzed(args: argparse.Namespace) -> int:

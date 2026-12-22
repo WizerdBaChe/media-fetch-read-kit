@@ -1,4 +1,4 @@
-# START-HERE.md — post-brief kit 1.2.0
+# START-HERE.md — post-brief kit 1.3.0
 
 Audience: the AI agent of the person who opened this folder. Their own
 overview is `00_先讀我.md`; reply to them in their language. This file walks you

@@ -55,7 +55,7 @@ human-readable goes to stderr — **parse stdout only**. The fields you use:
 | `untrusted.textPath` | `_post.txt`: the author's own words — read first |
 | `images[].path` | the pictures — look at these yourself |
 | `videos[].path` | fetched videos — never watched, and not heard on this path |
-| `skipped[]` | items in none of the above — say so |
+| `skipped[]` | items in none of the above — say so; a `transfer_failed` row names the failure in `errorCode` / `detail` |
 | `post.postDir` | the run folder; pass it back to `brief-save` |
 | `existing`, `reused`, `budget`, `degraded` | report them as they are |
 
@@ -67,7 +67,7 @@ python "<skill dir>/pb.py" kit "<post url>" --lane content [--with-video]
 
 Same two `mfp` calls in the same order, nothing dropped, one object with the
 fields renamed for reading: `read.postText`, `read.images`, `read.videos`,
-`previous`, `writeTo`. With `--with-video`, each fetched video is handed to
+`previous`, `writeTo`, and `exitCode` (not 0: an item is missing). With `--with-video`, each fetched video is handed to
 `speech-subtitle` (speech-subtitle-lite, a separate local tool found via
 `PB_ASR_EXE` or PATH — `mfp` has no speech recognition). Each `read.videos[]`
 entry then carries `heard: true` and `transcript: {srt, json}`, or
@@ -264,8 +264,11 @@ treats the destination as an opaque string. Nothing here writes it.
 | `heard: true` | The speech was transcribed (`transcript.srt`). The pictures are seen only through `mfp sheet`. A transcript already in the run folder is reused; `--refresh` re-decodes. |
 | `heard: false` + `transcriptNote` | The speech tool is missing (`speech-subtitle is not installed` — set `PB_ASR_EXE` to its exe) or failed (`exited 4` = GPU busy or out of memory; retry later — it never falls back to CPU). The kit itself is fine; say the speech was not heard. |
 | `skipped[]` holds `video_not_fetched` | There was a video and `--with-video` was not passed. Re-run with it. |
+| `skipped[]` holds `transfer_failed`, exit code not 0 | Something that was asked for did not arrive; the object is printed all the same and stderr names the item and the class. If an `errorCode` is `rate_limited`, `platform_transfer_blocked` or `budget_exhausted`, stop: do not fetch again. Otherwise run once more with `--refresh`. If it fails the same way, explain what did arrive and say what is missing: never present it as the whole post. `transfer_interrupted` means the download broke off at every source the platform named, and `detail` says at which byte. |
+| X post: `degradedReason` starts with "the page also shows" | The post has something the kit does not hold (a video in a continuation, a picture that did not load, pictures of a quoted post). What is in the kit is still the post's own. Say what is missing. Two cases have no such note: an X post that mixes video and pictures comes back as the video only, and one with no video of its own that links to a video elsewhere can come back as that other video. |
+| Bilibili answers `rate_limited` (HTTP 412) on every link | The platform refused this network address, not the link. If the user is on a VPN or Cloudflare WARP, that exit address is a common reason (`https://www.cloudflare.com/cdn-cgi/trace` shows `warp=on`). Say so and let the user decide; after they turn it off, try once. Never loop. |
 | exit 4 or 7 | The platform is blocking, or the local budget is spent. **Stop**; never retry in a loop. Report `budget.nextAllowedAt`. |
 | `pb.py kit` exits 1 and stderr names `[post_unavailable]` | The platform (Instagram, or Threads) answered with its own "this post cannot be shown" page, so there is nothing to explain. Tell the user the post is not visible logged out. Do **not** say it was deleted: removed, private, region-limited and audience-limited look the same from here, and the kit never logs in. Do not retry and do not try variations of the URL. |
 | `reused: true` | The post was already on disk. No platform request was made; asking again was free. |
-| `degraded: true` | The media is fine and some metadata is not — `degradedReason` says which. |
+| `degraded: true` | `degradedReason` says what is off. `image_size_unresolved`: the pictures are fine, a size is unknown. |
 | `schemaVersion` is 1 and `read.transcripts` exists | An old `pb.py`. Version 2 replaced it with `read.videos` when transcription left `mfp`; version 3 added `heard` / `transcript` from the separate speech tool. |

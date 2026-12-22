@@ -51,7 +51,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from mfp.errors import MfpError
+from mfp.errors import MfpError, exit_code_for
 from mfp.models import (
     BriefExisting,
     BriefImage,
@@ -61,6 +61,7 @@ from mfp.models import (
     BriefUntrusted,
     BriefVideo,
     FetchResultBudget,
+    FetchResultItem,
     Manifest,
     ManifestSource,
 )
@@ -582,8 +583,30 @@ def file_size(path: Path) -> tuple[int, int] | None:
     return (width, height) if width and height else None
 
 
+def _transfer_failed(
+    index: int, kind: str, row: FetchResultItem | None
+) -> BriefSkipped:
+    """A wanted item that did not land, with the transfer's own reason.
+
+    The row's code and detail used to stop here: every cause became the bare
+    word `transfer_failed`, so a reader could not tell a broken mirror from a
+    missing ffmpeg and a run that lost its only video looked explained (P-100).
+    """
+    return BriefSkipped(
+        index=index,
+        kind=kind,  # type: ignore[arg-type]
+        reason="transfer_failed",
+        error_code=row.error_code if row is not None else None,
+        detail=row.error_detail if row is not None else None,
+    )
+
+
 def partition_items(
-    manifest: Manifest, files: dict[int, Path], *, with_video: bool = False
+    manifest: Manifest,
+    files: dict[int, Path],
+    *,
+    with_video: bool = False,
+    failures: dict[int, FetchResultItem] | None = None,
 ) -> tuple[list[BriefImage], list[BriefVideo], list[BriefSkipped]]:
     """Split every manifest item into `images`, `videos` or `skipped`.
 
@@ -602,14 +625,18 @@ def partition_items(
     images: list[BriefImage] = []
     videos: list[BriefVideo] = []
     skipped: list[BriefSkipped] = []
+    rows = failures or {}
 
     for item in manifest.items:
         if item.kind == "video":
             path = files.get(item.index) if with_video else None
             if path is None or not path.exists():
-                kind, reason = (
-                    ("video", "transfer_failed") if with_video else _skip_reason("video")
-                )
+                if with_video:
+                    skipped.append(
+                        _transfer_failed(item.index, "video", rows.get(item.index))
+                    )
+                    continue
+                kind, reason = _skip_reason("video")
                 skipped.append(BriefSkipped(index=item.index, kind=kind, reason=reason))
                 continue
             chosen = item.chosen
@@ -631,9 +658,7 @@ def partition_items(
 
         path = files.get(item.index)
         if path is None or not path.exists():
-            skipped.append(
-                BriefSkipped(index=item.index, kind="other", reason="transfer_failed")
-            )
+            skipped.append(_transfer_failed(item.index, "other", rows.get(item.index)))
             continue
 
         size = file_size(path)
@@ -648,6 +673,28 @@ def partition_items(
         )
 
     return images, videos, skipped
+
+
+def failed_transfers(package: BriefPackage) -> list[BriefSkipped]:
+    """The items that were asked for and did not arrive."""
+    return [row for row in package.skipped if row.reason == "transfer_failed"]
+
+
+def transfer_exit_code(package: BriefPackage) -> int:
+    """PSM §4.2 for one package: 0 only when nothing that was asked for is missing.
+
+    The same rule as `pipeline.fetch_exit_code`: one shared cause reports that
+    cause's code, a mixed set reports 1. A run that lost one item of several
+    used to exit 0 and so read as complete to every caller that checks the
+    code (P-100). Items nobody asked for (`video_not_fetched`) do not count.
+    """
+    exits = {
+        (exit_code_for(row.error_code) if row.error_code else 1) or 1
+        for row in failed_transfers(package)
+    }
+    if not exits:
+        return 0
+    return exits.pop() if len(exits) == 1 else 1
 
 
 def untrusted_block(
@@ -681,6 +728,7 @@ def build_package(
     reused: bool,
     degraded_reason: str | None = None,
     with_video: bool = False,
+    failures: dict[int, FetchResultItem] | None = None,
 ) -> BriefPackage:
     """Assemble the object `mfp brief --json` prints.
 
@@ -691,7 +739,9 @@ def build_package(
     unlabelled tail. Create-only, so nothing is at risk when it is already
     there (`write_post_text`).
     """
-    images, videos, skipped = partition_items(manifest, files, with_video=with_video)
+    images, videos, skipped = partition_items(
+        manifest, files, with_video=with_video, failures=failures
+    )
     path = analysis_path(post_dir, lane)
     text_path = write_post_text(post_dir, manifest)
 
@@ -736,6 +786,7 @@ __all__ = [
     "append_entry",
     "build_package",
     "describe_existing",
+    "failed_transfers",
     "fetch_package",
     "file_size",
     "partition_items",
@@ -745,6 +796,7 @@ __all__ = [
     "render_post_text",
     "reusable_post",
     "save_entry",
+    "transfer_exit_code",
     "untrusted_block",
     "write_post_text",
 ]
@@ -844,6 +896,13 @@ def reusable_post(
     if not manifest.items:
         # A text-only post (2026-09-22): its manifest is all there was to
         # fetch, so the manifest being on disk IS the post being complete.
+        #
+        # Except an X one from before 2026-12-22: that reader could store the
+        # author's display name as the words (P-101), and nothing in the file
+        # tells a wrong one from a right one. The reader since then records
+        # its attempts; a manifest without them is read again.
+        if manifest.source.platform == "x" and not manifest.attempts:
+            return None
         return manifest
     kinds = ("image", "video") if with_video else ("image",)
     wanted = [item for item in manifest.items if item.kind in kinds]
@@ -894,7 +953,7 @@ def fetch_package(
     from urllib.parse import parse_qsl, urlsplit
 
     from mfp import runs
-    from mfp.errors import MfpError, UsageError
+    from mfp.errors import TAXONOMY, MfpError, UsageError
     from mfp.inputs import identify
     from mfp.naming import manifest_filename
     from mfp.pipeline import build_context, probe_urls, run_fetch
@@ -945,6 +1004,8 @@ def fetch_package(
                         platform=platform, requests_used=0, requests_remaining=0
                     ),
                     reused=True,
+                    # What the first read could not hand over is still missing.
+                    degraded_reason=manifest.degraded_reason,
                     with_video=with_video,
                 )
 
@@ -1028,7 +1089,10 @@ def fetch_package(
             if failed is not None
             else ""
         )
-        raise MfpError(
+        # And raise that verdict's own class: 4 and 7 mean "stop, do not
+        # retry", which a flat 1 never told a caller.
+        verdict = TAXONOMY.get(failed.error_code or "", MfpError) if failed else MfpError
+        raise verdict(
             f"nothing to explain: the probe of {url} produced no manifest"
             + (f" ({batch.stop_reason})" if batch.stop_reason else "")
             + cause,
@@ -1066,6 +1130,7 @@ def fetch_package(
         budget=result.budget, reused=False,
         degraded_reason=manifest.degraded_reason,
         with_video=with_video,
+        failures={row.index: row for row in result.items if row.status != "ok"},
     )
 
 

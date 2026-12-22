@@ -31,6 +31,7 @@ describe("error presentation", () => {
       "budget_exhausted",
       "dependency_missing",
       "media_transfer_failed",
+      "transfer_interrupted",
       "path_too_long",
       "chrome_default_profile",
       "forbidden_host",
