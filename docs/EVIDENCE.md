@@ -9,7 +9,7 @@
 
 | 項目 | 結果 | 出處 |
 |---|---|---|
-| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2379 通過、0 失敗、31 略過 | `verify/controls_run.txt` K1a |
+| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2381 通過、0 失敗、31 略過 | `verify/controls_run.txt` K1a |
 | 沒有 `winreg` 時（模擬非 Windows 的 import 層） | v2.3.0 的樹 `import mfp.doctor` 失敗（exit 1）；本版 11 項全部通過 | `verify/no_winreg_run.txt` |
 | 略過的 31 項是什麼 | 需要真實擷取的第三方貼文頁面或格式清單的測試；公開版不附這些頁面，宣告修改讓它們在缺檔時略過（BUILD-SPEC 第 9 節） | `docs/BUILD-SPEC.md` §9 |
 | 分層測試的兩側 | 隨附版 `failed=0 passed=22`；弄壞版（核心模組 import `mfp.sheet`）`failed=1 passed=21` | K1b |
@@ -31,9 +31,9 @@
 
 | 檔案 | 大小（位元組） | sha256 |
 |---|---|---|
-| `media-fetch-pipeline-2.4.0-setup.exe` | 107,170,648 | `7859b22ea969c47e425c8de0714e739caa4ef1cd97c1f9c2eb93cf41778d1119` |
-| `media-fetch-pipeline-2.4.0-portable.exe` | 106,950,409 | `c106fe664ce7826b5c6f19e2ca51180e5842ab7494737b77dc540b2841ab24c1` |
-| `media-fetch-pipeline-2.4.0-ai-kit.zip` | 107,193,491 | `0c682fac64a85db75ebcf2df853a10365f74cc9bbe81e929f6fd40450c2f6a18` |
+| `media-fetch-pipeline-2.4.0-setup.exe` | 107,171,098 | `b1fa8489acb5c14688d6b4ef4798f83fa1447a49c31488079da2cc7557c645c7` |
+| `media-fetch-pipeline-2.4.0-portable.exe` | 106,950,858 | `04eebc1c04a31e5ede94ab3f4a22f63a217cff753d5a3ad7489a9ae916f6b8b0` |
+| `media-fetch-pipeline-2.4.0-ai-kit.zip` | 107,194,051 | `a471e5ed71cd1bd30f6d9de50452f762e6eb539c643b5a033410d70f747be588` |
 
 對解開的安裝內容、ai-kit zip 的每個成員，以及壓縮在執行檔裡的程式模組做過字串搜尋（紀錄在 [`verify/installer_string_scan.txt`](../verify/installer_string_scan.txt)；掃描器讀的是維護者的私人名單，所以不隨附）：
 作者自己寫的內容（程式模組、介面、技能檔、工具包）0 命中；第三方二進位檔裡有幾處巧合的子字串，逐一看過前後內容，都不是路徑、代號或作者設定的名稱。安裝檔內含 Electron 與 Chromium、PyInstaller 打包的 Python 執行環境與相依套件；**不含 yt-dlp 與 ffmpeg**。

@@ -1,7 +1,8 @@
-# fresh clone: git clone of the local repo at 78acfd2 (reference-impl from origin aa39fb5); HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder; Windows 11, python 3.12.7, 2026-12-11
+# fresh clone: git clone of the local repo at 663d9ee (reference-impl from origin 20cb32f); HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder; Windows 11, python 3.12.7, 2026-12-22
+# commits after 663d9ee change only documents and the transcripts in verify/
 # variant A: all optional dependencies available (--node)
 ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
-PASS  K1a shipped pytest suite (shipped tree): passed=2299 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1a shipped pytest suite (shipped tree): passed=2381 failed=0 errors=0 skipped=31 (skipped = tests that need real captured posts, which are not shipped)
 PASS  K1b layering test is two-sided: shipped: failed=0 passed=22 | mutant (core imports mfp.sheet): failed=1 passed=21
 PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
 PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
@@ -12,13 +13,13 @@ PASS  K2e sheet image is written: cuts-sheet.png = 26849 bytes
 PASS  K3a kit.json files == files on disk (shipped): declared=6 actual=6 diff=[]
 PASS  K3b a stray file is detected (mutant): declared=6 actual=7 diff=['stray.txt']
 PASS  K4 no model SDK is imported by src (two-sided): src (56 .py files) hits = 0 | planted `import anthropic` hits = 1
-PASS  K5 gui: npm ci + npm run check: vitest test files passed = 33, tests passed = 491
+PASS  K5 gui: npm ci + npm run check: vitest test files passed = 33, tests passed = 495
 PASS  K5 electron: npm ci + npm run check: vitest test files passed = 3, tests passed = 35
 
 SUMMARY: 13/13 controls pass
 # exit=0
 
-# variant B: winreg made unimportable (block_imports.py, kept outside this repository), same clone and empty home
+# variant B: winreg made unimportable (block_imports.py, kept outside this repository), a second clone and empty home
 block_imports: python modules blocked ['winreg']; executables hidden -; mode PYTHONPATH (-I children NOT covered)
 probe winreg: BLOCKED (want BLOCKED) -> ok
 probe winreg (-I child): IMPORTED (want BLOCKED) -> not covered in this mode
@@ -26,7 +27,7 @@ probe json: IMPORTED (want IMPORTED) -> ok
 probe json (-I child): IMPORTED (want IMPORTED) -> ok
 block_imports: python modules blocked ['winreg']; executables hidden -; mode PYTHONPATH (-I children NOT covered)
 ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
-PASS  K1a shipped pytest suite (shipped tree): passed=2299 failed=0 errors=0 skipped=29 (skipped = tests that need real captured posts, which are not shipped)
+PASS  K1a shipped pytest suite (shipped tree): passed=2381 failed=0 errors=0 skipped=31 (skipped = tests that need real captured posts, which are not shipped)
 PASS  K1b layering test is two-sided: shipped: failed=0 passed=22 | mutant (core imports mfp.sheet): failed=1 passed=21
 PASS  K2 precondition: ffmpeg on PATH: C:\Program Files\ffmpeg\bin\ffmpeg.EXE
 PASS  K2a known cuts are found (positive): cutTimes rounded = [2, 4, 6, 8, 10, 12, 14] (expected 7 cuts at 2..14); cells=8
