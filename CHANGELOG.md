@@ -9,7 +9,7 @@ Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the olde
 ## [2.4.0] - 2026-12-22
 
 New capability (pictures of X posts), so a minor. `reference-impl/` is cut from origin commit
-`0472ca57226dd7fe56115620608d69e8427fee10`; the Release installers and the ai-kit zip are rebuilt from that same
+`20cb32f1106d783a377a44fe71324a813597d940`; the Release installers and the ai-kit zip are rebuilt from that same
 commit. The program's own version string moves from 2.2.0 to 2.4.0, equal to this repository's from now on.
 2.3.1 below was prepared on 2026-12-11 and never published; this release contains it.
 
@@ -18,15 +18,20 @@ commit. The program's own version string moves from 2.2.0 to 2.4.0, equal to thi
 - X posts without a video: `mfp fetch`, `probe` and `brief` read the pictures from the post's own logged-out page (needs
   Chrome, never a login), the author's continuation posts included. Anything the page shows and the answer does
   not hold (a video in a continuation, a picture that did not load, pictures of a quoted post, text still cut off)
-  is counted in `degradedReason` (decision record P-101).
+  is counted in `degradedReason` (decision record P-101). Not covered: a post mixing a video and pictures is answered
+  by yt-dlp, yields the video only, and carries no note.
 - Error code `transfer_interrupted`: a download broke off at every source the platform named; the message says at
   which byte.
 
 ### Changed (behaviour a caller can depend on)
 
-- `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any item that was asked for is missing, even when other
+- `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any listed item did not arrive, even when other
   items arrived and a package was printed; `skipped[]` rows carry `errorCode` and `detail` (D-170; kit 1.3.0, object
   schema 4). A script that relied on exit 0 there was being told a failure was a success.
+  What an X page read could not list is not an item: exit 0, with the gap in `degradedReason`.
+- `mfp fetch` and `mfp probe` on an X post without a video open its page and spend one unit of the local fetch budget.
+  Where they exited 3, they now exit 0 with the pictures, 3 when the page holds none, 6 without Chrome, 4 when the
+  platform refuses, 5 when the page has changed.
 - `mfp brief` on a post that could not be read at all exits with that failure's own code (3, 4, 5, 6 or 7) instead of
   always 1.
 - `pb.py save` clamps `mfp`'s exit 2 and 3 to 1, as `kit` did.
@@ -34,8 +39,8 @@ commit. The program's own version string moves from 2.2.0 to 2.4.0, equal to thi
 ### Fixed (in the program source)
 
 - Bilibili: one of the two servers holding a file can have a hole in its copy, so every retry stopped at the same byte.
-  The download now continues on the other server, and only when the size agrees and the answer starts at the byte
-  asked for (P-100).
+  The download now continues on the other server when its address is known (the platform named a backup, or yt-dlp
+  handed out the Akamai copy), and only when the size agrees and the answer starts at the byte asked for (P-100).
 - A resume answered from another byte than asked for is refused; it could be saved as a whole file before.
 - X: after a page change the author's display name was returned as the post's text.
 - X: a picture post that links to another site failed with that site's error, because yt-dlp follows the link.

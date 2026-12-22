@@ -5,7 +5,7 @@
 # The setup and portable installers are compressed archives of this same tree.
 planted positives: 96 of 96 patterns fire on their own needle (account-name token, workspace path, mail token, the
   names-list entries, and the third-party ids and handles that docs/BUILD-SPEC.md section 9 replaces)
-build: version 2.4.0, commit 0472ca57226dd7fe56115620608d69e8427fee10, 0 uncommitted path(s)
+build: version 2.4.0, commit 20cb32f1106d783a377a44fe71324a813597d940, 0 uncommitted path(s)
 scanned 185 files, 521 MB (unpacked installer tree + zip members)
 program modules opened in mfp.exe: 53
 program modules opened in mfp-sidecar.exe: 46
@@ -15,8 +15,8 @@ in third-party binaries, read by hand:
   account-name token: 4 files  ['es.pak', 'ms.pak', '_imagingft.cp312-win_amd64.pyd', '<app>.exe']
   one 4-letter handle: 2 files  ['<app>.exe', the setup .exe inside the zip]
 # Reading of those hits: the first two are coincidental substrings (context bytes inspected): a Swahili, a Spanish and a
-# Malay locale string, a Chromium string table and compiled library code. The third is four letters long and was not
-# inspected byte by byte: one place is Electron's own executable, the other is compressed data.
+# Malay locale string, a Chromium string table and compiled library code. The third is four letters long: one place is
+# inside a run of base64 text in Electron's own executable, the other is compressed data (the setup file in the zip).
 # Control: the same scan on the build made just before this one, which still named three real posts in docstrings,
 # reported those modules and exited 1. Those ids were removed at the origin and the installers rebuilt.
 # Not covered: names shorter than four bytes inside third-party binaries (they match by chance everywhere), the

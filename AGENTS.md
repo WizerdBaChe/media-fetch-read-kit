@@ -3,7 +3,7 @@
 ## What this repository is (facts, for any reader)
 
 - **Contents:** release v2.4.0 of `mfp` (media-fetch-pipeline), program version 2.4.0. The Release installers and the
-  ai-kit zip are built from the same origin commit as this source (`0472ca5`), so they behave the same;
+  ai-kit zip are built from the same origin commit as this source (`20cb32f`), so they behave the same;
   what changed since 2.2.0 is in `CHANGELOG.md`.
   The program: a Windows CLI that saves the media
   of a public Instagram, Threads, YouTube, X or Bilibili post and never logs in, an Electron + React desktop
@@ -87,9 +87,10 @@ anything else. Never edit a control to make it pass.
 Chrome: Instagram, Threads, and X posts without a video (pictures or text) are read from the page in the user's own
 Chrome, with no login. Never install Chrome for the user; without it those posts fail and the rest works.
 
-Exit codes: `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any item that was asked for is missing, even
-when a package was printed; `skipped[]` names the item and its `errorCode`. On 4 (the platform refuses) or 7 (local
-budget spent) stop, do not retry.
+Exit codes: `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any listed item did not arrive, even when a
+package was printed; `skipped[]` names the item and its `errorCode`. Exit 0 is not proof of a complete X post: what the
+page showed and the read could not list is only in `degraded` / `degradedReason`, and a post mixing a video and pictures
+yields the video with no note. On 4 (the platform refuses) or 7 (local budget spent) stop, do not retry.
 
 Config hazard before `mfp install-path` or `mfp agent-register`: the config model forbids unknown keys, so an installed
 build older than `caseLibraries` (2.2.0 and earlier) that reads a config containing it resets the whole file to

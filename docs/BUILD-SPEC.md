@@ -1,7 +1,7 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `0472ca57226dd7fe56115620608d69e8427fee10`
+Origin: the author's private repository, branch `main`, commit `20cb32f1106d783a377a44fe71324a813597d940`
 (2026-12-22), program version 2.4.0. The Release installers are built from the same commit, without the declared
 edits of section 9.
 This pack: tag `v2.4.0`. Minor and major follow the program (from 2.4.0 on the two numbers are equal); a patch may be a
