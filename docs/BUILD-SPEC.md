@@ -1,10 +1,10 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `20cb32f1106d783a377a44fe71324a813597d940`
-(2026-12-22), program version 2.4.0. The Release installers are built from the same commit, without the declared
+Origin: the author's private repository, branch `main`, commit `9f83b11f3ea86664f7bb0abd69291f43f8781047`
+(2026-12-22), program version 2.5.0. The Release installers are built from the same commit, without the declared
 edits of section 9.
-This pack: tag `v2.4.0`. Minor and major follow the program (from 2.4.0 on the two numbers are equal); a patch may be a
+This pack: tag `v2.5.0`. Minor and major follow the program (from 2.4.0 on the two numbers are equal); a patch may be a
 packaging revision. 2.3.1 was prepared and never published; its fixes are here. Earlier
 versions (2.0.1 to 2.1.0) were published in the older repository `WizerdBaChe/media-fetch-pipeline`; this
 repository starts a new history at 2.2.0.
@@ -51,6 +51,10 @@ agent-guide, agent-register, analyzed, install-path`.
   published, and deletes it on a mismatch (`src/mfp/toolchain.py`).
 - Outputs the analysis side writes are create-only (P-62): an existing file a person may have annotated is never
   replaced.
+- An item that is not the post's own carries `origin` (`relation`: `quoted`, `linked` or `reused`; `url`; `author`), and
+  `null` means the post's own (P-102, D-171). It is fetched all the same; every surface that shows the file shows the
+  origin, because the file name does not. For an X video the evidence is X's own answer, which yt-dlp saves with
+  `--write-pages` (`src/mfp/adapters/x_response.py`); without it the item comes with a note that nobody checked.
 - The server binds loopback only and refuses cross-site requests (O-3): a non-loopback `--host` is an error.
 - Exit codes, flags and the machine-readable shapes are in `skill/SKILL.md`; do not restate them from memory.
 
@@ -113,7 +117,7 @@ kit `kits/post-brief/` (`kit.json`) lists its own files; its entry for a human i
 | K2c | caption lines attach only when given | lines present with `--subs`, absent without, `speech NOT covered` flagged |
 | K2d | the positive control is live | shipped `cuts = 7` vs mutant (`CUT_SCORE_FLOOR = 250`) `cuts = 0` |
 | K2e | the sheet image is written | file size in bytes |
-| K3a/K3b | `kit.json` "files" equals the files on disk | declared 6 / actual 6 vs a stray file: actual 7 |
+| K3a/K3b | `kit.json` "files" equals the files on disk | declared 7 / actual 7 vs a stray file: actual 8 |
 | K4 | no model SDK is imported by `src/` | 0 hits in the program vs 1 for a planted `import anthropic` |
 | K5 (optional `--node`) | `npm ci` + `npm run check` pass in `gui/` and `electron/` | vitest pass counts |
 
@@ -138,16 +142,17 @@ tests read `git ls-files`), and never touch the repository. Pass criteria: every
 
 ## 9. Declared edits relative to the origin (everything else is byte-identical)
 
-Of the 312 files under `reference-impl/`, 262 are byte-identical to the origin at the commit above and 50 differ
+Of the 318 files under `reference-impl/`, 263 are byte-identical to the origin at the commit above and 55 differ
 (compared with line endings normalised; the files added since v2.2.1 are the case-library module and its tests, and
 `tests/unit/test_proxy_env.py`, which differs only by one Bilibili id from item 1).
 The differences are produced by `_control/media-fetch-read-kit/refresh.py` (kept outside this repository) and are
 only these kinds; the original strings are not reproduced here.
 
-1. **Third-party identity neutralised (353 replacements over 78 distinct strings, spread over the test files,
+1. **Third-party identity neutralised (362 replacements over 81 distinct strings, spread over the test files,
    design records, `references/`, a few GUI and source files):** real account handles, post short-codes, post ids and display names that the origin's tests and
    notes used as examples are replaced by neutral tokens of the same shape (for example `demo_account`,
-   `ABCDEFGHIJK`-style codes, snowflake-shaped ids chosen so the tests that derive times from ids still pass). The set also covers a
+   `ABCDEFGHIJK`-style codes, snowflake-shaped ids chosen so the tests that derive times from ids still pass). Three ids the
+   origin's ownership tests had already invented are replaced as well, because they were near real ones. The set also covers a
    Bilibili uploader name, numeric ids, a video title, description and tag names and a short-link code (all
    replaced by placeholder words), third-party GitHub owner/repo pairs cited as examples in one test, a display name,
    and one product phrase from a test sentence, a bare Bilibili video id, a public pull-request author's handle and
@@ -164,7 +169,7 @@ only these kinds; the original strings are not reproduced here.
 4. **`LICENSE`:** the copyright holder line is the author's public account name (1 edit).
 5. **Real-fixture tests made skippable (4 edits):** `tests/unit/test_adapter_instagram.py` (2 classes) and
    `tests/unit/test_ytdlp.py` (2 fixtures) skip when the captured third-party page or format list is absent. They
-   are not shipped; the suite prints the skip count (31; three of them read a real X page the origin itself keeps out
+   are not shipped; the suite prints the skip count (40; twelve of them read a real X page or a real answer of X, which the origin itself keeps out
    of its repository and skip by their own mark).
 6. **`tests/unit/test_post_brief_kit.py` (3 edits):** the personal-data regular expression and its needles no
    longer name the author's machine-specific strings; the check keeps the same structure.

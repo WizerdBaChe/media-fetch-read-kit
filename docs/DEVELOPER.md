@@ -24,14 +24,14 @@ media-fetch-read-kit/
 │   ├── controls_run.txt             驗收的實際輸出紀錄
 │   ├── fresh_clone_run.txt          全新 clone、空 HOME 的執行紀錄
 │   └── unshipped_paths.txt          出貨文字引用但刻意不出貨的路徑
-└── reference-impl/                  原始 repo 的位元組副本（312 個檔案）
+└── reference-impl/                  原始 repo 的位元組副本（318 個檔案）
     ├── src/mfp/                     Python 程式（核心、擴充、本機 API）
     │   ├── cli.py                   14 個動詞的入口
     │   ├── pipeline.py · download.py · policy.py · budget.py · naming.py · index.py · runs.py · queue.py
     │   ├── toolchain.py · mediatool.py       外部程式（yt-dlp、ffmpeg）的解析、安裝、指紋驗證
     │   ├── sheet.py · stack.py · brief.py · captions.py · cues.py   分析側
     │   ├── serve.py · server/                本機 HTTP API（只綁回送位址）
-    │   └── adapters/                          各平台讀取（instagram、x、bilibili_api、ytdlp）
+    │   └── adapters/                          各平台讀取（instagram、x、x_response、bilibili_api、ytdlp）
     ├── gui/                         React 19 + zustand + vite，feature-sliced 分層
     │   ├── src/{app,pages,widgets,features,entities,shared}
     │   └── e2e/                     playwright 規格（需要真正的瀏覽器與伺服器）
@@ -39,7 +39,7 @@ media-fetch-read-kit/
     ├── kits/post-brief/             給 AI 助理的引導套件（kit.json 列出它的檔案）
     ├── skill/                       agent 呼叫契約（SKILL.md、extensions/）
     ├── scripts/                     建置、示範資料、開發輔助
-    ├── tests/unit/                  63 個測試檔；合成資料，無真實貼文頁面
+    ├── tests/unit/                  66 個測試檔；合成資料，無真實貼文頁面
     ├── docs/ · references/          設計紀錄、決策紀錄（D-nn / P-nn，最新在最後）
     └── pyproject.toml · deps.lock.json
 ```
@@ -171,14 +171,15 @@ python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-2 --node  # 另外
 
 - 只處理公開貼文；不登入、不爬帳號或動態。
 - 平台讀取是時間點量測：頁面結構或 yt-dlp 版本變動時可能失效；隨附測試用歷史擷取（公開版不附）與合成資料。
-- 公開版略過 31 項需要真實擷取頁面的測試；它們驗證的行為在這個 repo 裡沒有證據（見 EVIDENCE「不宣稱」）。
+- 公開版略過 40 項需要真實擷取資料的測試；它們驗證的行為在這個 repo 裡沒有證據（見 EVIDENCE「不宣稱」）。
 - `mfp sheet` 的常數是經驗值，沒有在大量真實影片上統計驗證；不做 OCR 與語音辨識。
 - 安裝檔沒有程式碼簽章、由原作者環境建置；來源與安裝檔的對應只靠建置紀錄的 commit 與雜湊。
 - GUI 畫面是瀏覽器渲染，不是 Electron 視窗截圖。
 - 只在 Windows 11 + Python 3.12 實測；沒有 macOS 或 Linux 的結果。
 - 套件 `kits/post-brief/` 提到一個不隨附的選用語音轉字幕工具（`speech-subtitle-lite`）；沒有它時，影片的口說內容就是沒涵蓋。
 - 設定模型禁止未知欄位（`models.py` 的 `extra="forbid"`），不認得的欄位會讓程式重設整份設定。2.2.0 或更早的安裝版不認得 `caseLibraries`；同一台機器上還有舊版時，先更新再寫這個欄位。
-- X 貼文同時有影片和圖片時，只拿得到影片，而且不會提示有圖片；貼文自己沒有影片、但連結指向別處的影片時，可能抓成那支影片（讀 yt-dlp 原始碼推得，沒有實際跑過）。引用別人貼文的版面沒有量過。
+- X 影片是誰的，由 X 自己給 yt-dlp 的回應判定（`x_response.py`，P-102）。那份回應不是公開承諾的格式：讀不到或形狀變了，影片照給，並註明沒有核對。桌面程式的佇列列不顯示這個註記。
+- 沒有用真實貼文量過的 X 情形：轉貼（repost）；沿用別人影片的貼文與連到這種貼文的連結（只有合成資料）；引用別人貼文、但那則沒有影片的版面。廣告卡裡的圖片不取也不提。
 - Bilibili 換伺服器只在平台給了備用網址，或 yt-dlp 給的是 Akamai 那一台時才有得換；兩台都有缺口時會以 `transfer_interrupted` 結束並說出停在哪個位元組。
 - `--cases` 的網址比對是刻意保守的：不統一 Threads 的 `/share/<code>` 與它轉址的貼文網址、短連結（`b23.tv`、`bit.ly`）、GitHub 倉庫以外路徑的大小寫（見 `caselib.py` 的 `url_key` 說明）；漏掉命中，不誤報。
 - Release 的安裝檔應用程式 ID 與本 repo 的 `electron/package.json` 不同（宣告修改）；自己建置會與安裝檔並存。
@@ -189,8 +190,8 @@ python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-2 --node  # 另外
 
 ### A 必驗
 
-1. **安裝檔能裝、能開**：在沒有 Python 的機器用 `media-fetch-pipeline-2.4.0-setup.exe` 安裝並開啟；第一次對話出現，三個需要的程式的狀態與機器實況一致。（Electron 殼，自動化測試只涵蓋它的程式邏輯。）
-2. **真實貼文讀取**：對每個你在意的平台，各用一個公開貼文跑 `mfp probe` 與 `mfp fetch`；X 請各試一則影片貼文和一則多圖貼文；確認檔案、張數、檔名與畫質符合預期。（隨附測試不含真實頁面。）
+1. **安裝檔能裝、能開**：在沒有 Python 的機器用 `media-fetch-pipeline-2.5.0-setup.exe` 安裝並開啟；第一次對話出現，三個需要的程式的狀態與機器實況一致。（Electron 殼，自動化測試只涵蓋它的程式邏輯。）
+2. **真實貼文讀取**：對每個你在意的平台，各用一個公開貼文跑 `mfp probe` 與 `mfp fetch`；X 請各試一則影片貼文、一則多圖貼文，和一則引用別人影片的貼文（影片要標明出自被引用的那則）；確認檔案、張數、檔名與畫質符合預期。（隨附測試不含真實頁面。）
 3. **拒絕登入牆**：給一個帳號頁或限時動態連結，確認被拒絕（結束碼 3），而不是嘗試登入或爬取。
 4. **指紋驗證**：在沒有 ffmpeg 的機器跑 `mfp tools --install ffmpeg`，確認下載後才出現在 `mfp doctor`；（進階）攔截並改一個位元組，確認被刪除而不是安裝。
 5. **`mfp sheet` 的對位**：對一支你自己的 3 分鐘以上影片跑 `mfp sheet`，打開 PNG 與 `.md`：每格大號碼、時間範圍、取幀時間互相對得上，音量條的刻度落在你看得到的剪接。

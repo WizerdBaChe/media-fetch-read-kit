@@ -3,37 +3,37 @@
 這份文件回答三件事：這一版實際量到了什麼、每條規則的出處在哪、哪些規則是程式強制的而哪些只是流程規則。
 數字全部來自 `verify/` 裡的實際執行紀錄（[`controls_run.txt`](../verify/controls_run.txt)、[`fresh_clone_run.txt`](../verify/fresh_clone_run.txt)、[`no_winreg_run.txt`](../verify/no_winreg_run.txt)，各列標明是哪一份）；路徑除特別標明外都在 `reference-impl/` 之下。
 
-## 實測（v2.4.0）
+## 實測（v2.5.0）
 
 環境：Windows 11、Python 3.12.7、pytest 9.1.1、Node v24.22.1（vitest）、ffmpeg 與 ffprobe 在 PATH 上。
 
 | 項目 | 結果 | 出處 |
 |---|---|---|
-| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2381 通過、0 失敗、31 略過 | `verify/controls_run.txt` K1a |
+| 隨附 Python 測試（複製到暫存資料夾、`git init` 後執行） | 2458 通過、0 失敗、40 略過 | `verify/controls_run.txt` K1a |
 | 沒有 `winreg` 時（模擬非 Windows 的 import 層） | v2.3.0 的樹 `import mfp.doctor` 失敗（exit 1）；本版 11 項全部通過 | `verify/no_winreg_run.txt` |
-| 略過的 31 項是什麼 | 需要真實擷取的第三方貼文頁面或格式清單的測試；公開版不附這些頁面，宣告修改讓它們在缺檔時略過（BUILD-SPEC 第 9 節） | `docs/BUILD-SPEC.md` §9 |
+| 略過的 40 項是什麼 | 需要真實擷取的第三方貼文頁面、X 的真實回應或格式清單的測試；公開版不附這些資料，缺檔時略過（BUILD-SPEC 第 9 節） | `docs/BUILD-SPEC.md` §9 |
 | 分層測試的兩側 | 隨附版 `failed=0 passed=22`；弄壞版（核心模組 import `mfp.sheet`）`failed=1 passed=21` | K1b |
 | `mfp sheet` 找已知剪接 | 8 色影片每段 2 秒：找到 `[2, 4, 6, 8, 10, 12, 14]`，8 格 | K2a |
 | `mfp sheet` 靜態影片 | 12 秒靜態：0 個剪接 | K2b |
 | 字幕行只在給了字幕時掛上 | 有 `--subs`：清單含字幕行；沒有：不含，且標明 `speech NOT covered` | K2c |
 | 正向對照有效 | 隨附版 7 個剪接；弄壞版（`CUT_SCORE_FLOOR = 250`）0 個 | K2d |
-| 套件檔案集 | `kit.json` 宣告 6 個、實際 6 個；多放一個檔案後實際 7 個 | K3a、K3b |
-| 沒有 AI 模型 SDK | `src/`（56 個 .py）命中 0；植入 `import anthropic` 命中 1 | K4 |
-| GUI 測試（`npm run check`） | 33 個測試檔、495 項通過 | K5（`--node`；`verify/fresh_clone_run.txt` 變體 A，本版 commit 的全新 clone） |
+| 套件檔案集 | `kit.json` 宣告 7 個、實際 7 個；多放一個檔案後實際 8 個 | K3a、K3b |
+| 沒有 AI 模型 SDK | `src/`（57 個 .py）命中 0；植入 `import anthropic` 命中 1 | K4 |
+| GUI 測試（`npm run check`） | 34 個測試檔、509 項通過 | K5（`--node`；`verify/fresh_clone_run.txt` 變體 A，本版 commit 的全新 clone） |
 | Electron 殼測試（`npm run check`） | 3 個測試檔、35 項通過 | K5（`--node`；同上） |
 | 驗收總結 | 加 `--node` 13 項全部通過（`verify/fresh_clone_run.txt` 變體 A）；不加 `--node` 11 項全部通過（`verify/controls_run.txt` 最後一行；擋掉 `winreg` 時同樣 11 項，變體 B） | 兩個檔案的 `SUMMARY` 行 |
 
 ### 發行安裝檔
 
 下列三個檔案由原始碼的來源 repo 在 2026-12-22 建置，建置紀錄（`BUILD.json`）的 commit 是
-`20cb32f1106d783a377a44fe71324a813597d940`（程式 2.4.0），建置時工作樹無未提交的變更；`reference-impl/` 複製自同一個 commit。
-兩者的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（262 個檔案位元組相同、50 個有宣告修改，換行正規化後比對，2026-12-22 量測）；安裝檔是用未修改的原始碼建置的。
+`9f83b11f3ea86664f7bb0abd69291f43f8781047`（程式 2.5.0），建置時工作樹無未提交的變更；`reference-impl/` 複製自同一個 commit。
+兩者的差異只有 `docs/BUILD-SPEC.md` 第 9 節宣告的那些（263 個檔案位元組相同、55 個有宣告修改，換行正規化後比對，2026-12-22 量測）；安裝檔是用未修改的原始碼建置的。
 
 | 檔案 | 大小（位元組） | sha256 |
 |---|---|---|
-| `media-fetch-pipeline-2.4.0-setup.exe` | 107,171,098 | `b1fa8489acb5c14688d6b4ef4798f83fa1447a49c31488079da2cc7557c645c7` |
-| `media-fetch-pipeline-2.4.0-portable.exe` | 106,950,858 | `04eebc1c04a31e5ede94ab3f4a22f63a217cff753d5a3ad7489a9ae916f6b8b0` |
-| `media-fetch-pipeline-2.4.0-ai-kit.zip` | 107,194,051 | `a471e5ed71cd1bd30f6d9de50452f762e6eb539c643b5a033410d70f747be588` |
+| `media-fetch-pipeline-2.5.0-setup.exe` | 107,191,353 | `75443b31c7f2b6d876d5a158c3e214ea9107fb84fe94a98e339e169172756a3b` |
+| `media-fetch-pipeline-2.5.0-portable.exe` | 106,971,117 | `f5034bc7a1daf8b65da8d039e070986c45f95bc35bae1ca7ab04b3f755fdcdc6` |
+| `media-fetch-pipeline-2.5.0-ai-kit.zip` | 107,216,290 | `6abd1d7f3a6c23f752968be482bb4cd8001571a4c4d9cf4035cdedc5ecf9ba53` |
 
 對解開的安裝內容、ai-kit zip 的每個成員，以及壓縮在執行檔裡的程式模組做過字串搜尋（紀錄在 [`verify/installer_string_scan.txt`](../verify/installer_string_scan.txt)；掃描器讀的是維護者的私人名單，所以不隨附）：
 作者自己寫的內容（程式模組、介面、技能檔、工具包）0 命中；第三方二進位檔裡有幾處巧合的子字串，逐一看過前後內容，都不是路徑、代號或作者設定的名稱。安裝檔內含 Electron 與 Chromium、PyInstaller 打包的 Python 執行環境與相依套件；**不含 yt-dlp 與 ffmpeg**。
@@ -57,6 +57,9 @@
 | P-100 | Bilibili 同一個音軌放在兩台伺服器，其中一份中間有缺口：重試同一個網址永遠停在同一個位元組，所以斷滿次數後，有另一個來源的位址時就換過去，從斷點接著下載 | 2026-12-22 實測：在 3,181,951 位元組斷線 3 次，換來源後 22,156,850 位元組完整、解碼無誤 |
 | D-170 | 列出的項目缺了一個就不是成功：結束碼不為 0，並指名失敗類別（X 頁面上看得到、但沒能列出的東西不算，只寫在 `degradedReason`） | 2026-12-22；上面那次斷線原本以 exit 0 結束 |
 | P-101 | X 的圖片由貼文頁面讀取，用貼文編號認身分；頁面上有、但沒拿到的東西要明說 | 2026-12-22 實測：一則 20 張圖的公開貼文，20 張全部取得 |
+| P-102 | X 貼文的影片不一定是那則貼文的：可能在被引用的貼文、連到的網頁，或是別人的影片又貼一次。歸屬由 X 自己給 yt-dlp 的回應判定，讀不到就註明沒有核對 | 2026-12-22 實測：九則公開貼文，各對應一種情形，結果都符合預期；轉貼（repost）沒有量過 |
+| D-171 | 不是貼文自己的影片照樣下載，並標明出處；每一個會顯示檔案的地方都要帶著出處 | 2026-12-22，作者裁定 |
+| D-172 | 引導套件的 `SKILL.md` 只放每則貼文都用得到的，出狀況才查的放 `REFERENCE.md`；沒有任何訊號會提醒 AI 去查的規則留在 `SKILL.md` | 2026-12-22 |
 | O-3 | 本機 API 只綁回送位址、拒絕跨站請求 | 設計決定 |
 | P-62 | 分析側輸出一律 create-only | 決策紀錄的陷阱條目 |
 
@@ -73,13 +76,14 @@
 | 核心不依賴擴充（D-146） | 程式強制（測試）：每個核心模組不得 import 擴充；每個模組都要被分類；閘門有自己的正向對照 | `tests/unit/test_layering.py:97`、`:113`、`:136`；`verify/run_controls.py` K1b |
 | 抓回的執行檔要比對發行方公布的指紋，不符就刪除（toolchain） | 程式強制：不符時刪除暫存檔並丟出錯誤；整份 ai-kit 的位元組變動也被測試抓到 | `src/mfp/toolchain.py:663`；`tests/unit/test_build_ai_kit.py:94` |
 | mfp 不跑判斷模型（D-88） | 部分：`src/` 沒有 import 任何模型 SDK 由驗收腳本檢查（含植入的正向對照）；「不問這代表什麼」的設計準則是流程規則 | `verify/run_controls.py:202`（K4）；`src/mfp/brief.py:3`（宣告） |
-| 分析側輸出 create-only（P-62） | 部分：貼文文字檔存在就不覆寫（程式）；其他分析檔的覆寫由 `brief-save` 以附加方式處理，不是通用閘門 | `src/mfp/brief.py:544`（說明）、`:555`（`path.exists()` 檢查） |
+| 分析側輸出 create-only（P-62） | 部分：貼文文字檔存在就不覆寫（程式）；其他分析檔的覆寫由 `brief-save` 以附加方式處理，不是通用閘門 | `src/mfp/brief.py:545`（說明）、`:556`（`path.exists()` 檢查） |
 | `mfp sheet` 找得到剪接、靜態影片不產生剪接 | 程式強制（測試）：已知剪接清單與靜態負向對照 | `tests/unit/test_sheet.py:224`、`:249`；`verify/run_controls.py` K2a、K2b、K2d |
 | 沒給字幕就明說沒聽過 | 程式強制：清單寫入 `speech NOT covered`；驗收 K2c 兩側印出 | `src/mfp/sheet.py:435`；`verify/run_controls.py` K2c |
 | `mfp sheet` 只讀本機檔案、不做 OCR 或語音辨識 | 部分：模組只 import 標準函式庫、`mfp` 自己的模組與 ffmpeg 子行程，沒有網路或模型程式庫（可由 import 清單讀出）；沒有專門測試鎖住這點 | `src/mfp/sheet.py:37-52`（import 清單）；另有 Pillow（`:54-55`，影像合成用，非網路或模型） |
-| 列出的項目沒抓到，結束碼就不是 0，並指名類別（D-170） | 程式強制（測試） | `tests/unit/test_brief_cli.py:749`、`:1127`；`tests/unit/test_post_brief_kit.py:224` |
+| 列出的項目沒抓到，結束碼就不是 0，並指名類別（D-170） | 程式強制（測試） | `tests/unit/test_brief_cli.py:749`、`:1127`；`tests/unit/test_post_brief_kit.py:247` |
 | 換伺服器只接同一份檔案：總長度不同、或回應不是從斷點開始，就不接（P-100） | 程式強制（測試，含本機假伺服器）；平台是否真的給得出另一台不在測試範圍 | `tests/unit/test_download.py:486`、`:538`、`:556` |
 | X 貼文只拿自己的圖，不拿引用貼文或別人回覆的圖（P-101） | 程式強制（測試，用合成頁面）；X 改版後是否仍成立不宣稱 | `tests/unit/test_extract_x.py:135`、`:248` |
+| X 影片不是貼文自己的就標出處，讀不到 X 的回應就註明沒有核對（P-102、D-171） | 程式強制（測試，用合成的回應）：引用、連結、沿用三種各有測試，輸出、`_info.txt` 與引導套件也有；X 改變格式後是否仍成立、轉貼（repost）怎麼算，不宣稱 | `tests/unit/test_x_response.py:269`、`:303`、`:349`、`:437`；`tests/unit/test_origin_reporting.py:87`、`:127`；`tests/unit/test_post_brief_kit.py:115` |
 | 一張表讀到的東西對不對 | **不宣稱**：取決於呼叫者的 AI；程式只保證格子、時間、號碼、字幕行的對應 | n/a |
 | 解說內容的正確性、是否已分析的判斷品質 | **流程規則**：`mfp analyzed` 只回答有沒有、在哪，不回答內容；引導套件靠 AI 助理遵守 | `kits/post-brief/START-HERE.md`、`skill/SKILL.md` |
 | `analyzed --cases` 的網址比對（D-169）只認同一個位址的不同寫法，不把不同位址併成一個 | 證據等級 0 到 1：範例測試加兩張列舉表（寫法不同但相同的 `SAME`、看似相近但不同的 `DIFFERENT`），沒有屬性測試（property-based test）；`tests/unit/test_caselib.py:161` 的測試讓表在沒有正規化函式時失敗（正向對照）。原 repo 決策紀錄裡「對真實案例庫自我一致」的數字來自作者自己的案例庫，讀者無法重現，這裡不當證據 | `tests/unit/test_caselib.py:61`、`:89`、`:161` |
@@ -92,5 +96,5 @@
 - **平台相容性是時間點量測**：Instagram、Threads、X、Bilibili、YouTube 的讀取依賴頁面結構與 yt-dlp 版本；隨附測試證明「對當時擷取的頁面正確」，不證明現在的網站仍然相同。
 - **GUI 圖片是瀏覽器渲染**：README 的四張畫面由 vite 開發伺服器在瀏覽器擷取，不是 Electron 視窗的截圖。
 - **安裝檔未簽章、由原作者環境建置**：本 repo 沒有可重現建置的宣稱；來源與安裝檔的對應只靠 `BUILD.json` 的 commit 與本文件的雜湊。
-- **公開版略過的 31 項測試**所驗證的行為（對真實貼文頁面的解析）在這個 repo 裡沒有證據；它們在原 repo 通過。
+- **公開版略過的 40 項測試**所驗證的行為（對真實貼文資料的解析）在這個 repo 裡沒有證據；它們在原 repo 通過。
 - **`mfp sheet` 的格數、閾值是經驗值**：常數與其理由寫在 `src/mfp/sheet.py` 與 D-167，沒有在大量真實影片上做統計驗證。

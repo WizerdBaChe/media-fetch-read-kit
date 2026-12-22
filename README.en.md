@@ -91,7 +91,7 @@ For public Instagram / Threads / YouTube / X / Bilibili posts: one command saves
 Paste this into Claude Code (or another agent that can read files and run Python):
 
 ```text
-Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.4.0 (pin v2.4.0, not main) and follow it:
+Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.5.0 (pin v2.5.0, not main) and follow it:
 1. Run verify/run_controls.py first and compare the result with verify/controls_run.txt, then tell me;
 2. Tell me how you plan to install (run from source, or use the installers attached to the Release) and wait for my confirmation;
 3. After I confirm, set mfp up and run `mfp agent-register` so you learn to use it yourself.
@@ -112,9 +112,9 @@ You get `sheet.png` (the sheet) and a same-named `sheet.md` (each cell's time, f
 
 ### Install the desktop app (no Python)
 
-Download `media-fetch-pipeline-2.4.0-setup.exe` (installer) or `-portable.exe` from [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest). To let an AI assistant use it too, download `-ai-kit.zip` (the guided kit, the installer and SHA256SUMS). Hashes and how the installers map to the source are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
+Download `media-fetch-pipeline-2.5.0-setup.exe` (installer) or `-portable.exe` from [Releases](https://github.com/WizerdBaChe/media-fetch-read-kit/releases/latest). To let an AI assistant use it too, download `-ai-kit.zip` (the guided kit, the installer and SHA256SUMS). Hashes and how the installers map to the source are in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 
-The three Release files and this source come from the same commit and do the same things. **Instagram, Threads, and X posts without a video (pictures or text) need Chrome on the computer** (no login); X videos, YouTube and Bilibili do not. If you installed 2.2.0 or earlier, update it before you use the `caseLibraries` setting: the older build does not know that field and resets the whole config to defaults.
+The three Release files and this source come from the same commit and do the same things. **Instagram, Threads, and X posts without a video (pictures or text) need Chrome on the computer** (no login); X videos, YouTube and Bilibili do not. If you installed 2.2.0 or earlier, update it before you use the `caseLibraries` setting: the older build does not know that field and resets the whole config to defaults. The download queue behaves the same way: an older build cannot read a queue that 2.5.0 has written, so going back to one starts with an empty queue (the file is kept, renamed `queue.json.corrupt`).
 
 ### Everyday commands
 
@@ -155,13 +155,21 @@ flowchart LR
 
 </details>
 
-## What is in this release (v2.4.0)
+## What is in this release (v2.5.0)
 
-- **Pictures of X posts are saved now**: only video posts worked before, and a picture post answered "nothing to download". The pictures are read from the post's own page, the author's own continuation posts included; what that page read could not take (the pictures of a quoted post, for example) is noted in `degradedReason`. **Exception: a post with both a video and pictures yields the video only, with no note.** Needs Chrome, no login. After a page change the author's name had been read as the post's text; that is fixed too.
+- **A video in an X post now says whose it is**: any video reachable from the post used to be filed under the person who posted it, even when it sat in the post being quoted, on a page the post links to, or was another account's video shown again. It is still downloaded, and now names its source (`origin`: which page, and who posted it) in the command output, in the `_info.txt` beside the video, in the desktop app and in the guided kit.
+- **More of an X post with a video arrives**: every video is listed (only the first was before), pictures beside a video are saved too, and a long text is saved whole (it used to stop at about 280 characters). None of this needs Chrome.
+- **When whose it is cannot be settled, it says so**: if X's own answer cannot be read, you still get the video, with a note (`degradedReason`) that nobody checked. The desktop app's download queue does not show that note yet.
+- **Guided kit 1.5.0**: the table that is only needed when something goes wrong moved to a new file, `REFERENCE.md`, so an AI reads less on an ordinary post. With an older `mfp` that cannot say whose a video is, the kit no longer credits it to the author of the post.
+- **X video files are named after the post's id** (it was the video's id): fetching a post again that you fetched before adds a file under the new name and leaves the old one alone.
+
+v2.4.0:
+
+- **Pictures of X posts are saved now**: only video posts worked before, and a picture post answered "nothing to download". The pictures are read from the post's own page, the author's own continuation posts included; what that page read could not take (the pictures of a quoted post, for example) is noted in `degradedReason`. A post with both a video and pictures yields both from 2.5.0 on. Needs Chrome, no login. After a page change the author's name had been read as the post's text; that is fixed too.
 - **A Bilibili download that stops halfway continues on a second server when there is one**: the same file sits on two servers, and one copy can have a hole, so every retry stopped at the same byte. When no second address is known, the error says where it broke off (`transfer_interrupted`).
 - **A failed download no longer reads as success**: when any listed item did not arrive, `mfp brief` and the guided kit exit non-zero and name the item and the class of failure. What an X page read could not list (a picture that did not load, for example) is not counted: as long as the post still has words or pictures to hand over, the exit code stays 0 and the gap is only in the note.
 - **If a script of yours reads exit codes, note this**: besides the item above, `mfp brief` now exits with the failure's own code when a post cannot be read, no longer always 1; `mfp fetch` and `mfp probe` open the page when yt-dlp finds no video in an X post, which spends one more unit of the local fetch budget; where they exited 3, they can now also exit 6 (no Chrome), 4 (the platform refuses), 7 (budget spent) or 5 (the post is not on the page: removed, visible only when logged in, or the page changed).
-- **The installers are rebuilt**: installer, portable build and `-ai-kit.zip` come from the same commit as this source and hold every feature and fix listed below. The program's version now equals this repository's, so there is no program version 2.3.
+- **From this version on the installers and the source come from the same commit**: the program's version equals this repository's too, so there is no program version 2.3.
 - **The cause of the crash at start on Linux and macOS (from source) is removed**: `doctor.py` needed the Windows registry module as it loaded (found by an outside cold run on Ubuntu 24.04). The fix was checked by simulation on Windows only, not re-run on Linux or macOS.
 - **A `NO_PROXY` entry such as `[::1]`** (common in containers and cloud VMs) is now named as the cause of the failed connection (error code `proxy_env_invalid`, exit 6) instead of a bare `Invalid port`.
 
@@ -199,11 +207,11 @@ Since v2.2.0:
 
 ## Limits
 
-- **Public posts only**: no login, no account or feed crawling. When a platform changes or hardens, reading a page can fail; with a too-old yt-dlp some platforms are refused before any action, with the reason stated. What X lets a logged-out reader see is limited: a post with both a video and pictures yields the video only, with nothing telling you so, and a post with no video of its own that links to one elsewhere can come back as that other video; details are in [`reference-impl/docs/`](reference-impl/docs) and the decision record.
+- **Public posts only**: no login, no account or feed crawling. When a platform changes or hardens, reading a page can fail; with a too-old yt-dlp some platforms are refused before any action, with the reason stated. What X lets a logged-out reader see is limited: whose a video is can be settled only when X gives its full answer, and otherwise a note says nobody checked; a repost of somebody else's post has not been measured on a real one; details are in [`reference-impl/docs/`](reference-impl/docs) and the decision record.
 - **`mfp sheet` is layout, not understanding**: no OCR, no speech recognition, and subtitles burned into the picture are not read by it; to get caption lines you supply a `.srt` / `.vtt`. What gets read off the sheet depends on your AI.
 - **It stops the careless, not the evasive**: tests and gates catch misconfiguration and regressions; they are not an adversarial security proof. The server binds loopback only and refuses cross-site requests, but this is a single-machine, single-user tool, not a multi-user service. The enforcement map is in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
 - **Engines are not bundled**: yt-dlp and ffmpeg are fetched by `mfp tools --install` and installed only after matching the digest the publisher announces; neither this repo nor the installers contain them. Fetching needs a network.
-- **Tested on Windows 11 + Python 3.12 only** (Node v24.22.1 was used to build and test the GUI; no older version was tried). 31 of the shipped tests (those that need really captured post pages) are skipped in this public tree, because such pages are third-party content and are not shipped; the acceptance script records the actual skip count.
+- **Tested on Windows 11 + Python 3.12 only** (Node v24.22.1 was used to build and test the GUI; no older version was tried). 40 of the shipped tests (those that need really captured post data) are skipped in this public tree, because such data is third-party content and is not shipped; the acceptance script records the actual skip count.
 - **The GUI pictures are browser renders**, not Electron window screenshots; the Electron shell is covered by the shipped tests and the Release installers, not by a manual check here.
 - **The installers** were built in the author's environment (see EVIDENCE) and their application ID differs from the one in this repo's `electron/package.json` (a declared edit in the public tree); a build of your own therefore installs side by side with the Release installer instead of over it.
 - More limits and the manual acceptance list: [`docs/DEVELOPER.md`](docs/DEVELOPER.md#限制).

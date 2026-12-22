@@ -2,8 +2,8 @@
 
 ## What this repository is (facts, for any reader)
 
-- **Contents:** release v2.4.0 of `mfp` (media-fetch-pipeline), program version 2.4.0. The Release installers and the
-  ai-kit zip are built from the same origin commit as this source (`20cb32f`), so they behave the same;
+- **Contents:** release v2.5.0 of `mfp` (media-fetch-pipeline), program version 2.5.0. The Release installers and the
+  ai-kit zip are built from the same origin commit as this source (`9f83b11`), so they behave the same;
   what changed since 2.2.0 is in `CHANGELOG.md`.
   The program: a Windows CLI that saves the media
   of a public Instagram, Threads, YouTube, X or Bilibili post and never logs in, an Electron + React desktop
@@ -27,7 +27,7 @@
 - **What was run:** Windows 11, Python 3.12.7, pytest 9.1.1, Node with vitest for `gui/` and `electron/`. Results are
   in `verify/controls_run.txt` (shipped pytest suite, layering control, `mfp sheet` on synthetic clips with
   known cuts and a static clip, kit file-set check, no-model-SDK scan, optional node checks). What was not run
-  or not claimed is in `docs/EVIDENCE.md`: 31 shipped tests that need real captured third-party pages are
+  or not claimed is in `docs/EVIDENCE.md`: 40 shipped tests that need real captured third-party data are
   skipped by design, the Electron shell was not driven by hand here, and the README GUI pictures are
   browser renders, not Electron screenshots.
 - **Network and side effects:** the acceptance controls make no network call and call no model; they copy
@@ -80,8 +80,8 @@ anything else. Never edit a control to make it pass.
 | Get yt-dlp and ffmpeg | `mfp tools --install yt-dlp`, `mfp tools --install ffmpeg` (downloads, verifies the publisher digest) | yes: it downloads executables |
 | Put `mfp` on PATH | `mfp install-path --dry-run`, then `mfp install-path` | yes: per-user PATH change |
 | Teach your own agent | `mfp agent-register --dry-run`, then `mfp agent-register --target <claude\|codex\|droid\|agents-md>` | yes: writes into your configuration |
-| Use the desktop app | download `media-fetch-pipeline-2.4.0-setup.exe` or `-portable.exe` from the Release | yes: it is an executable |
-| Give an AI assistant the guided kit | download `media-fetch-pipeline-2.4.0-ai-kit.zip` from the Release; its files are `reference-impl/kits/post-brief/kit.json` "files" plus the installer and `SHA256SUMS`. | yes |
+| Use the desktop app | download `media-fetch-pipeline-2.5.0-setup.exe` or `-portable.exe` from the Release | yes: it is an executable |
+| Give an AI assistant the guided kit | download `media-fetch-pipeline-2.5.0-ai-kit.zip` from the Release; its files are `reference-impl/kits/post-brief/kit.json` "files" plus the installer and `SHA256SUMS`. | yes |
 | Build the desktop app yourself | `reference-impl/scripts/README.md` ("Building the desktop app"); needs Node 20+, PyInstaller | yes: long, writes `release/` |
 
 Chrome: Instagram, Threads, and X posts without a video (pictures or text) are read from the page in the user's own
@@ -89,12 +89,18 @@ Chrome, with no login. Never install Chrome for the user; without it those posts
 
 Exit codes: `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any listed item did not arrive, even when a
 package was printed; `skipped[]` names the item and its `errorCode`. Exit 0 is not proof of a complete X post: what the
-page showed and the read could not list is only in `degraded` / `degradedReason`, and a post mixing a video and pictures
-yields the video with no note. On 4 (the platform refuses) or 7 (local budget spent) stop, do not retry.
+page showed and the read could not list is only in `degraded` / `degradedReason`. On 4 (the platform refuses) or 7
+(local budget spent) stop, do not retry.
+
+Whose video (X): an item whose `origin` is not null is not the post's own. Credit `origin.author`, never the author of
+the post, and tell the user where it is from. Credit nobody when `degradedReason` says it "was not checked", or when the
+row has no `origin` key at all (an `mfp` older than 2.5.0, which cannot tell).
 
 Config hazard before `mfp install-path` or `mfp agent-register`: the config model forbids unknown keys, so an installed
 build older than `caseLibraries` (2.2.0 and earlier) that reads a config containing it resets the whole file to
 defaults. Check which `mfp` is on PATH (`where mfp`) and update an old one before you write `caseLibraries`.
+The download queue has the same hazard: a desktop app older than 2.5.0 cannot read a queue 2.5.0 has written, renames it
+to `queue.json.corrupt` and starts empty. Do not run an older build on the same settings folder.
 
 ## Adaptation rules
 
