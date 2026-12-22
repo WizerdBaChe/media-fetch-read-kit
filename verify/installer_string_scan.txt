@@ -5,18 +5,21 @@
 # The setup and portable installers are compressed archives of this same tree.
 planted positives: 99 of 99 patterns fire on their own needle (account-name token, workspace path, mail token, the
   names-list entries, and the third-party ids and handles that docs/BUILD-SPEC.md section 9 replaces)
-build: version 2.5.0, commit 9f83b11f3ea86664f7bb0abd69291f43f8781047, 0 uncommitted path(s)
+build: version 2.5.0, commit 18b34c4586eb0c7592b96354df97c326938013a4, 0 uncommitted path(s)
 scanned 186 files, 521 MB (unpacked installer tree + zip members)
 program modules opened in mfp.exe: 54
 program modules opened in mfp-sidecar.exe: 47
 in text the author wrote (program modules, web bundle, app.asar, skill files, kit files): 0 hits
 in third-party binaries, read by hand:
   names-list entry #1: 3 files  ['sw.pak', 'libcrypto-3.dll', '<app>.exe']
+    and 1 place in the compressed bytes of the setup inside the ai-kit zip
   account-name token: 4 files  ['es.pak', 'ms.pak', '_imagingft.cp312-win_amd64.pyd', '<app>.exe']
   one 4-letter handle: 1 file  ['<app>.exe']
 # Reading of those hits (done for 2.4.0; 2.5.0 has the same hits in the same files): the first two are coincidental substrings (context bytes inspected): a Swahili, a Spanish and a
 # Malay locale string, a Chromium string table and compiled library code. The third is four letters long and sits
-# inside a run of base64 text in Electron's own executable.
+# inside a run of base64 text in Electron's own executable. New in 2.5.0: the match in the compressed setup is chance:
+# four letters, in another letter case than the name, in data of 7.96 bits of entropy per byte, where a file of that size
+# is expected to hold 0.4 such matches. The setup's unpacked contents are the scanned tree above.
 # Control (run for 2.4.0): the same scan on an earlier build of that day, which still named three real posts in docstrings,
 # reported those modules and exited 1. Those ids were removed at the origin and the installers rebuilt.
 # Not covered: names shorter than four bytes inside third-party binaries (they match by chance everywhere), the

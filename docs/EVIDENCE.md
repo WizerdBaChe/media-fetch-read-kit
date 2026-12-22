@@ -31,9 +31,9 @@
 
 | 檔案 | 大小（位元組） | sha256 |
 |---|---|---|
-| `media-fetch-pipeline-2.5.0-setup.exe` | 107,191,353 | `75443b31c7f2b6d876d5a158c3e214ea9107fb84fe94a98e339e169172756a3b` |
-| `media-fetch-pipeline-2.5.0-portable.exe` | 106,971,117 | `f5034bc7a1daf8b65da8d039e070986c45f95bc35bae1ca7ab04b3f755fdcdc6` |
-| `media-fetch-pipeline-2.5.0-ai-kit.zip` | 107,216,290 | `6abd1d7f3a6c23f752968be482bb4cd8001571a4c4d9cf4035cdedc5ecf9ba53` |
+| `media-fetch-pipeline-2.5.0-setup.exe` | 107,169,212 | `a2a00ad070733ed251ad526440daadf6ed1232632af6d63381892292acff062e` |
+| `media-fetch-pipeline-2.5.0-portable.exe` | 106,948,967 | `926bb9c3231207487c6d1d022614292c064d47edade85ad4c135b68e677139bf` |
+| `media-fetch-pipeline-2.5.0-ai-kit.zip` | 107,194,149 | `abaa9fd7274ee1192a8d9e1faa3e49c8835037ceccac5b680b91c0fa2d97bb66` |
 
 對解開的安裝內容、ai-kit zip 的每個成員，以及壓縮在執行檔裡的程式模組做過字串搜尋（紀錄在 [`verify/installer_string_scan.txt`](../verify/installer_string_scan.txt)；掃描器讀的是維護者的私人名單，所以不隨附）：
 作者自己寫的內容（程式模組、介面、技能檔、工具包）0 命中；第三方二進位檔裡有幾處巧合的子字串，逐一看過前後內容，都不是路徑、代號或作者設定的名稱。安裝檔內含 Electron 與 Chromium、PyInstaller 打包的 Python 執行環境與相依套件；**不含 yt-dlp 與 ffmpeg**。
