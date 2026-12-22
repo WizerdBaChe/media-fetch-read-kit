@@ -3,7 +3,7 @@
 ## What this repository is (facts, for any reader)
 
 - **Contents:** release v2.5.0 of `mfp` (media-fetch-pipeline), program version 2.5.0. The Release installers and the
-  ai-kit zip are built from the same origin commit as this source (`9f83b11`), so they behave the same;
+  ai-kit zip are built from the same origin commit as this source (`18b34c4`), so they behave the same;
   what changed since 2.2.0 is in `CHANGELOG.md`.
   The program: a Windows CLI that saves the media
   of a public Instagram, Threads, YouTube, X or Bilibili post and never logs in, an Electron + React desktop
@@ -94,13 +94,15 @@ page showed and the read could not list is only in `degraded` / `degradedReason`
 
 Whose video (X): an item whose `origin` is not null is not the post's own. Credit `origin.author`, never the author of
 the post, and tell the user where it is from. Credit nobody when `degradedReason` says it "was not checked", or when the
-row has no `origin` key at all (an `mfp` older than 2.5.0, which cannot tell).
+row has no `origin` key at all (an `mfp` older than 2.5.0, which cannot tell). The same note means that pictures beside the
+video were not listed and a long text may be cut.
 
 Config hazard before `mfp install-path` or `mfp agent-register`: the config model forbids unknown keys, so an installed
 build older than `caseLibraries` (2.2.0 and earlier) that reads a config containing it resets the whole file to
 defaults. Check which `mfp` is on PATH (`where mfp`) and update an old one before you write `caseLibraries`.
 The download queue has the same hazard: a desktop app older than 2.5.0 cannot read a queue 2.5.0 has written, renames it
-to `queue.json.corrupt` and starts empty. Do not run an older build on the same settings folder.
+to `queue.json.corrupt` and starts empty; `mfp fetch --manifest` of an older build exits 2 on a `manifest.json` 2.5.0 saved.
+Do not run an older build on the same settings folder.
 
 ## Adaptation rules
 

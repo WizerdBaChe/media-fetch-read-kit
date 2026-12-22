@@ -1,7 +1,7 @@
 # BUILD SPEC - media-fetch-read-kit: a public-post media fetcher with a contact-sheet reader for AI
 
 Audience: an agent (or a human) that will rebuild, adapt or verify this program. Machine-read: English.
-Origin: the author's private repository, branch `main`, commit `9f83b11f3ea86664f7bb0abd69291f43f8781047`
+Origin: the author's private repository, branch `main`, commit `18b34c4586eb0c7592b96354df97c326938013a4`
 (2026-12-22), program version 2.5.0. The Release installers are built from the same commit, without the declared
 edits of section 9.
 This pack: tag `v2.5.0`. Minor and major follow the program (from 2.4.0 on the two numbers are equal); a patch may be a
@@ -143,8 +143,8 @@ tests read `git ls-files`), and never touch the repository. Pass criteria: every
 ## 9. Declared edits relative to the origin (everything else is byte-identical)
 
 Of the 318 files under `reference-impl/`, 263 are byte-identical to the origin at the commit above and 55 differ
-(compared with line endings normalised; the files added since v2.2.1 are the case-library module and its tests, and
-`tests/unit/test_proxy_env.py`, which differs only by one Bilibili id from item 1).
+(compared with line endings normalised; of the files added since v2.4.0 three differ, only by the
+invented ids of item 1: `gui/src/shared/lib/origin.test.ts`, `tests/unit/test_origin_reporting.py`, `tests/unit/test_x_response.py`).
 The differences are produced by `_control/media-fetch-read-kit/refresh.py` (kept outside this repository) and are
 only these kinds; the original strings are not reproduced here.
 

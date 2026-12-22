@@ -9,34 +9,36 @@ Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the olde
 ## [2.5.0] - 2026-12-22
 
 New capability (whose video an X post holds), so a minor. `reference-impl/` is cut from origin commit
-`9f83b11f3ea86664f7bb0abd69291f43f8781047`; the Release installers and the ai-kit zip are built from that same commit.
+`18b34c4586eb0c7592b96354df97c326938013a4`; the Release installers and the ai-kit zip are built from that same commit.
 
 ### Added (in the program source)
 
 - `origin` on every item (`fetch` and `probe --json`, the three lists of `brief`, the queue, `_info.txt`, the queue row and
   the explain page of the desktop app): `null` for the post's own, otherwise `relation` (`quoted`: in the post it quotes;
-  `linked`: on a page it links to; `reused`: another account's, shown again), `url` and `author` (P-102, D-171). It is read
+  `linked`: on a page it links to; `reused`: another account's, shown again), `url` and `author` (P-102, D-171). `_info.txt`, the
+  command output and the desktop app show the page; the author's name is in the JSON and the kit. It is read
   from X's own answer to yt-dlp, so it costs no extra request and needs no Chrome.
 - X posts with a video: every video is listed (only the first was), the pictures beside a video come too, and a long text
   is whole (it stopped at about 280 characters, with nothing saying so).
-- `degradedReason` says when X's own answer could not be used, so whose video it is "was not checked". The queue row of
-  the desktop app does not show that note.
-- `kits/post-brief/` 1.5.0, object schema 5: `read.videos[].origin` and `read.imageOrigins`. The key is left out when `mfp` is
-  too old to say, which is not the same as `null`. New file `REFERENCE.md`: the table of symptoms moved there from
+- `degradedReason` says when X's own answer could not be used: whose video it is "was not checked", pictures beside it are not
+  listed, and a long text can be cut short. The queue row of the desktop app does not show that note.
+- `kits/post-brief/` 1.5.0, object schema 5: `read.videos[].origin` and `read.imageOrigins`. A video's `origin` key is left
+  out when `mfp` is too old to say, which is not the same as `null`; `imageOrigins` is then an empty list. New file `REFERENCE.md`: the table of symptoms moved there from
   `SKILL.md`; installing the kit copies three files now (D-172).
 
 ### Changed (behaviour a caller can depend on)
 
 - The manifest of an X video post is filed under the post's id (it was the video's id). File names change with it, so a
-  post fetched before is saved again under the new name; and `mfp brief` now finds and reuses a saved X video post.
+  post fetched before is saved again under the new name; and `mfp brief --with-video` now finds and reuses a saved X video post.
 - A queue that 2.5.0 has written cannot be read by an older build (its models forbid unknown keys): the older build
-  renames it to `queue.json.corrupt` and starts empty. 2.5.0 reads the older files.
+  renames it to `queue.json.corrupt` and starts empty. `mfp fetch --manifest` of an older build exits 2 on a `manifest.json`
+  2.5.0 saved, for the same reason; `brief-save` into such a folder still works. 2.5.0 reads the older files.
 - `mfp stack` on a post counts videos only; a picture beside the video is not a second video.
 
 ### Fixed (in the program source)
 
-- An X post without a video of its own came back as the video of the quoted post or of the linked page, under the poster's
-  name; for a linked page the author, words and date were that page's too.
+- An X post without a video of its own came back as the video of the quoted post, under the poster's name, or as that of the
+  linked page, with that page's author, words and date; nothing said so in either case.
 
 ### Not covered
 

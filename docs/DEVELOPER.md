@@ -178,8 +178,8 @@ python -X utf8 verify/run_controls.py $env:TEMP\mfrk-controls-2 --node  # 另外
 - 只在 Windows 11 + Python 3.12 實測；沒有 macOS 或 Linux 的結果。
 - 套件 `kits/post-brief/` 提到一個不隨附的選用語音轉字幕工具（`speech-subtitle-lite`）；沒有它時，影片的口說內容就是沒涵蓋。
 - 設定模型禁止未知欄位（`models.py` 的 `extra="forbid"`），不認得的欄位會讓程式重設整份設定。2.2.0 或更早的安裝版不認得 `caseLibraries`；同一台機器上還有舊版時，先更新再寫這個欄位。
-- X 影片是誰的，由 X 自己給 yt-dlp 的回應判定（`x_response.py`，P-102）。那份回應不是公開承諾的格式：讀不到或形狀變了，影片照給，並註明沒有核對。桌面程式的佇列列不顯示這個註記。
-- 沒有用真實貼文量過的 X 情形：轉貼（repost）；沿用別人影片的貼文與連到這種貼文的連結（只有合成資料）；引用別人貼文、但那則沒有影片的版面。廣告卡裡的圖片不取也不提。
+- X 影片是誰的，由 X 自己給 yt-dlp 的回應判定（`x_response.py`，P-102）。那份回應不是公開承諾的格式：讀不到或形狀變了，影片照給，並註明沒有核對、旁邊的圖片沒有列出、長文可能不完整。桌面程式的佇列列不顯示這個註記。
+- 沒有用真實貼文量過的 X 情形：轉貼（repost）；沿用別人影片的貼文、連到「只引用影片的貼文」的連結（這兩種只有合成資料）；引用別人貼文、但那則沒有影片的版面。廣告卡裡的圖片不取也不提。
 - Bilibili 換伺服器只在平台給了備用網址，或 yt-dlp 給的是 Akamai 那一台時才有得換；兩台都有缺口時會以 `transfer_interrupted` 結束並說出停在哪個位元組。
 - `--cases` 的網址比對是刻意保守的：不統一 Threads 的 `/share/<code>` 與它轉址的貼文網址、短連結（`b23.tv`、`bit.ly`）、GitHub 倉庫以外路徑的大小寫（見 `caselib.py` 的 `url_key` 說明）；漏掉命中，不誤報。
 - Release 的安裝檔應用程式 ID 與本 repo 的 `electron/package.json` 不同（宣告修改）；自己建置會與安裝檔並存。
