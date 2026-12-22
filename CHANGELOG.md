@@ -21,7 +21,8 @@ New capability (whose video an X post holds), so a minor. `reference-impl/` is c
 - X posts with a video: every video is listed (only the first was), the pictures beside a video come too, and a long text
   is whole (it stopped at about 280 characters, with nothing saying so).
 - `degradedReason` says when X's own answer could not be used: whose video it is "was not checked", pictures beside it are not
-  listed, and a long text can be cut short. The queue row of the desktop app does not show that note.
+  listed, and a long text can be cut short. A linked page's video is still labelled then; the note says the post's own words
+  and pictures are missing. The queue row of the desktop app does not show these notes.
 - `kits/post-brief/` 1.5.0, object schema 5: `read.videos[].origin` and `read.imageOrigins`. A video's `origin` key is left
   out when `mfp` is too old to say, which is not the same as `null`; `imageOrigins` is then an empty list. New file `REFERENCE.md`: the table of symptoms moved there from
   `SKILL.md`; installing the kit copies three files now (D-172).

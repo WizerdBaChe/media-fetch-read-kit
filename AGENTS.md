@@ -94,8 +94,8 @@ page showed and the read could not list is only in `degraded` / `degradedReason`
 
 Whose video (X): an item whose `origin` is not null is not the post's own. Credit `origin.author`, never the author of
 the post, and tell the user where it is from. Credit nobody when `degradedReason` says it "was not checked", or when the
-row has no `origin` key at all (an `mfp` older than 2.5.0, which cannot tell). The same note means that pictures beside the
-video were not listed and a long text may be cut.
+row has no `origin` key at all (an `mfp` older than 2.5.0, which cannot tell). A note that X's own answer "could
+not be used" also means the post's own pictures were not listed, and its text may be cut or missing.
 
 Config hazard before `mfp install-path` or `mfp agent-register`: the config model forbids unknown keys, so an installed
 build older than `caseLibraries` (2.2.0 and earlier) that reads a config containing it resets the whole file to

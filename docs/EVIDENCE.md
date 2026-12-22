@@ -83,7 +83,7 @@
 | 列出的項目沒抓到，結束碼就不是 0，並指名類別（D-170） | 程式強制（測試） | `tests/unit/test_brief_cli.py:749`、`:1127`；`tests/unit/test_post_brief_kit.py:247` |
 | 換伺服器只接同一份檔案：總長度不同、或回應不是從斷點開始，就不接（P-100） | 程式強制（測試，含本機假伺服器）；平台是否真的給得出另一台不在測試範圍 | `tests/unit/test_download.py:486`、`:538`、`:556` |
 | X 貼文只拿自己的圖，不拿引用貼文或別人回覆的圖（P-101） | 程式強制（測試，用合成頁面）；X 改版後是否仍成立不宣稱 | `tests/unit/test_extract_x.py:135`、`:248` |
-| X 影片不是貼文自己的就標出處，讀不到 X 的回應就註明沒有核對、圖片沒有列出（P-102、D-171） | 程式強制（測試，用合成的回應）：引用、連結、沿用三種各有測試，輸出、`_info.txt` 與引導套件也有；X 改變格式後是否仍成立、轉貼（repost）怎麼算，不宣稱 | `tests/unit/test_x_response.py:269`、`:303`、`:349`、`:437`；`tests/unit/test_origin_reporting.py:87`、`:127`；`tests/unit/test_post_brief_kit.py:115` |
+| X 影片不是貼文自己的就標出處，讀不到 X 的回應就註明沒有核對、圖片沒有列出（連結的影片仍標出處，註明缺的是貼文自己的文字和圖片；P-102、D-171） | 程式強制（測試，用合成的回應）：引用、連結、沿用三種各有測試，輸出、`_info.txt` 與引導套件也有；X 改變格式後是否仍成立、轉貼（repost）怎麼算，不宣稱 | `tests/unit/test_x_response.py:269`、`:303`、`:349`、`:437`；`tests/unit/test_origin_reporting.py:87`、`:127`；`tests/unit/test_post_brief_kit.py:115` |
 | 一張表讀到的東西對不對 | **不宣稱**：取決於呼叫者的 AI；程式只保證格子、時間、號碼、字幕行的對應 | n/a |
 | 解說內容的正確性、是否已分析的判斷品質 | **流程規則**：`mfp analyzed` 只回答有沒有、在哪，不回答內容；引導套件靠 AI 助理遵守 | `kits/post-brief/START-HERE.md`、`skill/SKILL.md` |
 | `analyzed --cases` 的網址比對（D-169）只認同一個位址的不同寫法，不把不同位址併成一個 | 證據等級 0 到 1：範例測試加兩張列舉表（寫法不同但相同的 `SAME`、看似相近但不同的 `DIFFERENT`），沒有屬性測試（property-based test）；`tests/unit/test_caselib.py:161` 的測試讓表在沒有正規化函式時失敗（正向對照）。原 repo 決策紀錄裡「對真實案例庫自我一致」的數字來自作者自己的案例庫，讀者無法重現，這裡不當證據 | `tests/unit/test_caselib.py:61`、`:89`、`:161` |
