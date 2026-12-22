@@ -393,7 +393,7 @@ MANIFEST = json.loads((KIT / "kit.json").read_text(encoding="utf-8"))
 #: A reader elsewhere cannot follow any of them, and some name the builder.
 PERSONAL = [
     re.compile(r"[A-Za-z]:\\Users\\(?!<)[^\\\s]+", re.I),
-    re.compile(r"[A-Za-z]:[\\/]+(AIWork|SHARE|WORK)\b", re.I),
+    re.compile(r"[A-Za-z]:[\\/]+(PROJECTS|WORK)\b", re.I),
     re.compile(r"~[\\/]\.claude[\\/](tools|references|ops|rules|hooks)\b"),
     re.compile(r"\b(AssetVault|obsidian)\b", re.I),
 ]

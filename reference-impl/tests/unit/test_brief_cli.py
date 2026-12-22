@@ -1161,6 +1161,22 @@ class TestATextOnlyPost:
         # package field is one INV-B6 obliges the GUI to render.
         assert "links" not in payload["untrusted"]
 
+    @pytest.mark.parametrize("reason", [None, "the page also shows 3 picture(s) it links to and did not load"])
+    def test_a_post_whose_pictures_did_not_load_is_not_said_to_have_none(
+        self, tmp_path, monkeypatch, capsys, reason
+    ) -> None:
+        """Exit 0 either way: a gap in a page read is a note, not a failed item."""
+        manifest = self.text_only(monkeypatch)
+        manifest.degraded, manifest.degraded_reason = reason is not None, reason
+
+        code = cli.main(["brief", THREADS_SHARE, "--out", str(tmp_path / "out"), "--json"])
+        printed = capsys.readouterr()
+
+        assert code == 0
+        assert json.loads(printed.out)["degradedReason"] == reason
+        assert ("this post has no images to look at" in printed.err) is (reason is None)
+        assert ("no image was read from this post" in printed.err) is (reason is not None)
+
     def test_the_words_and_links_land_in_the_post_file(
         self, tmp_path, monkeypatch, capsys
     ) -> None:

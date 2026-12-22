@@ -1640,8 +1640,11 @@ def _emit_brief(package: "BriefPackage", args: argparse.Namespace, say) -> int:
         say("this package is incomplete; --refresh fetches the post again")
     elif not package.images and not package.videos:
         # A video-only post fetched WITH its video did produce something to
-        # work from, even though there is nothing to look at.
-        say("this post has no images to look at")
+        # work from, even though there is nothing to look at. After a page read
+        # that left something out, "has no images" would contradict the line
+        # above it.
+        say("no image was read from this post" if package.degraded_reason
+            else "this post has no images to look at")
     return code
 
 
