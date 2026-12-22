@@ -28,10 +28,12 @@ commit. The program's own version string moves from 2.2.0 to 2.4.0, equal to thi
 - `mfp brief` and `kits/post-brief/pb.py kit` exit non-zero when any listed item did not arrive, even when other
   items arrived and a package was printed; `skipped[]` rows carry `errorCode` and `detail` (D-170; kit 1.3.0, object
   schema 4). A script that relied on exit 0 there was being told a failure was a success.
-  What an X page read could not list is not an item: exit 0, with the gap in `degradedReason`.
-- `mfp fetch` and `mfp probe` on an X post without a video open its page and spend one unit of the local fetch budget.
-  Where they exited 3, they now exit 0 with the pictures, 3 when the page holds none, 6 without Chrome, 4 when the
-  platform refuses, 5 when the page has changed.
+  What an X page read could not list is not an item: exit 0 with the gap in `degradedReason`, or 3 when the post then has
+  neither words nor pictures to hand over.
+- `mfp fetch` and `mfp probe` open the page when yt-dlp finds no video in an X post, and spend one more unit of the local
+  fetch budget on it. Where they exited 3, they now exit 0 with the pictures, 3 when the page holds none, 6 without
+  Chrome, 4 when the platform refuses, 7 when the budget is spent, and 5 when the post is not on the page (removed,
+  visible only when logged in, or the page has changed).
 - `mfp brief` on a post that could not be read at all exits with that failure's own code (3, 4, 5, 6 or 7) instead of
   always 1.
 - `pb.py save` clamps `mfp`'s exit 2 and 3 to 1, as `kit` did.
