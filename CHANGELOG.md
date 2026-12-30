@@ -20,8 +20,8 @@ Documentation revision. The program is unchanged: `reference-impl/` is still the
 
 ### Added (in this repository)
 
-- README and README.en: what to do when YouTube stops working (check with `mfp doctor`, update yt-dlp, stop on exit 4
-  or 7, what to attach to a report).
+- README and README.en: what to do when YouTube stops working (stop on exit 4 or 7, update yt-dlp, confirm with
+  `mfp doctor`, what to attach to a report).
 - EVIDENCE: a manual YouTube check of 2026-12-31 with yt-dlp 2026.12.12.
 
 ## [2.5.0] - 2026-12-22

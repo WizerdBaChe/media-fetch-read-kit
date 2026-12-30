@@ -125,7 +125,7 @@ mfp sheet <video> --subs <.srt>  # video -> one numbered sheet (look closer: --f
 mfp brief <url>                  # fetch pictures and say where to write the explanation (your AI interprets)
 mfp analyzed <url>               # was this post analysed, and where
 mfp doctor                       # which external programs are present, and which copy is used
-mfp tools --install yt-dlp       # download and verify yt-dlp; replaces an older copy with the latest stable release
+mfp tools --install yt-dlp       # download and verify yt-dlp; an older copy mfp installed is replaced by the latest stable one
 mfp tools --install ffmpeg       # download and verify ffmpeg (neither is shipped in this repo or the installers)
 ```
 
@@ -133,10 +133,12 @@ mfp tools --install ffmpeg       # download and verify ffmpeg (neither is shippe
 
 The usual cause is an old yt-dlp: YouTube changes often, and yt-dlp has to keep up.
 
-1. Run `mfp doctor` and look at the version and status of yt-dlp.
-2. Run `mfp tools --install yt-dlp` to get the latest stable release, then fetch again. In the desktop app, use the update button on the diagnostics tab of the settings.
-3. Still failing? Read the exit code: **4** means the platform blocked or rate-limited you, **7** means this computer's hourly fetch budget is spent. Stop in both cases; do not keep retrying.
-4. To report a problem, include the output of `mfp doctor --json` and the full error message. They contain folder paths from your computer (possibly your user name), so check them before you post.
+1. Look at the exit code of the failure first. **7** means this computer's fetch budget is spent or cooling down: wait until the time it names. **4** means the platform blocked or rate-limited you: stop, and do not keep retrying.
+2. Update yt-dlp: `mfp tools --install yt-dlp`. Do this even if `mfp doctor` says OK, because an old copy is still reported as OK. In the desktop app (its interface is in Chinese), open 「設定」 (settings) → 「診斷」 (diagnostics) and press 「更新到最新版」 (update to the latest version).
+3. Run `mfp doctor` to confirm the new version is the one in use (a yt-dlp path you set in the config file still wins), then fetch once more, only once.
+4. Still failing? Report it with the output of `mfp doctor --json` and the full error message. They contain folder paths from your computer (possibly your user name), so check them before you post.
+
+If the `mfp` command is not found, it is `resources\sidecar\mfp.exe` inside the install folder; run it by its full path.
 
 ## How it flows
 

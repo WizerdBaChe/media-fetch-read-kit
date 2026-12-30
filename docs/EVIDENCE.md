@@ -1,7 +1,7 @@
 # 證據（EVIDENCE）
 
 這份文件回答三件事：這一版實際量到了什麼、每條規則的出處在哪、哪些規則是程式強制的而哪些只是流程規則。
-數字全部來自 `verify/` 裡的實際執行紀錄（[`controls_run.txt`](../verify/controls_run.txt)、[`fresh_clone_run.txt`](../verify/fresh_clone_run.txt)、[`no_winreg_run.txt`](../verify/no_winreg_run.txt)，各列標明是哪一份）；路徑除特別標明外都在 `reference-impl/` 之下。
+除了標明「手動」的一節，數字全部來自 `verify/` 裡的實際執行紀錄（[`controls_run.txt`](../verify/controls_run.txt)、[`fresh_clone_run.txt`](../verify/fresh_clone_run.txt)、[`no_winreg_run.txt`](../verify/no_winreg_run.txt)，各列標明是哪一份）；路徑除特別標明外都在 `reference-impl/` 之下。
 
 ## 實測（v2.5.1；程式同 v2.5.0）
 
