@@ -6,6 +6,24 @@ program capability is a minor even while the origin's version string has not mov
 Earlier program versions (2.0.1, 2.0.2, 2.0.3, 2.1.0) were published in the older repository
 `WizerdBaChe/media-fetch-pipeline`; this repository starts its own history at 2.2.0.
 
+## [2.5.1] - 2026-12-31
+
+Documentation revision. The program is unchanged: `reference-impl/` is still the cut from origin commit
+`18b34c4586eb0c7592b96354df97c326938013a4`, and the Release installers and the ai-kit zip are re-attached unchanged from
+2.5.0 (same files and SHA-256).
+
+### Fixed (in this repository)
+
+- README and README.en told the reader to run `mfp tools --install` with no program name; it exits 2 (`expected one
+  argument`) and installs nothing. They now give `mfp tools --install yt-dlp` and `mfp tools --install ffmpeg`. The
+  passing mentions in AGENTS.md and DEVELOPER name the argument too.
+
+### Added (in this repository)
+
+- README and README.en: what to do when YouTube stops working (check with `mfp doctor`, update yt-dlp, stop on exit 4
+  or 7, what to attach to a report).
+- EVIDENCE: a manual YouTube check of 2026-12-31 with yt-dlp 2026.12.12.
+
 ## [2.5.0] - 2026-12-22
 
 New capability (whose video an X post holds), so a minor. `reference-impl/` is cut from origin commit

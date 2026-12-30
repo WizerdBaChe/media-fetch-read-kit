@@ -91,7 +91,7 @@
 把下面這段貼給 Claude Code（或其他能讀檔、跑 Python 的 agent）：
 
 ```text
-請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.5.0 的 AGENTS.md（固定用 v2.5.0 這個版本，不要用 main），照它的步驟：
+請讀 https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.5.1 的 AGENTS.md（固定用 v2.5.1 這個版本，不要用 main），照它的步驟：
 1. 先跑 verify/run_controls.py，把結果和 verify/controls_run.txt 對照後告訴我；
 2. 告訴我你打算怎麼裝（原始碼跑，或用 Release 附的安裝檔），等我確認；
 3. 確認後設定好 mfp，並用 `mfp agent-register` 讓你自己學會用它。
@@ -100,7 +100,7 @@
 
 ### 不裝 agent，自己試一次 `mfp sheet`
 
-需要 Python 3.12 以上與 ffmpeg / ffprobe（在 PATH 上，或之後用 `mfp tools --install` 由程式下載並驗證指紋）。不需要 API 金鑰、不需要網路。在 repo 根目錄：
+需要 Python 3.12 以上與 ffmpeg / ffprobe（在 PATH 上，或之後用 `mfp tools --install ffmpeg` 由程式下載並驗證指紋）。不需要 API 金鑰、不需要網路。在 repo 根目錄：
 
 ```powershell
 python -m pip install -r verify/requirements.txt
@@ -125,8 +125,18 @@ mfp sheet <影片> --subs <.srt>   # 影片 -> 一張編號表（要看更近：
 mfp brief <網址>                 # 抓圖並告訴你把解說寫在哪（解讀由你的 AI 做）
 mfp analyzed <網址>              # 這篇分析過了嗎、放哪
 mfp doctor                       # 需要的外部程式有沒有、用的是哪一份
-mfp tools --install              # 下載並驗證 yt-dlp / ffmpeg（不隨附於本 repo 或安裝檔）
+mfp tools --install yt-dlp       # 下載並驗證 yt-dlp；已經有的話，會換成最新正式版
+mfp tools --install ffmpeg       # 下載並驗證 ffmpeg（兩個都不隨附於本 repo 或安裝檔）
 ```
+
+### YouTube 突然抓不到
+
+最常見的原因是 yt-dlp 太舊：YouTube 常改版，yt-dlp 要跟著更新。
+
+1. 跑 `mfp doctor`，看 yt-dlp 的版本和狀態。
+2. 跑 `mfp tools --install yt-dlp` 換成最新正式版，再抓一次。用桌面程式的話，按「設定」→「診斷」裡的「更新到最新版」。
+3. 還是不行，就看結束碼：**4** 是平台擋下或限流，**7** 是本機這一小時的抓取配額用完。這兩種都先停手，不要連續重試。
+4. 要回報問題，請附上 `mfp doctor --json` 的輸出和完整的錯誤訊息。裡面會有你電腦上的資料夾路徑（可能含使用者名稱），貼出去前先看一下。
 
 ## 運作流程
 
@@ -155,7 +165,13 @@ flowchart LR
 
 </details>
 
-## 這版有什麼（v2.5.0）
+## 這版有什麼（v2.5.1）
+
+- **改正安裝外部程式的指令**：上一版寫的 `mfp tools --install` 少了程式名稱，照抄會直接報錯。正確寫法是 `mfp tools --install yt-dlp` 和 `mfp tools --install ffmpeg`。
+- **新增「YouTube 突然抓不到」的處理步驟**，在[常用指令](#常用指令)下面。
+- 程式沒有改動，安裝檔仍是 2.5.0，已經裝好的不用重裝。
+
+v2.5.0：
 
 - **X 貼文裡的影片，現在會說是誰的**：以前影片其實在被引用的貼文裡，或是別人發過又貼了一次，也會算在發文者名下；影片在貼文連到的網頁上時，則連作者和內文都換成那個網頁的，不會說明。現在照樣下載，但會標明出自哪一頁（`origin`）；指令的輸出、影片旁的 `_info.txt`、桌面程式和引導套件都看得到，`--json` 和引導套件還會給出處那一頁的作者名稱。
 - **有影片的 X 貼文，內容拿得更完整**：好幾支影片會全部列出（以前只有第一支）；和影片放在一起的圖片也抓得到；長文會存全文（以前只有開頭約 280 字）。這些都不需要 Chrome。
@@ -210,7 +226,7 @@ v2.2.0 起的內容：
 - **只處理公開貼文**：不登入、不爬帳號或動態。平台改版或加強防護時，讀頁面可能失敗；yt-dlp 太舊時，某些平台會在動作前就被拒絕並說明原因。X 在未登入時能讀到的內容有限：影片是誰的，多半要看 X 當下有沒有給完整資料，沒有時只會註明沒有核對；轉貼（repost）沒有用真實貼文量過，沿用別人影片的貼文只用合成資料測過。細節在 [`reference-impl/docs/`](reference-impl/docs) 與決策紀錄。
 - **`mfp sheet` 不是理解，是排版**：它不做 OCR、不做語音辨識，燒進畫面的字幕不會被它讀出；要字幕行就得自己提供 `.srt` / `.vtt`。表上讀到什麼，取決於你的 AI。
 - **防粗心，不防刻意繞路**：測試與閘門擋得住誤設與回歸；它們不是對抗性安全證明。伺服器只綁回送位址、拒絕跨站請求，但這是單機單人工具，不是多人服務。強制對照見 [`docs/EVIDENCE.md`](docs/EVIDENCE.md)。
-- **engines 不隨附**：yt-dlp 與 ffmpeg 由 `mfp tools --install` 下載、比對發行方公布的指紋後才安裝；本 repo 與安裝檔都不內含。下載需要網路。
+- **engines 不隨附**：yt-dlp 與 ffmpeg 由 `mfp tools --install <名稱>` 下載、比對發行方公布的指紋後才安裝；本 repo 與安裝檔都不內含。下載需要網路。
 - **只在 Windows 11 + Python 3.12 實測**（GUI 用 Node v24.22.1 建置與測試，沒試過更舊的版本）。隨附測試中 40 項（需要真實擷取的貼文資料）在公開版會略過，因為這些資料屬第三方內容、沒有隨附；驗收腳本記錄實際略過數。
 - **GUI 畫面是瀏覽器渲染**，不是 Electron 視窗截圖；Electron 殼的行為以隨附測試與 Release 的安裝檔為準，這裡沒有逐一人工確認。
 - **安裝檔**由原作者環境建置（見 EVIDENCE），其應用程式 ID 與本 repo `electron/package.json` 裡的不同（後者是公開版的宣告修改）；你自己建置的版本因此不會覆蓋 Release 的安裝檔，而是並存。

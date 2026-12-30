@@ -4,8 +4,8 @@ Audience: an agent (or a human) that will rebuild, adapt or verify this program.
 Origin: the author's private repository, branch `main`, commit `18b34c4586eb0c7592b96354df97c326938013a4`
 (2026-12-22), program version 2.5.0. The Release installers are built from the same commit, without the declared
 edits of section 9.
-This pack: tag `v2.5.0`. Minor and major follow the program (from 2.4.0 on the two numbers are equal); a patch may be a
-packaging revision. 2.3.1 was prepared and never published; its fixes are here. Earlier
+This pack: tag `v2.5.1`, a documentation revision over program 2.5.0. Minor and major follow the program (from 2.4.0 on
+they are equal); a patch may be a packaging revision. 2.3.1 was prepared and never published; its fixes are here. Earlier
 versions (2.0.1 to 2.1.0) were published in the older repository `WizerdBaChe/media-fetch-pipeline`; this
 repository starts a new history at 2.2.0.
 

@@ -91,7 +91,7 @@ For public Instagram / Threads / YouTube / X / Bilibili posts: one command saves
 Paste this into Claude Code (or another agent that can read files and run Python):
 
 ```text
-Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.5.0 (pin v2.5.0, not main) and follow it:
+Read AGENTS.md at https://github.com/WizerdBaChe/media-fetch-read-kit/tree/v2.5.1 (pin v2.5.1, not main) and follow it:
 1. Run verify/run_controls.py first and compare the result with verify/controls_run.txt, then tell me;
 2. Tell me how you plan to install (run from source, or use the installers attached to the Release) and wait for my confirmation;
 3. After I confirm, set mfp up and run `mfp agent-register` so you learn to use it yourself.
@@ -100,7 +100,7 @@ Do not change any check's verdict; report any mismatch to me.
 
 ### Without an agent: try `mfp sheet` once yourself
 
-Needs Python 3.12 or later and ffmpeg / ffprobe (on PATH, or fetched later with `mfp tools --install`, which verifies the publisher's digest). No API key, no network. From the repo root:
+Needs Python 3.12 or later and ffmpeg / ffprobe (on PATH, or fetched later with `mfp tools --install ffmpeg`, which verifies the publisher's digest). No API key, no network. From the repo root:
 
 ```powershell
 python -m pip install -r verify/requirements.txt
@@ -125,8 +125,18 @@ mfp sheet <video> --subs <.srt>  # video -> one numbered sheet (look closer: --f
 mfp brief <url>                  # fetch pictures and say where to write the explanation (your AI interprets)
 mfp analyzed <url>               # was this post analysed, and where
 mfp doctor                       # which external programs are present, and which copy is used
-mfp tools --install              # download and verify yt-dlp / ffmpeg (not shipped in this repo or the installers)
+mfp tools --install yt-dlp       # download and verify yt-dlp; replaces an older copy with the latest stable release
+mfp tools --install ffmpeg       # download and verify ffmpeg (neither is shipped in this repo or the installers)
 ```
+
+### When YouTube stops working
+
+The usual cause is an old yt-dlp: YouTube changes often, and yt-dlp has to keep up.
+
+1. Run `mfp doctor` and look at the version and status of yt-dlp.
+2. Run `mfp tools --install yt-dlp` to get the latest stable release, then fetch again. In the desktop app, use the update button on the diagnostics tab of the settings.
+3. Still failing? Read the exit code: **4** means the platform blocked or rate-limited you, **7** means this computer's hourly fetch budget is spent. Stop in both cases; do not keep retrying.
+4. To report a problem, include the output of `mfp doctor --json` and the full error message. They contain folder paths from your computer (possibly your user name), so check them before you post.
 
 ## How it flows
 
@@ -155,7 +165,13 @@ flowchart LR
 
 </details>
 
-## What is in this release (v2.5.0)
+## What is in this release (v2.5.1)
+
+- **The command that installs the external programs is corrected**: the last release said `mfp tools --install` without a program name, which only prints an error. The working forms are `mfp tools --install yt-dlp` and `mfp tools --install ffmpeg`.
+- **New steps for "YouTube stops working"**, below [Everyday commands](#everyday-commands).
+- The program is unchanged and the installers are still 2.5.0; nothing needs reinstalling.
+
+v2.5.0:
 
 - **A video in an X post now says whose it is**: a video that sat in the post being quoted, or was another account's shown again, used to be filed under the person who posted; one on a page the post links to came with that page's author and words, and nothing said so. It is still downloaded, and now names the page it is from (`origin`) in the command output, in the `_info.txt` beside the video, in the desktop app and in the guided kit; `--json` and the kit also give the name of that page's author.
 - **More of an X post with a video arrives**: every video is listed (only the first was before), pictures beside a video are saved too, and a long text is saved whole (it used to stop at about 280 characters). None of this needs Chrome.
@@ -210,7 +226,7 @@ Since v2.2.0:
 - **Public posts only**: no login, no account or feed crawling. When a platform changes or hardens, reading a page can fail; with a too-old yt-dlp some platforms are refused before any action, with the reason stated. What X lets a logged-out reader see is limited: whose a video is can mostly be settled only when X gives its full answer, and otherwise a note says nobody checked; a repost has not been measured on a real post, and a post showing another account's video is tested on synthetic data only; details are in [`reference-impl/docs/`](reference-impl/docs) and the decision record.
 - **`mfp sheet` is layout, not understanding**: no OCR, no speech recognition, and subtitles burned into the picture are not read by it; to get caption lines you supply a `.srt` / `.vtt`. What gets read off the sheet depends on your AI.
 - **It stops the careless, not the evasive**: tests and gates catch misconfiguration and regressions; they are not an adversarial security proof. The server binds loopback only and refuses cross-site requests, but this is a single-machine, single-user tool, not a multi-user service. The enforcement map is in [`docs/EVIDENCE.md`](docs/EVIDENCE.md).
-- **Engines are not bundled**: yt-dlp and ffmpeg are fetched by `mfp tools --install` and installed only after matching the digest the publisher announces; neither this repo nor the installers contain them. Fetching needs a network.
+- **Engines are not bundled**: yt-dlp and ffmpeg are fetched by `mfp tools --install <name>` and installed only after matching the digest the publisher announces; neither this repo nor the installers contain them. Fetching needs a network.
 - **Tested on Windows 11 + Python 3.12 only** (Node v24.22.1 was used to build and test the GUI; no older version was tried). 40 of the shipped tests (those that need really captured post data) are skipped in this public tree, because such data is third-party content and is not shipped; the acceptance script records the actual skip count.
 - **The GUI pictures are browser renders**, not Electron window screenshots; the Electron shell is covered by the shipped tests and the Release installers, not by a manual check here.
 - **The installers** were built in the author's environment (see EVIDENCE) and their application ID differs from the one in this repo's `electron/package.json` (a declared edit in the public tree); a build of your own therefore installs side by side with the Release installer instead of over it.

@@ -2,7 +2,7 @@
 
 ## What this repository is (facts, for any reader)
 
-- **Contents:** release v2.5.0 of `mfp` (media-fetch-pipeline), program version 2.5.0. The Release installers and the
+- **Contents:** release v2.5.1 of `mfp` (media-fetch-pipeline), program version 2.5.0 (2.5.1 corrects documentation only). The Release installers and the
   ai-kit zip are built from the same origin commit as this source (`18b34c4`), so they behave the same;
   what changed since 2.2.0 is in `CHANGELOG.md`.
   The program: a Windows CLI that saves the media
@@ -32,7 +32,7 @@
   browser renders, not Electron screenshots.
 - **Network and side effects:** the acceptance controls make no network call and call no model; they copy
   `reference-impl/` into a scratch folder you name (it must be empty), mutate and write there. In normal use
-  `mfp probe`/`fetch`/`brief` read the public post page, and `mfp tools --install` downloads engines.
+  `mfp probe`/`fetch`/`brief` read the public post page, and `mfp tools --install <name>` downloads engines.
   `mfp agent-register` writes into an agent's configuration and `mfp install-path` edits the per-user PATH;
   both support `--dry-run` and `--remove`, and neither is run by the controls.
 - **`reference-impl/CLAUDE.md` is the origin's own builder guide, copied as data:** it was written for the
