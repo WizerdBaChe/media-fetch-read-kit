@@ -1,4 +1,4 @@
-run: winreg made unimportable with _control/_lib/block_imports.py (a meta-path blocker on PYTHONPATH; kept outside this repository), Windows 11, python 3.12.7, 2026-12-22
+run: winreg made unimportable with _control/_lib/block_imports.py (a meta-path blocker on PYTHONPATH; kept outside this repository), Windows 11, python 3.12.7, 2026-12-31
 purpose: simulate the import layer of a non-Windows host, where `winreg` does not exist; the v2.3.0 tree must fail and this release must pass
 not covered: a child started with `python -I` ignores PYTHONPATH, so the block does not reach it (probe below); run_controls.py starts no -I children. This is not a Linux run.
 
@@ -12,11 +12,11 @@ probe json (-I child): IMPORTED (want IMPORTED) -> ok
 == v2.3.0 (tag v2.3.0, detached worktree)
 ModuleNotFoundError: No module named 'winreg' (blocked by block_imports.py)
 block_imports: child exit 1
-== v2.5.0 (reference-impl from origin commit 18b34c4)
+== v2.5.1 (reference-impl from origin commit 18b34c4)
 import ok
 block_imports: child exit 0
 
-== controls with winreg blocked (block_imports.py --block winreg -- python -X utf8 verify/run_controls.py <new scratch dir>), fresh clone at 12a8c68
+== controls with winreg blocked (block_imports.py --block winreg -- python -X utf8 verify/run_controls.py <new scratch dir>), fresh clone at 07623ba
 block_imports: python modules blocked ['winreg']; executables hidden -; mode PYTHONPATH (-I children NOT covered)
 ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
 PASS  K1a shipped pytest suite (shipped tree): passed=2458 failed=0 errors=0 skipped=40 (skipped = tests that need real captured posts, which are not shipped)

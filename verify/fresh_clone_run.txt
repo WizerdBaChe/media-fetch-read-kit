@@ -1,5 +1,5 @@
-# fresh clone: git clone of the local repo at 12a8c68 (reference-impl from origin 18b34c4); HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder; Windows 11, python 3.12.7, 2026-12-22
-# commits after 12a8c68 change only documents and the transcripts in verify/
+# fresh clone: git clone of the local repo at 07623ba (reference-impl from origin 18b34c4); HOME, USERPROFILE and CLAUDE_CONFIG_DIR point at a new empty folder; Windows 11, python 3.12.7, 2026-12-31
+# commits after 07623ba change only documents and the transcripts in verify/
 # variant A: all optional dependencies available (--node)
 ENV  python packages: pydantic 2.12.3, httpx 0.28.1, websockets 17.0.1, fastapi 0.136.0, uvicorn 0.45.0, pillow 12.3.0, pytest 9.1.1
 PASS  K1a shipped pytest suite (shipped tree): passed=2458 failed=0 errors=0 skipped=40 (skipped = tests that need real captured posts, which are not shipped)
